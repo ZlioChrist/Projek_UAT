@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use RuntimeException;
-use UnexpectedValueException;
 use Livewire\WithFileUploads;
+use RuntimeException;
 use Throwable;
+use UnexpectedValueException;
 
 class AiOptimization extends Page
 {
@@ -29,6 +29,8 @@ class AiOptimization extends Page
     public ?int $activeConversationId = null;
 
     public string $chatDraft = '';
+
+    public string $selectedVibe = 'wooden';
 
     public $uploadedPhoto = null;
 
@@ -348,6 +350,101 @@ class AiOptimization extends Page
         }
     }
 
+    public function generateMarketingContent(CloudflareMarketingAssistant $assistant): void
+    {
+        abort_unless(static::canAccess(), 403);
+
+        $this->chatError = null;
+        $prompt = trim($this->chatDraft);
+
+        if ($prompt === '' && $this->uploadedPhoto === null) {
+            $this->chatError = 'Tulis prompt atau lampirkan foto terlebih dahulu.';
+
+            return;
+        }
+        if (mb_strlen($prompt) > 4000) {
+            $this->chatError = 'Prompt maksimal 4.000 karakter.';
+
+            return;
+        }
+
+        $this->validate([
+            'uploadedPhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $vibe = match ($this->selectedVibe) {
+            'wooden' => 'hangat, alami, dan beraksen kayu',
+            'industrial' => 'industrial dengan beton, metal gelap, dan pencahayaan hangat',
+            'minimalis' => 'minimalis, cerah, dan lapang',
+            'neon' => 'suasana malam modern dengan aksen amber dan neon lembut',
+            default => null,
+        };
+        if ($vibe === null) {
+            $this->chatError = 'Gaya visual tidak dikenali. Pilih salah satu gaya yang tersedia.';
+
+            return;
+        }
+        if (! $this->allowAiRequest()) {
+            $this->chatError = 'Batas penggunaan tercapai. Coba lagi dalam satu menit.';
+
+            return;
+        }
+
+        if ($prompt === '') {
+            $prompt = 'Analisis foto ini dan berikan ide konten yang sesuai untuk usaha kopi saya.';
+        }
+
+        $image = null;
+        $imageContents = null;
+        $imageMimeType = null;
+        if ($this->uploadedPhoto !== null) {
+            $imageContents = file_get_contents($this->uploadedPhoto->getRealPath());
+            if ($imageContents === false) {
+                $this->chatError = 'Foto tidak dapat dibaca. Coba pilih file lain.';
+
+                return;
+            }
+
+            $imageMimeType = $this->uploadedPhoto->getMimeType();
+            $image = [
+                'mime_type' => $imageMimeType,
+                'data' => base64_encode($imageContents),
+            ];
+        }
+
+        $this->isChatThinking = true;
+
+        try {
+            $answer = $assistant->chat([
+                ['role' => 'user', 'text' => $prompt."\n\nGaya visual: ".$vibe],
+            ], $image);
+        } catch (RuntimeException|RequestException|ConnectionException|UnexpectedValueException $exception) {
+            $this->chatError = $this->aiErrorMessage($exception);
+
+            return;
+        } finally {
+            $this->isChatThinking = false;
+        }
+
+        try {
+            $this->persistTurn(
+                $prompt,
+                $answer,
+                $imageContents,
+                $imageMimeType,
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->chatError = 'Jawaban AI sudah diterima, tetapi percakapan belum dapat disimpan. Coba lagi.';
+
+            return;
+        }
+
+        $this->chatDraft = '';
+        $this->uploadedPhoto = null;
+        $this->chatError = null;
+    }
+
     public function clearChat(): void
     {
         abort_unless(static::canAccess(), 403);
@@ -371,18 +468,27 @@ class AiOptimization extends Page
             ->findOrFail($conversationId);
 
         $this->activeConversationId = $conversation->id;
+        $lastUserPrompt = null;
         $this->chatMessages = $conversation->messages()
             ->oldest('id')
             ->get()
-            ->map(fn ($message): array => [
-                'id' => $message->id,
-                'role' => $message->role,
-                'text' => $message->content,
-                'image_url' => $message->image_path === null
-                    ? null
-                    : route('admin.ai-chat-images.show', [$conversation->id, $message->id]),
-                'mime_type' => $message->image_mime_type,
-            ])
+            ->map(function ($message) use (&$lastUserPrompt): array {
+                if ($message->role === 'user') {
+                    $lastUserPrompt = $message->content;
+                }
+
+                return [
+                    'id' => $message->id,
+                    'role' => $message->role,
+                    'text' => $message->content,
+                    'image_url' => $message->image_path === null
+                        ? null
+                        : route('admin.ai-chat-images.show', [$message->conversation_id, $message->id]),
+                    'mime_type' => $message->image_mime_type,
+                    'source_prompt' => $message->role === 'assistant' ? $lastUserPrompt : null,
+                    'created_at' => $message->created_at->format('d/m/Y H:i'),
+                ];
+            })
             ->all();
         $this->chatDraft = '';
         $this->chatError = null;
@@ -431,8 +537,7 @@ class AiOptimization extends Page
         ?string $imageContents = null,
         ?string $imageMimeType = null,
         bool $imageOnAssistantMessage = false,
-    ): void
-    {
+    ): void {
         $storedImagePath = null;
 
         try {

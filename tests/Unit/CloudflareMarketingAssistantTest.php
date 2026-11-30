@@ -1,27 +1,32 @@
 <?php
 
 use App\Filament\Pages\AiOptimization;
+use App\Models\AiPromptPreview;
 use App\Models\GeminiChatConversation;
 use App\Models\GeminiChatMessage;
 use App\Models\User;
 use App\Services\CloudflareMarketingAssistant;
 use Filament\Facades\Filament;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 beforeEach(function () {
     config([
         'database.default' => 'sqlite',
         'database.connections.sqlite.database' => ':memory:',
         'database.connections.sqlite.foreign_key_constraints' => false,
+        'services.gemini.api_key' => null,
+        'services.cloudflare.account_id' => null,
+        'services.cloudflare.api_token' => null,
     ]);
     DB::purge('sqlite');
 
@@ -79,6 +84,62 @@ it('sends the prompt to Cloudflare Workers AI and returns its text response', fu
         && $request['max_completion_tokens'] === 1200);
 });
 
+it('generates marketing content with Cloudflare and includes an uploaded photo', function () {
+    config([
+        'services.cloudflare.account_id' => 'test-account-id',
+        'services.cloudflare.api_token' => 'test-cloudflare-token',
+        'services.cloudflare.chat_model' => '@cf/qwen/qwen3.8-27b',
+    ]);
+    Http::fake([
+        'api.cloudflare.com/client/v4/accounts/*/ai/run/*' => Http::response([
+            'success' => true,
+            'result' => [
+                'choices' => [
+                    ['message' => ['content' => 'Caption kopi siap disunting.']],
+                ],
+            ],
+        ]),
+    ]);
+
+    $this->actingAs((new User)->forceFill(['id' => 51, 'role' => 'admin']));
+    $imageContents = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=');
+
+    Livewire::test(AiOptimization::class)
+        ->set('chatDraft', 'Tulis caption untuk menu kopi baru.')
+        ->set('selectedVibe', 'neon')
+        ->set('uploadedPhoto', UploadedFile::fake()->createWithContent('menu.png', $imageContents))
+        ->call('generateMarketingContent')
+        ->assertSet('chatError', null)
+        ->assertSet('chatDraft', '')
+        ->assertSee('Caption kopi siap disunting.');
+
+    $conversation = GeminiChatConversation::where('user_id', 51)->firstOrFail();
+    expect($conversation->messages()->where('role', 'user')->value('content'))
+        ->toBe('Tulis caption untuk menu kopi baru.')
+        ->and($conversation->messages()->where('role', 'assistant')->value('content'))
+        ->toBe('Caption kopi siap disunting.');
+
+    $savedImage = GeminiChatMessage::where('role', 'user')->whereNotNull('image_path')->firstOrFail();
+    Storage::disk('local')->assertExists($savedImage->image_path);
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/@cf/qwen/qwen3.8-27b')
+        && $request->hasHeader('Authorization', 'Bearer test-cloudflare-token')
+        && str_contains($request['messages'][1]['content'][0]['text'], 'Tulis caption untuk menu kopi baru.')
+        && str_contains($request['messages'][1]['content'][0]['text'], 'suasana malam modern dengan aksen amber dan neon lembut')
+        && str_starts_with($request['messages'][1]['content'][1]['image_url']['url'], 'data:image/png;base64,'));
+});
+
+it('explains when Cloudflare is not configured for content generation', function () {
+    Http::fake();
+    $this->actingAs((new User)->forceFill(['id' => 52, 'role' => 'admin']));
+
+    Livewire::test(AiOptimization::class)
+        ->set('chatDraft', 'Tulis caption untuk menu kopi baru.')
+        ->call('generateMarketingContent')
+        ->assertSet('chatError', 'Cloudflare Workers AI belum siap. Periksa Account ID dan API token di .env.');
+
+    Http::assertNothingSent();
+});
+
 it('shows quick tools for marketing, captions, pricing, menus, and educational video scripts', function () {
     $this->actingAs((new User)->forceFill([
         'id' => 12,
@@ -91,6 +152,11 @@ it('shows quick tools for marketing, captions, pricing, menus, and educational v
         ->assertDontSee('BEANLY AI')
         ->assertSee('YOUR SMART COFFEE COMPANION')
         ->assertSee('Halo, Nadia. Apa yang ingin Anda kembangkan?')
+        ->assertSee('Cara menggunakan NEAHGO')
+        ->assertSee('Lihat panduan penggunaan')
+        ->assertSee('data-ai-guide-dialog', false)
+        ->assertSee('data-ai-guide-open', false)
+        ->assertSee('Oke, paham')
         ->assertSee('Discover. Order. Promote. Grow.')
         ->assertSee('Asisten pintar WadahNgopi')
         ->assertSee('Strategi pemasaran')
@@ -98,10 +164,40 @@ it('shows quick tools for marketing, captions, pricing, menus, and educational v
         ->assertSee('Susun strategi harga')
         ->assertSee('Susun menu')
         ->assertSee('Buat naskah video edukasi')
-        ->assertSee('Enter untuk mengirim, Shift+Enter untuk baris baru.')
+        ->assertDontSee('Enter untuk mengirim, Shift+Enter untuk baris baru.')
         ->assertSee('Kirim')
+        ->assertDontSee('Generate AI')
+        ->assertSee('Contoh prompt')
+        ->assertSee('id="ai-chat-transcript"', false)
+        ->assertDontSee('Cloudflare Workers AI')
+        ->assertDontSee('10.000 Neurons')
+        ->assertDontSee('Hindari mengunggah data sensitif')
+        ->assertDontSee('Gemini hanya dipakai untuk fallback')
         ->assertSee('VIDEO EDUKASI')
+        ->assertSee('Buat naskah')
+        ->assertDontSee('Buat video di Gemini')
+        ->assertDontSee('gemini.google.com')
         ->assertSee('Naskah video edukasi proses seduh');
+});
+
+it('makes the usage guide available again in a new conversation', function () {
+    $this->actingAs((new User)->forceFill([
+        'id' => 12,
+        'name' => 'Nadia',
+        'role' => 'admin',
+    ]));
+
+    Livewire::test(AiOptimization::class)
+        ->set('chatMessages', [[
+            'role' => 'user',
+            'text' => 'Buat caption kopi.',
+            'image_url' => null,
+            'created_at' => '10:00',
+        ]])
+        ->assertDontSee('data-ai-guide-open', false)
+        ->call('clearChat')
+        ->assertSee('data-ai-guide-open', false)
+        ->assertSee('Lihat panduan penggunaan');
 });
 
 it('saves chat answers in history and restores them on a new page visit', function () {
@@ -134,6 +230,8 @@ it('saves chat answers in history and restores them on a new page visit', functi
         ->set('chatDraft', 'Tulis ide promosi kopi.')
         ->call('sendChatMessage')
         ->assertSee(Storage::disk('public')->url($profilePhotoPath), false)
+        ->assertSee('class="ai-chat-message ai-chat-user"', false)
+        ->assertSee('class="ai-chat-message ai-chat-assistant"', false)
         ->assertSee('Buat promo beli dua kopi.');
 
     expect(GeminiChatConversation::count())->toBe(1)
@@ -261,7 +359,7 @@ it('lets each account replace and restore its own prompt preview', function () {
         ->assertSet('previewError', null)
         ->assertSee($previewUrl);
 
-    $preview = \App\Models\AiPromptPreview::query()
+    $preview = AiPromptPreview::query()
         ->where('user_id', 31)
         ->where('prompt_key', $promptKey)
         ->firstOrFail();
@@ -281,7 +379,7 @@ it('lets each account replace and restore its own prompt preview', function () {
         ->assertSet('previewError', null)
         ->assertDontSee($previewUrl);
 
-    expect(\App\Models\AiPromptPreview::query()->where('user_id', 31)->exists())->toBeFalse();
+    expect(AiPromptPreview::query()->where('user_id', 31)->exists())->toBeFalse();
     Storage::disk('local')->assertMissing($preview->image_path);
 });
 

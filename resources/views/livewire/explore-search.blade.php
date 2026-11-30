@@ -379,13 +379,22 @@
                                 $visibleSocials = $socials->take(3);
                                 $moreSocialsCount = $socials->count() - 3;
                             @endphp
-                            
+
                             @foreach ($visibleSocials as $social)
-                                <button onclick="event.stopPropagation(); window.open('{{ $social['url'] }}', '_blank')" class="quick-action-btn" title="{{ ucfirst($social['platform']) }}">
-                                    <i class="ph-bold ph-@if($social['platform'] === 'twitter')x-logo @else{{ $social['platform'] }}-logo @endif"></i>
+                                @php
+                                    $platform = strtolower($social['platform'] ?? '');
+                                    $iconClass = match ($platform) {
+                                        'facebook' => 'ph-fill ph-facebook-logo',
+                                        'whatsapp' => 'ph-fill ph-whatsapp-logo',
+                                        'twitter' => 'ph-bold ph-x-logo',
+                                        default => "ph-bold ph-{$platform}-logo",
+                                    };
+                                @endphp
+                                <button onclick="event.stopPropagation(); window.open('{{ $social['url'] }}', '_blank')" class="quick-action-btn" title="{{ ucfirst($platform) }}" aria-label="Buka {{ ucfirst($platform) }}">
+                                    <i class="{{ $iconClass }}" aria-hidden="true"></i>
                                 </button>
                             @endforeach
-                            
+
                             @if($moreSocialsCount > 0)
                                 <div class="quick-action-more">+{{ $moreSocialsCount }}</div>
                             @endif

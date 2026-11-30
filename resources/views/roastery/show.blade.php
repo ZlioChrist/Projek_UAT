@@ -254,7 +254,7 @@
             @php
                 // Filter active social links - handle various boolean representations
                 $activeSocialLinks = collect($roastery->social_links ?? [])->filter(function ($link) {
-                    $isVisible = isset($link['show']) && filter_var($link['show'], FILTER_VALIDATE_BOOLEAN);
+                    $isVisible = filter_var($link['show'] ?? true, FILTER_VALIDATE_BOOLEAN);
                     $hasUrl = !empty($link['url']);
                     return $isVisible && $hasUrl;
                 });
@@ -334,6 +334,17 @@
                             @foreach($activeSocialLinks as $link)
                                 @php
                                     $platform = strtolower($link['platform'] ?? '');
+                                    if (! in_array($platform, ['instagram', 'tiktok', 'facebook', 'twitter', 'x', 'whatsapp', 'youtube'], true)) {
+                                        $host = strtolower((string) parse_url($link['url'] ?? '', PHP_URL_HOST));
+                                        $platform = match (true) {
+                                            str_contains($host, 'instagram') => 'instagram',
+                                            str_contains($host, 'tiktok') => 'tiktok',
+                                            str_contains($host, 'facebook'), str_contains($host, 'fb.com') => 'facebook',
+                                            str_contains($host, 'wa.me'), str_contains($host, 'whatsapp') => 'whatsapp',
+                                            str_contains($host, 'youtube'), str_contains($host, 'youtu.be') => 'youtube',
+                                            default => $platform,
+                                        };
+                                    }
                                     $iconClass = match ($platform) {
                                         'instagram' => 'ph-fill ph-instagram-logo',
                                         'tiktok' => 'ph-fill ph-tiktok-logo',

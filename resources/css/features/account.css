@@ -850,6 +850,126 @@
     margin-top: 25px;
 }
 
+.wn-auth-alternative-methods {
+    display: grid;
+    gap: 14px;
+    margin-top: 26px;
+}
+
+.wn-auth-social-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.wn-auth-social-icon {
+    display: grid;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #e4ddd5;
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 5px 14px rgba(48, 29, 19, 0.07);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.wn-auth-social-icon i {
+    font-size: 1.55rem;
+}
+
+.wn-auth-whatsapp-icon i {
+    color: #20b45a;
+}
+
+.wn-auth-social-icon:hover:not(.is-disabled) {
+    transform: translateY(-2px);
+    border-color: #cbb9a7;
+    background: #fff;
+    box-shadow: 0 9px 20px rgba(48, 29, 19, 0.12);
+}
+
+.wn-auth-social-icon:active:not(.is-disabled) {
+    transform: translateY(0);
+}
+
+.wn-auth-social-icon.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.wn-auth-whatsapp-panel {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #eee5dc;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.72);
+    animation: wn-auth-panel-in 0.2s ease-out;
+}
+
+.wn-auth-whatsapp-panel[hidden] {
+    display: none;
+}
+
+.wn-auth-whatsapp-panel .wn-auth-form {
+    margin-top: 0;
+}
+
+.wn-auth-whatsapp-panel .wn-auth-password-hint,
+.wn-auth-alternative-methods > .wn-auth-password-hint {
+    margin: 0;
+}
+
+@keyframes wn-auth-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.wn-auth-method-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #a3998f;
+    font-size: 0.7rem;
+    font-weight: 650;
+    line-height: 1;
+}
+
+.wn-auth-method-divider::before,
+.wn-auth-method-divider::after {
+    height: 1px;
+    flex: 1;
+    background: #e9e1d8;
+    content: "";
+}
+
+.wn-auth-google-icon i {
+    color: #4285f4;
+    background-image: conic-gradient(
+        #ea4335 0deg 45deg,
+        #4285f4 45deg 135deg,
+        #34a853 135deg 225deg,
+        #fbbc05 225deg 315deg,
+        #ea4335 315deg 360deg
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
 .wn-auth-field {
     display: grid;
     gap: 8px;
@@ -1251,6 +1371,8 @@
     .wn-account-shortcut,
     .wn-account-order,
     .wn-auth-submit,
+    .wn-auth-social-icon,
+    .wn-auth-whatsapp-panel,
     .wn-auth-panel,
     .wn-auth-card,
     .nav-item {

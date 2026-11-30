@@ -308,9 +308,12 @@ body.page-canvas-detail,
     min-width: 0;
 }
 
-.cafe-menu-photo-count,
-.cafe-menu-availability {
+.cafe-menu-photo-count {
     flex: 0 0 auto;
+}
+
+.cafe-menu-availability {
+    flex: 1 1 auto;
 }
 
 .cafe-menu-panel {
@@ -330,6 +333,7 @@ body.page-canvas-detail,
 
 .cafe-menu-availability {
     display: flex;
+    width: 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;

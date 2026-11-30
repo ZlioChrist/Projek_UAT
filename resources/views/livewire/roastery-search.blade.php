@@ -219,14 +219,37 @@
                         <div class="cafe-card-actions">
                             @php
                                 $socials = collect($roastery->social_links ?? [])
-                                    ->filter(fn($s) => filter_var($s['show'] ?? false, FILTER_VALIDATE_BOOLEAN) && !empty($s['url']));
+                                    ->filter(fn($s) => filter_var($s['show'] ?? true, FILTER_VALIDATE_BOOLEAN) && !empty($s['url']));
                                 $visibleSocials = $socials->take(3);
                                 $moreSocialsCount = $socials->count() - 3;
                             @endphp
 
                             @foreach ($visibleSocials as $social)
-                                <button onclick="event.preventDefault(); window.open('{{ $social['url'] }}', '_blank')" class="quick-action-btn" title="{{ ucfirst($social['platform']) }}">
-                                    <i class="ph-bold ph-@if($social['platform'] === 'twitter')x-logo @else{{ $social['platform'] }}-logo @endif"></i>
+                                @php
+                                    $platform = strtolower($social['platform'] ?? '');
+                                    if (! in_array($platform, ['instagram', 'tiktok', 'facebook', 'twitter', 'x', 'whatsapp', 'youtube'], true)) {
+                                        $host = strtolower((string) parse_url($social['url'] ?? '', PHP_URL_HOST));
+                                        $platform = match (true) {
+                                            str_contains($host, 'instagram') => 'instagram',
+                                            str_contains($host, 'tiktok') => 'tiktok',
+                                            str_contains($host, 'facebook'), str_contains($host, 'fb.com') => 'facebook',
+                                            str_contains($host, 'wa.me'), str_contains($host, 'whatsapp') => 'whatsapp',
+                                            str_contains($host, 'youtube'), str_contains($host, 'youtu.be') => 'youtube',
+                                            default => $platform,
+                                        };
+                                    }
+                                    $iconClass = match ($platform) {
+                                        'instagram' => 'ph-fill ph-instagram-logo',
+                                        'tiktok' => 'ph-fill ph-tiktok-logo',
+                                        'facebook' => 'ph-fill ph-facebook-logo',
+                                        'twitter', 'x' => 'ph-fill ph-x-logo',
+                                        'whatsapp' => 'ph-fill ph-whatsapp-logo',
+                                        'youtube' => 'ph-fill ph-youtube-logo',
+                                        default => 'ph-fill ph-globe',
+                                    };
+                                @endphp
+                                <button onclick="event.preventDefault(); window.open('{{ $social['url'] }}', '_blank')" class="quick-action-btn" title="{{ ucfirst($platform) }}" aria-label="Buka {{ ucfirst($platform) }}">
+                                    <i class="{{ $iconClass }}" aria-hidden="true"></i>
                                 </button>
                             @endforeach
 

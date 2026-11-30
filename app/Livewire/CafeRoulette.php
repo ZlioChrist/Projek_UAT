@@ -5,10 +5,14 @@ namespace App\Livewire;
 use App\Models\Cafe;
 use App\Services\CafeSearchService;
 use App\Services\CafeVoiceSearchService;
-use App\Services\GoogleMapsGeocodingService;
+use App\Services\GeminiCafeSearchIntentService;
+use App\Services\OpenStreetMapGeocodingService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use UnexpectedValueException;
 use Livewire\Component;
 
 class CafeRoulette extends Component
@@ -27,7 +31,7 @@ class CafeRoulette extends Component
 
     public string $voiceLocationAddress = '';
 
-    public int $maxMenuPrice = 5000;
+    public int $maxMenuPrice = 0;
 
     public ?float $voiceLatitude = null;
 
@@ -167,11 +171,9 @@ class CafeRoulette extends Component
 
     public function updatedVoiceLocationAddress(string $address): void
     {
-        if (filled($address)) {
-            $this->voiceLatitude = null;
-            $this->voiceLongitude = null;
-            $this->voiceSearchLocationLabel = '';
-        }
+        $this->voiceLatitude = null;
+        $this->voiceLongitude = null;
+        $this->voiceSearchLocationLabel = '';
     }
 
     public function searchNearbyByVoice(): void
@@ -188,9 +190,118 @@ class CafeRoulette extends Component
             'voiceLongitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
+        $searchService = app(CafeVoiceSearchService::class);
+        $askedCafeName = $searchService->cafeNameFromAddressQuestion($validated['voiceCommand']);
+        $streetSearch = $searchService->streetFromCommand($validated['voiceCommand'])
+            ?? $searchService->streetFromCommand($validated['voiceLocationAddress'] ?? '');
+        $locationAddress = filled($validated['voiceLocationAddress'] ?? null)
+            ? trim($validated['voiceLocationAddress'])
+            : $searchService->locationFromCommand($validated['voiceCommand']);
+        if ($streetSearch !== null) {
+            $locationAddress = null;
+        }
+
         $latitude = $validated['voiceLatitude'];
         $longitude = $validated['voiceLongitude'];
-        if (filled($validated['voiceLocationAddress'] ?? null)) {
+        $requestedFeatures = $searchService->requestedFeatures($validated['voiceCommand']);
+        $hasOrigin = $latitude !== null && $longitude !== null;
+        $hasLocalIntent = $askedCafeName !== null
+            || $streetSearch !== null
+            || filled($locationAddress)
+            || $requestedFeatures !== []
+            || $hasOrigin;
+        $isGeneralRecommendation = $requestedFeatures === []
+            && ! $hasOrigin
+            && $searchService->isGeneralRecommendationRequest($validated['voiceCommand']);
+
+        if (
+            ! $hasLocalIntent
+            && filled(config('services.gemini.api_key'))
+        ) {
+            $intentRateLimitKey = 'voice-cafe-gemini-intent:'.hash('sha256', (string) request()->ip());
+            if (! RateLimiter::tooManyAttempts($intentRateLimitKey, 10)) {
+                RateLimiter::hit($intentRateLimitKey, 60);
+
+                try {
+                    $intent = app(GeminiCafeSearchIntentService::class)->parse(
+                        $validated['voiceCommand'],
+                        $searchService->availableFeatureOptions(),
+                    );
+                    if ($intent['intent'] === 'address' && $intent['cafe_name'] !== null) {
+                        $askedCafeName = $intent['cafe_name'];
+                    }
+                    $requestedFeatures = $searchService->featuresForKeys($intent['features']);
+
+                    if ($intent['location_type'] === 'street' && $intent['location'] !== null) {
+                        $streetSearch = $searchService->streetFromCommand(
+                            $intent['location']
+                        ) ?? $intent['location'];
+                        $locationAddress = null;
+                    } elseif ($intent['location_type'] === 'city' && $intent['location'] !== null) {
+                        $locationAddress = $intent['location'];
+                    } elseif ($intent['location_type'] === 'current' && ! $hasOrigin) {
+                        $this->voiceSearchError = 'Izinkan akses lokasi perangkat di browser untuk mencari kafe terdekat.';
+
+                        return;
+                    }
+
+                    $isGeneralRecommendation = $isGeneralRecommendation
+                        || $intent['intent'] === 'recommendation';
+                } catch (RuntimeException|RequestException|ConnectionException|UnexpectedValueException $exception) {
+                    report($exception);
+                }
+            }
+        }
+
+        if ($askedCafeName !== null) {
+            $safeCafeName = str_replace(['%', '_'], ['\%', '\_'], $askedCafeName);
+            $cafes = Cafe::query()
+                ->where('status', 'published')
+                ->where('name', 'like', "%{$safeCafeName}%")
+                ->select(['id', 'name', 'slug', 'address', 'city_id', 'image_path', 'images'])
+                ->with(['city:id,name'])
+                ->orderByRaw('CASE WHEN LOWER(name) = ? THEN 0 WHEN LOWER(name) LIKE ? THEN 1 ELSE 2 END', [
+                    mb_strtolower($askedCafeName),
+                    mb_strtolower($askedCafeName).'%',
+                ])
+                ->orderBy('name')
+                ->limit(8)
+                ->get();
+
+            $addressResults = $cafes->map(fn (Cafe $cafe): array => [
+                'id' => $cafe->id,
+                'name' => $cafe->name,
+                'slug' => $cafe->slug,
+                'city' => $cafe->city?->name ?? '',
+                'address' => $cafe->address,
+                'image' => $cafe->processed_images[0] ?? asset('wadahngopi.png'),
+                'url' => route('cafes.show', $cafe->slug),
+                'distance_km' => null,
+                'minimum_menu_price' => null,
+                'matched_facilities' => [],
+                'missing_facilities' => [],
+            ])->values()->all();
+
+            $this->voiceSearchLocationLabel = '';
+            $this->voiceSearchGroups = [[
+                'key' => 'address',
+                'title' => 'Alamat kafe',
+                'description' => 'Alamat dari data kafe yang tersedia.',
+                'count' => count($addressResults),
+                'cafes' => $addressResults,
+            ]];
+            $this->voiceSearchSummary = count($addressResults) > 0
+                ? (count($addressResults) === 1
+                    ? (filled($addressResults[0]['address'])
+                        ? "{$addressResults[0]['name']} beralamat di {$addressResults[0]['address']}."
+                        : "Alamat {$addressResults[0]['name']} belum tercatat.")
+                    : 'Saya menemukan '.count($addressResults).' kafe dengan nama yang cocok. Alamatnya ditampilkan di bawah.')
+                : "Saya belum menemukan kafe bernama {$askedCafeName} di daftar kafe yang tersedia. Coba periksa ejaan namanya.";
+
+            return;
+        }
+
+        if (filled($locationAddress) && $streetSearch === null) {
             $rateLimitKey = 'voice-cafe-geocoding:'.hash('sha256', (string) request()->ip());
             if (RateLimiter::tooManyAttempts($rateLimitKey, 10)) {
                 $this->voiceSearchError = 'Terlalu banyak pencarian alamat. Tunggu sebentar lalu coba lagi.';
@@ -200,8 +311,8 @@ class CafeRoulette extends Component
             RateLimiter::hit($rateLimitKey, 60);
 
             try {
-                $location = app(GoogleMapsGeocodingService::class)
-                    ->geocode(trim($validated['voiceLocationAddress']));
+                $location = app(OpenStreetMapGeocodingService::class)
+                    ->geocode($locationAddress);
             } catch (RuntimeException $exception) {
                 $this->voiceSearchError = $exception->getMessage();
 
@@ -211,16 +322,21 @@ class CafeRoulette extends Component
             $latitude = $location['latitude'];
             $longitude = $location['longitude'];
             $this->voiceSearchLocationLabel = $location['formatted_address'];
-        } elseif ($latitude === null || $longitude === null) {
-            $this->voiceSearchError = 'Sebutkan alamat awal, misalnya Jalan Juanda, atau gunakan lokasi GPS perangkat.';
+        } elseif (($latitude === null) !== ($longitude === null)) {
+            $this->voiceSearchError = 'Lokasi GPS tidak lengkap. Ambil lokasi kembali atau kosongkan lokasi awal.';
 
             return;
         }
 
-        $searchService = app(CafeVoiceSearchService::class);
-        $requestedFeatures = $searchService->requestedFeatures($validated['voiceCommand']);
-        if ($requestedFeatures === []) {
-            $this->voiceSearchError = 'Saya belum menangkap fasilitas yang dicari. Coba sebutkan Wi-Fi, mushola, parkir, atau fasilitas lain.';
+        $hasOrigin = $latitude !== null && $longitude !== null;
+        $hasStreetLocation = $streetSearch !== null;
+        $isGeneralRecommendation = $isGeneralRecommendation
+            || ($requestedFeatures === []
+                && ! $hasOrigin
+                && ! $hasStreetLocation
+                && $searchService->isGeneralRecommendationRequest($validated['voiceCommand']));
+        if ($requestedFeatures === [] && ! $hasOrigin && ! $hasStreetLocation && ! $isGeneralRecommendation) {
+            $this->voiceSearchError = 'Ceritakan nama kafe, lokasi, fasilitas, atau suasana yang kamu cari.';
 
             return;
         }
@@ -230,11 +346,15 @@ class CafeRoulette extends Component
             (int) $validated['maxMenuPrice']
         );
         $this->maxMenuPrice = $maxPrice;
+        $streetCafeIds = $hasStreetLocation
+            ? $searchService->cafeIdsOnStreet($streetSearch)
+            : [];
+        if ($hasStreetLocation) {
+            $this->voiceSearchLocationLabel = '';
+        }
 
         $query = Cafe::query()
             ->where('status', 'published')
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
             ->select([
                 'id',
                 'name',
@@ -244,6 +364,8 @@ class CafeRoulette extends Component
                 'latitude',
                 'longitude',
                 'has_wifi',
+                'is_24_hours',
+                'description',
                 'image_path',
                 'images',
             ])
@@ -258,10 +380,16 @@ class CafeRoulette extends Component
                 ->where('price', '<=', $maxPrice));
         }
 
-        $cafes = app(CafeSearchService::class)
-            ->scopeNearest($query, (float) $latitude, (float) $longitude, 20)
-            ->limit(60)
-            ->get();
+        if ($hasOrigin) {
+            $cafes = app(CafeSearchService::class)
+                ->scopeNearest($query, (float) $latitude, (float) $longitude, 20)
+                ->limit(60)
+                ->get();
+        } elseif ($hasStreetLocation) {
+            $cafes = $query->whereKey($streetCafeIds)->orderBy('name')->get();
+        } else {
+            $cafes = $query->orderBy('name')->get();
+        }
 
         $grouped = [
             'complete' => [],
@@ -271,11 +399,13 @@ class CafeRoulette extends Component
 
         foreach ($cafes as $cafe) {
             $matches = $searchService->matchFeatures($cafe, $requestedFeatures);
-            $bucket = match (count($matches['matched'])) {
-                count($requestedFeatures) => 'complete',
-                0 => 'unrecorded',
-                default => 'partial',
-            };
+            $bucket = $requestedFeatures === []
+                ? 'complete'
+                : match (count($matches['matched'])) {
+                    count($requestedFeatures) => 'complete',
+                    0 => 'unrecorded',
+                    default => 'partial',
+                };
             $image = $cafe->processed_images[0] ?? asset('wadahngopi.png');
             $grouped[$bucket][] = [
                 'id' => $cafe->id,
@@ -283,9 +413,10 @@ class CafeRoulette extends Component
                 'slug' => $cafe->slug,
                 'city' => $cafe->city?->name ?? '',
                 'address' => $cafe->address,
+                'address_match' => $hasStreetLocation,
                 'image' => $image,
                 'url' => route('cafes.show', $cafe->slug),
-                'distance_km' => round((float) $cafe->distance, 1),
+                'distance_km' => $hasOrigin ? round((float) $cafe->distance, 1) : null,
                 'minimum_menu_price' => $cafe->minimum_menu_price !== null
                     ? (int) round((float) $cafe->minimum_menu_price)
                     : null,
@@ -296,16 +427,34 @@ class CafeRoulette extends Component
 
         $groupDefinitions = [
             'complete' => [
-                'title' => 'Semua fasilitas tersedia',
-                'description' => 'Kafe ini memiliki semua fasilitas yang disebut. Diurutkan dari yang terdekat.',
+                'title' => $requestedFeatures === []
+                    ? ($hasOrigin
+                        ? 'Kafe di sekitar lokasi'
+                        : ($hasStreetLocation
+                            ? 'Kafe di Jalan '.ucwords($streetSearch)
+                            : 'Rekomendasi kafe'))
+                    : 'Semua kriteria cocok',
+                'description' => $requestedFeatures === []
+                    ? ($hasOrigin
+                        ? 'Pilihan kafe dalam radius 20 km, diurutkan dari lokasi yang paling dekat.'
+                        : ($hasStreetLocation
+                            ? 'Kafe terdaftar yang alamatnya cocok dengan jalan yang kamu sebutkan.'
+                            : 'Beberapa pilihan kafe untuk kamu coba.'))
+                    : ($hasOrigin
+                        ? 'Kafe ini cocok dengan semua kriteria yang disebut. Diurutkan dari yang terdekat.'
+                        : ($hasStreetLocation
+                            ? 'Kafe di jalan yang disebut, dikelompokkan berdasarkan kecocokan kriteria.'
+                            : 'Kafe ini cocok dengan semua kriteria yang disebut. Lokasi awal tidak diperlukan.')),
             ],
             'partial' => [
-                'title' => 'Fasilitas sebagian',
-                'description' => 'Kafe terdekat yang cocok sebagian. Fasilitas yang belum tercatat ditampilkan.',
+                'title' => 'Sebagian kriteria cocok',
+                'description' => $hasOrigin
+                    ? 'Kafe terdekat yang cocok sebagian. Kriteria yang belum tercatat ditampilkan.'
+                    : 'Kafe yang cocok sebagian. Kriteria yang belum tercatat ditampilkan.',
             ],
             'unrecorded' => [
-                'title' => 'Fasilitas belum tercatat',
-                'description' => 'Data fasilitas kafe ini belum mencatat fasilitas yang Anda minta.',
+                'title' => 'Kriteria belum tercatat',
+                'description' => 'Data kafe ini belum mencatat kriteria yang kamu minta.',
             ],
         ];
 
@@ -323,16 +472,38 @@ class CafeRoulette extends Component
         $budgetSummary = $maxPrice > 0
             ? 'menu aktif maksimal Rp'.number_format($maxPrice, 0, ',', '.')
             : 'tanpa batas harga';
+        $locationSummary = $hasOrigin
+            ? 'dalam radius 20 km, diurutkan berdasarkan jarak'
+            : ($hasStreetLocation
+                ? 'di Jalan '.ucwords($streetSearch)
+                : ($isGeneralRecommendation
+                    ? 'dari berbagai lokasi'
+                    : 'di semua lokasi, diurutkan berdasarkan nama'));
+        $resultSummary = $requestedFeatures !== []
+            ? 'Hasil dikelompokkan berdasarkan kecocokan kriteria.'
+            : ($hasOrigin
+                ? 'Hasil hanya berdasarkan lokasi.'
+                : ($hasStreetLocation
+                    ? 'Hasil dicocokkan dengan alamat jalan yang tercatat.'
+                    : 'Pilihan umum karena belum ada kriteria khusus.'));
         $this->voiceSearchSummary = $total > 0
-            ? "{$total} kafe dalam radius 20 km, {$budgetSummary}. Hasil dikelompokkan berdasarkan fasilitas dan diurutkan berdasarkan jarak."
-            : "Belum ada kafe dengan menu {$budgetSummary} dan koordinat lokasi dalam radius 20 km.";
+            ? "{$total} kafe {$locationSummary}, {$budgetSummary}. {$resultSummary}"
+            : ($hasOrigin
+                ? ($requestedFeatures === []
+                    ? "Belum ada kafe di sekitar lokasi tersebut dengan menu {$budgetSummary}."
+                    : "Belum ada kafe dengan menu {$budgetSummary} dan data lokasi dalam radius 20 km.")
+                : ($hasStreetLocation
+                    ? "Belum ada kafe terdaftar dengan alamat yang cocok di Jalan {$streetSearch}."
+                    : ($isGeneralRecommendation
+                        ? 'Belum ada kafe yang terdaftar untuk direkomendasikan.'
+                        : "Belum ada kafe dengan menu {$budgetSummary} yang sesuai di semua lokasi.")));
     }
 
     private function resetVoiceSearch(): void
     {
         $this->voiceCommand = '';
         $this->voiceLocationAddress = '';
-        $this->maxMenuPrice = 5000;
+        $this->maxMenuPrice = 0;
         $this->voiceLatitude = null;
         $this->voiceLongitude = null;
         $this->voiceSearchLocationLabel = '';

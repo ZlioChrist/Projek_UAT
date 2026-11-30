@@ -30,181 +30,320 @@
                 x-transition:leave-end="opacity-0 scale-95" @click.stop>
 
                 {{-- Close --}}
-                <button class="roulette-close" @click="closeModal()">
+                <button class="roulette-close" type="button" aria-label="Tutup pemilih kafe" @click="closeModal()">
                     <i class="ph-bold ph-x"></i>
                 </button>
 
                 {{-- Header --}}
                 <div class="roulette-header">
-                    <div class="roulette-emoji"
-                        style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#F59E0B,#D97706);display:flex;align-items:center;justify-content:center;margin:0 auto;">
-                        <i class="ph-fill ph-coffee text-2xl text-white"></i>
+                    <div class="roulette-emoji">
+                        <i class="ph-fill ph-coffee"></i>
                     </div>
-                    <h2 class="roulette-title">Bingung Mau Ngopi Dimana?</h2>
-                <p class="roulette-subtitle">Cari dengan suara sesuai fasilitas atau biarkan kami memilih secara acak.</p>
+                    <h2 class="roulette-title">Bingung Mau Ngopi Di Mana?</h2>
+                    <p class="roulette-subtitle">Pilih secara acak atau ceritakan kafe yang kamu cari.</p>
                 </div>
 
-            <div class="roulette-mode-tabs" role="tablist" aria-label="Cara memilih kafe">
-                <button type="button" role="tab" :aria-selected="activeMode === 'random'" :class="{ 'is-active': activeMode === 'random' }" @click="activeMode = 'random'">
-                    <i class="ph-bold ph-shuffle"></i> Pilih acak
-                </button>
-                <button type="button" role="tab" :aria-selected="activeMode === 'voice'" :class="{ 'is-active': activeMode === 'voice' }" @click="activeMode = 'voice'">
-                    <i class="ph-bold ph-microphone"></i> Cari dengan suara
-                </button>
-            </div>
-
-            <div x-show="activeMode === 'random'">
-                {{-- Stage --}}
-                <div class="roulette-stage" id="roulette-stage">
-                    {{-- Cards will be injected by Alpine --}}
-                    <template x-if="!spinning && !winnerData && candidates.length === 0">
-                        <div class="roulette-empty">
-                            <span class="roulette-empty-icon"></span>
-                            <p class="roulette-empty-text">Tap tombol di bawah untuk mulai spin!</p>
-                        </div>
-                    </template>
-
-                    {{-- Spinning cards (Alpine renders) --}}
-                    <template x-for="(cafe, index) in displayCards" :key="'rc-'+index">
-                        <div class="roulette-card" :class="{ 'is-winner': cafe.isWinner && showWinner }"
-                            :style="cafe.style">
-                            <img :src="cafe.image" :alt="cafe.name" class="roulette-card-img" loading="eager">
-                            <div class="roulette-card-info">
-                                <div class="roulette-card-name" x-text="cafe.name"></div>
-                                <div class="roulette-card-city">
-                                    <i class="ph-fill ph-map-pin" style="color:#F59E0B"></i>
-                                    <span x-text="cafe.city"></span>
-                                </div>
-                                </div>
-                            </div>
-                    </template>
-
-                    {{-- Confetti --}}
-                    <div class="confetti-container" x-show="showConfetti" id="confetti-box"></div>
-                </div>
-
-                {{-- No open cafe state --}}
-                <template x-if="noOpenCafe">
-                    <div class="roulette-empty" style="margin-top:-10px">
-                        <span class="roulette-empty-icon"></span>
-                        <p class="roulette-empty-text">Sayang banget, nggak ada cafe yang buka sekarang.</p>
-                        <p class="text-xs text-red-400 mt-2" x-show="errorMessage" x-text="errorMessage"></p>
-                    </div>
-                </template>
-
-                {{-- Spin Button --}}
-                <template x-if="!winnerData">
-                    <button class="roulette-spin-btn" @click="doSpin()" :disabled="spinning || cooldown"
-                        x-text="spinning ? '  Memutar...' : (cooldown ? ' Tunggu...' : '  PUTAR SEKARANG!')">
+                <div class="roulette-mode-tabs" role="tablist" aria-label="Cara memilih kafe">
+                    <button type="button" role="tab" :aria-selected="activeMode === 'random'" :class="{ 'is-active': activeMode === 'random' }" @click="activeMode = 'random'">
+                        <i class="ph-bold ph-shuffle"></i> Pilih acak
                     </button>
-                </template>
+                    <button type="button" role="tab" :aria-selected="activeMode === 'voice'" :class="{ 'is-active': activeMode === 'voice' }" @click="activeMode = 'voice'">
+                        <i class="ph-bold ph-microphone"></i> Cari dengan suara
+                    </button>
+                </div>
 
-                {{-- Winner CTA --}}
-                <template x-if="winnerData && showWinner">
-                    <div class="roulette-cta-group">
-                        <a :href="winnerData.url" class="roulette-cta roulette-cta-primary" @click="closeModal()">
-                            <i class="ph-bold ph-arrow-right"></i>
-                            Lihat Cafe
-                        </a>
-                        <button class="roulette-cta roulette-cta-secondary" @click="resetAndSpin()">
-                            <i class="ph-bold ph-arrows-clockwise"></i>
-                            Putar Lagi
-                        </button>
+                <div x-show="activeMode === 'random'">
+                    <div class="roulette-random-panel">
+                        <div class="roulette-voice-form-heading">
+                            <span class="roulette-voice-step"><i class="ph-bold ph-sparkle"></i></span>
+                            <div>
+                                <h3>Biarkan kami memilihkan</h3>
+                                <p>Kafe yang sedang buka akan dipilih secara acak.</p>
+                            </div>
+                        </div>
+
+                        {{-- Stage --}}
+                        <div class="roulette-stage" id="roulette-stage">
+                            {{-- Cards will be injected by Alpine --}}
+                            <template x-if="!spinning && !winnerData && candidates.length === 0">
+                                <div class="roulette-empty">
+                                    <span class="roulette-empty-icon"><i class="ph-fill ph-coffee"></i></span>
+                                    <p class="roulette-empty-text">Tekan tombol di bawah untuk mulai memilih.</p>
+                                </div>
+                            </template>
+
+                            {{-- Spinning cards (Alpine renders) --}}
+                            <template x-for="(cafe, index) in displayCards" :key="'rc-'+index">
+                                <div class="roulette-card" :class="{ 'is-winner': cafe.isWinner && showWinner }"
+                                    :style="cafe.style">
+                                    <img :src="cafe.image" :alt="cafe.name" class="roulette-card-img" loading="eager">
+                                    <div class="roulette-card-info">
+                                        <div class="roulette-card-name" x-text="cafe.name"></div>
+                                        <div class="roulette-card-city">
+                                            <i class="ph-fill ph-map-pin"></i>
+                                            <span x-text="cafe.city"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            {{-- Confetti --}}
+                            <div class="confetti-container" x-show="showConfetti" id="confetti-box"></div>
+                        </div>
+
+                        {{-- No open cafe state --}}
+                        <template x-if="noOpenCafe">
+                            <div class="roulette-empty roulette-empty--no-open">
+                                <span class="roulette-empty-icon"><i class="ph-fill ph-clock-countdown"></i></span>
+                                <p class="roulette-empty-text">Belum ada kafe yang buka saat ini.</p>
+                                <p class="roulette-empty-error" x-show="errorMessage" x-text="errorMessage"></p>
+                            </div>
+                        </template>
+
+                        {{-- Spin Button --}}
+                        <template x-if="!winnerData">
+                            <button class="roulette-spin-btn" @click="doSpin()" :disabled="spinning || cooldown"
+                                x-text="spinning ? 'Memilih kafe...' : (cooldown ? 'Tunggu sebentar' : 'Pilih kafe sekarang')">
+                            </button>
+                        </template>
+
+                        {{-- Winner CTA --}}
+                        <template x-if="winnerData && showWinner">
+                            <div class="roulette-cta-group">
+                                <a :href="winnerData.url" class="roulette-cta roulette-cta-primary" @click="closeModal()">
+                                    <i class="ph-bold ph-arrow-right"></i>
+                                    Lihat kafe
+                                </a>
+                                <button class="roulette-cta roulette-cta-secondary" @click="resetAndSpin()">
+                                    <i class="ph-bold ph-arrows-clockwise"></i>
+                                    Putar lagi
+                                </button>
+                            </div>
+                        </template>
                     </div>
-                </template>
                 </div>
 
             <div x-show="activeMode === 'voice'" x-cloak class="roulette-voice-search">
-                <form class="roulette-voice-form" @submit.prevent="searchByVoice()">
-                    <label class="roulette-voice-field">
-                        <span>Ucapkan kebutuhanmu</span>
-                        <textarea
-                            wire:model="voiceCommand"
-                            rows="3"
-                            maxlength="500"
-                            placeholder="Contoh: Saya di Jalan Juanda, cari kafe dengan mushola dan Wi-Fi, harga terjangkau."
-                            aria-label="Perintah pencarian kafe"
-                        ></textarea>
-                    </label>
-                    <div class="roulette-voice-actions">
-                        <button type="button" class="roulette-voice-button" @click="startVoiceRecognition()" :disabled="isListening">
-                            <i class="ph-bold ph-microphone"></i>
-                            <span x-text="isListening ? 'Mendengarkan...' : 'Mulai bicara'"></span>
-                        </button>
-                        <span class="roulette-voice-status" role="status" x-text="voiceStatus"></span>
-                    </div>
-
-                    <label class="roulette-voice-field">
-                        <span>Lokasi awal</span>
-                        <input
-                            type="text"
-                            wire:model="voiceLocationAddress"
-                            maxlength="200"
-                            autocomplete="street-address"
-                            placeholder="Contoh: Jalan Juanda, Samarinda"
-                        >
-                    </label>
-                    <button type="button" class="roulette-voice-location" @click="useCurrentLocation()" :disabled="isGettingLocation">
-                        <i class="ph-bold ph-crosshair"></i>
-                        <span x-text="isGettingLocation ? 'Mengambil lokasi...' : 'Gunakan lokasi GPS saya'"></span>
-                    </button>
-                    <p class="roulette-voice-privacy">Alamat yang diketik akan dikirim ke Google Maps untuk mencari koordinat. Pengenalan suara memerlukan izin mikrofon dan bergantung pada dukungan browser. Jika menggunakan GPS, browser akan meminta izin lokasi.</p>
-
-                    <label class="roulette-voice-field">
-                        <span>Batas harga per menu (Rp)</span>
-                        <input type="number" wire:model="maxMenuPrice" min="0" max="1000000" step="1000" inputmode="numeric">
-                        <small>Awalnya Rp5.000. Ubah bila batas terjangkau kamu berbeda. Isi 0 untuk tanpa batas.</small>
-                    </label>
-
-                    <button type="submit" class="roulette-voice-submit" wire:loading.attr="disabled" wire:target="searchNearbyByVoice">
-                        <i class="ph-bold ph-magnifying-glass"></i>
-                        <span wire:loading.remove wire:target="searchNearbyByVoice">Cari kafe terdekat</span>
-                        <span wire:loading wire:target="searchNearbyByVoice">Mencari...</span>
-                    </button>
-                </form>
-
-                @if ($voiceSearchError)
-                    <p class="roulette-voice-error" role="alert">{{ $voiceSearchError }}</p>
-                @endif
-                @if ($voiceSearchSummary)
-                    <p class="roulette-voice-summary" role="status">{{ $voiceSearchSummary }}</p>
-                @endif
-                @if ($voiceSearchLocationLabel)
-                    <p class="roulette-voice-origin">Titik pencarian: {{ $voiceSearchLocationLabel }}</p>
-                @endif
-
-                @foreach ($voiceSearchGroups as $group)
-                    <section class="roulette-voice-group" aria-labelledby="voice-group-{{ $group['key'] }}">
-                        <header>
-                            <h3 id="voice-group-{{ $group['key'] }}">{{ $group['title'] }}</h3>
-                            <span>{{ $group['count'] }}</span>
-                        </header>
-                        <p>{{ $group['description'] }}</p>
-                        @forelse ($group['cafes'] as $cafe)
-                            <article class="roulette-voice-result">
-                                <img src="{{ $cafe['image'] }}" alt="" loading="lazy">
-                                <div class="roulette-voice-result-copy">
-                                    <h4>{{ $cafe['name'] }}</h4>
-                                    <span>{{ $cafe['city'] }} · {{ number_format($cafe['distance_km'], 1, ',', '.') }} km</span>
-                                    <span>
-                                        @if ($cafe['minimum_menu_price'] !== null)
-                                            Menu mulai Rp{{ number_format($cafe['minimum_menu_price'], 0, ',', '.') }}
-                                        @else
-                                            Harga menu belum tercatat
-                                        @endif
-                                    </span>
-                                    <small>Memiliki: {{ implode(', ', $cafe['matched_facilities']) ?: 'Belum ada yang tercatat' }}</small>
-                                    @if ($cafe['missing_facilities'] !== [])
-                                        <small class="is-missing">Belum tercatat: {{ implode(', ', $cafe['missing_facilities']) }}</small>
-                                    @endif
-                                    <a href="{{ $cafe['url'] }}">Lihat kafe</a>
+                <div class="roulette-voice-form-column">
+                    <form class="roulette-voice-form" @submit.prevent="searchByVoice()">
+                        <div class="roulette-voice-form-heading">
+                            <span class="roulette-voice-step">01</span>
+                            <div>
+                                <h3>Ceritakan kafe yang kamu mau</h3>
+                                <p>Tulis santai atau tekan mikrofon untuk bicara.</p>
+                            </div>
+                        </div>
+                        <label class="roulette-voice-field">
+                            <span>Permintaanmu</span>
+                            <textarea
+                                wire:model="voiceCommand"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Contoh: kafe cozy yang buka 24 jam, 'Titik Koma di jalan apa?', atau kafe dekat lokasi saya."
+                                aria-label="Perintah pencarian kafe"
+                            ></textarea>
+                        </label>
+                        <div class="roulette-voice-actions">
+                            <button type="button" class="roulette-voice-button roulette-voice-mic" @click="startVoiceRecognition()" :disabled="isListening">
+                                <i class="ph-bold ph-microphone"></i>
+                                <span x-text="isListening ? 'Mendengarkan...' : 'Mulai bicara'"></span>
+                            </button>
+                            <span class="roulette-voice-status" role="status" x-text="voiceStatus"></span>
+                        </div>
+                        <div class="roulette-voice-suggestions" aria-label="Contoh pencarian">
+                            <span>Coba pencarian:</span>
+                            <button type="button" @click="searchSuggestion('Cari kafe yang ada Wi-Fi-nya dan buka 24 jam')">Wi-Fi · 24 jam</button>
+                            <button type="button" @click="searchSuggestion('Cari kafe dengan mushola dan parkir')">Mushola · parkir</button>
+                            <button type="button" @click="searchSuggestion('Saya mau rekomendasi kafe cozy dan nyaman yang buka 24 jam')">Cozy · 24 jam</button>
+                            <button type="button" @click="searchSuggestion('Boleh rekomendasi kafe dong?')">Rekomendasi bebas</button>
+                            <button type="button" @click="searchSuggestion('Samarinda', true)">Lokasi saja · Samarinda</button>
+                            <button type="button" @click="searchSuggestion('212 Coffee itu di jalan mana?', true)">Alamat · 212 Coffee</button>
+                            <button type="button" @click="searchSuggestion('Ada kafe yang dekat dengan lokasi saya saat ini?', true)">Dekat lokasi saya</button>
+                        </div>
+                        <label class="roulette-voice-speech-toggle">
+                            <input type="checkbox" x-model="speakResultsAutomatically">
+                            <span>Bacakan hasil pencarian otomatis</span>
+                        </label>
+                        <div class="roulette-voice-filter">
+                            <label class="roulette-voice-field">
+                                <span>Lokasi awal <small>Opsional</small></span>
+                                <input
+                                    type="text"
+                                    wire:model="voiceLocationAddress"
+                                    maxlength="200"
+                                    autocomplete="street-address"
+                                    placeholder="Kota, jalan, atau area"
+                                >
+                                <small>Kosongkan untuk melihat kafe dari semua lokasi.</small>
+                            </label>
+                            <button type="button" class="roulette-voice-location" @click="useCurrentLocation()" :disabled="isGettingLocation">
+                                <i class="ph-bold ph-crosshair"></i>
+                                <span x-text="isGettingLocation ? 'Mengambil lokasi...' : 'Pakai lokasi saya'"></span>
+                            </button>
+                            <label class="roulette-voice-field">
+                                <span>Batas harga menu <small>Opsional</small></span>
+                                <div class="roulette-voice-price-input">
+                                    <span>Rp</span>
+                                    <input type="number" wire:model="maxMenuPrice" min="0" max="1000000" step="1000" inputmode="numeric" aria-label="Batas harga menu">
                                 </div>
-                            </article>
-                        @empty
-                            <p class="roulette-voice-no-results">Belum ada kafe dalam kelompok ini.</p>
-                        @endforelse
-                    </section>
-                @endforeach
+                                <small>Isi 0 untuk mengabaikan batas harga.</small>
+                            </label>
+                        </div>
+                        <details class="roulette-voice-details">
+                            <summary>Privasi, lokasi, dan sumber peta</summary>
+                            <p>Ucapan “dekat lokasi saya” akan meminta izin GPS. Jika lokasi awal diisi, alamat dikirim ke OpenStreetMap untuk mencari kafe terdekat. Pencarian dibatasi dan hasilnya disimpan sementara. Pengenalan dan pembacaan suara menggunakan fitur browser.</p>
+                            <p class="roulette-voice-attribution">Peta dan hasil pencarian: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Aturan penggunaan Nominatim</a>.</p>
+                        </details>
+                        <button type="submit" class="roulette-voice-submit" wire:loading.attr="disabled" wire:target="searchNearbyByVoice">
+                            <i class="ph-bold ph-magnifying-glass"></i>
+                            <span wire:loading.remove wire:target="searchNearbyByVoice">Temukan kafe</span>
+                            <span wire:loading wire:target="searchNearbyByVoice">Sedang mencari...</span>
+                            <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="roulette-voice-results" aria-live="polite">
+                    @if ($voiceSearchError)
+                        <p class="roulette-voice-error" role="alert">
+                            <i class="ph-bold ph-warning-circle" aria-hidden="true"></i>
+                            {{ $voiceSearchError }}
+                        </p>
+                    @endif
+                    @if ($voiceSearchSummary)
+                        <div class="roulette-voice-search-summary">
+                            <i class="ph-fill ph-sparkle" aria-hidden="true"></i>
+                            <p class="roulette-voice-summary" role="status">{{ $voiceSearchSummary }}</p>
+                        </div>
+                    @endif
+                    @if ($voiceSearchSummary || $voiceSearchError)
+                        <div class="roulette-voice-speech-controls">
+                            <button type="button" class="roulette-voice-button" x-show="!isSpeaking" @click="speakSearchResults()">
+                                <i class="ph-bold ph-speaker-high"></i>
+                                Dengarkan hasil
+                            </button>
+                            <button type="button" class="roulette-voice-button" x-show="isSpeaking" @click="stopSpeaking()">
+                                <i class="ph-bold ph-speaker-slash"></i>
+                                Hentikan suara
+                            </button>
+                        </div>
+                    @endif
+                    @if ($voiceSearchLocationLabel)
+                        <p class="roulette-voice-origin">
+                            <i class="ph-fill ph-map-pin" aria-hidden="true"></i>
+                            Titik pencarian: {{ $voiceSearchLocationLabel }}
+                        </p>
+                    @endif
+
+                    @if (! $voiceSearchSummary && ! $voiceSearchError)
+                        <div class="roulette-voice-empty-state">
+                            <span class="roulette-voice-empty-icon"><i class="ph-fill ph-coffee"></i></span>
+                            <h3>Tempat ngopi favoritmu dimulai di sini</h3>
+                            <p>Sebutkan fasilitas, suasana, jam buka, atau tanyakan alamat kafe. Kami bantu carikan pilihan yang sesuai.</p>
+                            <div><i class="ph-bold ph-check-circle"></i> Hasil dikelompokkan berdasarkan kecocokan</div>
+                            <div><i class="ph-bold ph-speaker-high"></i> Ringkasan bisa dibacakan untukmu</div>
+                        </div>
+                    @elseif ($voiceSearchSummary && collect($voiceSearchGroups)->sum('count') === 0)
+                        <div class="roulette-voice-empty-state is-no-results">
+                            <span class="roulette-voice-empty-icon"><i class="ph-fill ph-magnifying-glass"></i></span>
+                            <h3>Belum ketemu kafe yang pas</h3>
+                            @if (collect($voiceSearchGroups)->contains('key', 'address'))
+                                <p>Coba periksa ejaan nama kafe atau cari dengan nama yang lebih pendek.</p>
+                            @else
+                                <p>Coba ubah kriteria atau lokasi pencarianmu.</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    @foreach ($voiceSearchGroups as $group)
+                        @if ($group['count'] > 0)
+                            <section class="roulette-voice-group is-{{ $group['key'] }}" aria-labelledby="voice-group-{{ $group['key'] }}">
+                                <header>
+                                    <div class="roulette-voice-group-heading">
+                                        <span class="roulette-voice-group-icon" aria-hidden="true">
+                                            @if ($group['key'] === 'complete')
+                                                <i class="ph-fill ph-seal-check"></i>
+                                            @elseif ($group['key'] === 'partial')
+                                                <i class="ph-fill ph-check-circle"></i>
+                                            @else
+                                                <i class="ph-fill ph-info"></i>
+                                            @endif
+                                        </span>
+                                        <div>
+                                            <h3 id="voice-group-{{ $group['key'] }}">{{ $group['title'] }}</h3>
+                                            <p>{{ $group['description'] }}</p>
+                                        </div>
+                                    </div>
+                                    <span class="roulette-voice-group-count">{{ $group['count'] }}</span>
+                                </header>
+                                @foreach ($group['cafes'] as $cafe)
+                                    <article class="roulette-voice-result {{ $group['key'] === 'complete' ? 'is-complete' : '' }}">
+                                        <img src="{{ $cafe['image'] }}" alt="Foto {{ $cafe['name'] }}" loading="lazy">
+                                        <div class="roulette-voice-result-copy">
+                                            <div class="roulette-voice-result-title">
+                                                <h4>{{ $cafe['name'] }}</h4>
+                                                @if ($group['key'] === 'complete' && $loop->first)
+                                                    <span>Paling cocok</span>
+                                                @endif
+                                            </div>
+                                            <div class="roulette-voice-result-meta">
+                                                <span><i class="ph-fill ph-map-pin" aria-hidden="true"></i>{{ $cafe['city'] ?: 'Lokasi belum tercatat' }}</span>
+                                                @if ($cafe['distance_km'] !== null)
+                                                    <span>{{ number_format($cafe['distance_km'], 1, ',', '.') }} km</span>
+                                                @endif
+                                                @if ($group['key'] !== 'address')
+                                                    <span>
+                                                        @if ($cafe['minimum_menu_price'] !== null)
+                                                            Mulai Rp{{ number_format($cafe['minimum_menu_price'], 0, ',', '.') }}
+                                                        @else
+                                                            Harga belum tercatat
+                                                        @endif
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            @if ($group['key'] === 'address')
+                                                <p class="roulette-voice-result-address">
+                                                    <i class="ph-bold ph-map-pin-line" aria-hidden="true"></i>
+                                                    {{ $cafe['address'] ?: 'Alamat belum tercatat' }}
+                                                </p>
+                                            @elseif (! empty($cafe['address_match']))
+                                                <p class="roulette-voice-result-address">
+                                                    <i class="ph-bold ph-map-pin-line" aria-hidden="true"></i>
+                                                    {{ $cafe['address'] ?: 'Alamat belum tercatat' }}
+                                                </p>
+                                            @endif
+                                            @if ($group['key'] !== 'address')
+                                                <div class="roulette-voice-facilities">
+                                                    @forelse ($cafe['matched_facilities'] as $facility)
+                                                        <span><i class="ph-bold ph-check" aria-hidden="true"></i>{{ $facility }}</span>
+                                                    @empty
+                                                        <span class="is-unrecorded">
+                                                            @if ($group['title'] === 'Rekomendasi kafe')
+                                                                Rekomendasi umum
+                                                            @elseif (! empty($cafe['address_match']))
+                                                                Alamat jalan cocok
+                                                            @elseif ($cafe['missing_facilities'] === [])
+                                                                Kafe di area ini
+                                                            @else
+                                                                Kriteria belum tercatat
+                                                            @endif
+                                                        </span>
+                                                    @endforelse
+                                                </div>
+                                                @if ($cafe['missing_facilities'] !== [])
+                                                    <small class="is-missing">Belum tercatat: {{ implode(', ', $cafe['missing_facilities']) }}</small>
+                                                @endif
+                                            @endif
+                                            <a href="{{ $cafe['url'] }}" class="roulette-voice-result-link">
+                                                Lihat detail kafe <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </section>
+                        @endif
+                    @endforeach
+                </div>
             </div>
         </div>
     </template>
@@ -237,6 +376,9 @@
         isListening: false,
         isGettingLocation: false,
         voiceStatus: '',
+        isSpeaking: false,
+        speakResultsAutomatically: true,
+        speechRequestId: 0,
 
         startVoiceRecognition() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -262,10 +404,10 @@
                     await wire.set('voiceLocationAddress', address);
                     await wire.set('voiceLatitude', null);
                     await wire.set('voiceLongitude', null);
-                    this.voiceStatus = `Lokasi terdeteksi: ${address}. Periksa sebelum mencari.`;
-                } else {
-                    this.voiceStatus = 'Teks suara siap. Isi lokasi awal atau gunakan GPS.';
                 }
+
+                this.voiceStatus = 'Perintah suara dikenali. Sedang mencari kafe...';
+                await this.searchByVoice();
             };
             recognition.onerror = (event) => {
                 const messages = {
@@ -302,13 +444,24 @@
             return street ? `Jalan ${street}` : '';
         },
 
-        useCurrentLocation() {
+        isCurrentLocationRequest(command) {
+            return /\b(?:(?:lokasi|posisi)\s+(?:saya|aku)(?:\s+(?:saat\s+ini|sekarang))?|(?:lokasi|posisi)\s+(?:saat\s+ini|sekarang)|(?:dekat|sekitar)(?:\s+(?:dengan|sama))?\s+(?:lokasi\s+)?(?:saya|aku|sini)|di\s+sekitar\s+(?:saya|lokasi\s+saya|sini)|terdekat(?:\s+(?:dari|dengan)\s+(?:saya|aku))?|near\s+me|nearby)\b/i.test(command);
+        },
+
+        useCurrentLocation(searchAfterSearch = false) {
+            const reportLocationError = (message) => {
+                this.voiceStatus = message;
+                if (searchAfterSearch && this.speakResultsAutomatically) {
+                    this.speakText(message);
+                }
+            };
+
             if (!navigator.geolocation) {
-                this.voiceStatus = 'Browser ini tidak mendukung lokasi GPS. Isi alamat awal secara manual.';
+                reportLocationError('Browser ini tidak mendukung lokasi GPS. Isi alamat awal secara manual.');
                 return;
             }
             if (!window.isSecureContext && location.hostname !== 'localhost') {
-                this.voiceStatus = 'Lokasi GPS memerlukan HTTPS. Gunakan alamat awal sebagai gantinya.';
+                reportLocationError('Lokasi GPS memerlukan HTTPS. Gunakan alamat awal sebagai gantinya.');
                 return;
             }
 
@@ -317,9 +470,14 @@
             navigator.geolocation.getCurrentPosition(async (position) => {
                 try {
                     await wire.setVoiceLocation(position.coords.latitude, position.coords.longitude);
-                    this.voiceStatus = 'Lokasi GPS siap digunakan.';
+                    if (searchAfterSearch) {
+                        this.voiceStatus = 'Lokasi didapatkan. Mencari kafe terdekat...';
+                        await this.searchByVoice();
+                    } else {
+                        this.voiceStatus = 'Lokasi GPS siap digunakan.';
+                    }
                 } catch {
-                    this.voiceStatus = 'Lokasi GPS gagal disimpan. Coba lagi.';
+                    reportLocationError('Lokasi GPS gagal disimpan. Coba lagi.');
                 } finally {
                     this.isGettingLocation = false;
                 }
@@ -330,18 +488,149 @@
                     2: 'Lokasi perangkat tidak ditemukan. Coba lagi atau isi alamat awal.',
                     3: 'Permintaan lokasi terlalu lama. Coba lagi atau isi alamat awal.',
                 };
-                this.voiceStatus = messages[error.code] || 'Lokasi GPS gagal didapatkan. Isi alamat awal.';
+                reportLocationError(messages[error.code] || 'Lokasi GPS gagal didapatkan. Isi alamat awal.');
             }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
         },
 
         async searchByVoice() {
-            this.voiceStatus = 'Mencari kafe dalam radius 20 km...';
+            this.stopSpeaking();
+            this.voiceStatus = 'Mencari kafe sesuai kebutuhan...';
             try {
+                const command = wire.get('voiceCommand') || '';
+                if (this.isCurrentLocationRequest(command)) {
+                    const hasLatitude = wire.get('voiceLatitude') !== null;
+                    const hasLongitude = wire.get('voiceLongitude') !== null;
+                    if (!hasLatitude || !hasLongitude) {
+                        await wire.set('voiceLocationAddress', '');
+                        await wire.set('voiceLatitude', null);
+                        await wire.set('voiceLongitude', null);
+                        await wire.set('voiceSearchError', null);
+                        await wire.set('voiceSearchSummary', null);
+                        await wire.set('voiceSearchGroups', []);
+                        await wire.set('voiceSearchLocationLabel', '');
+                        this.useCurrentLocation(true);
+                        return;
+                    }
+                }
+
                 await wire.searchNearbyByVoice();
-                this.voiceStatus = '';
+                if (this.speakResultsAutomatically) {
+                    this.speakSearchResults();
+                } else {
+                    this.voiceStatus = 'Pencarian selesai. Tekan "Dengarkan hasil" untuk mendengarkan ringkasannya.';
+                }
             } catch {
                 this.voiceStatus = 'Pencarian gagal. Periksa perintah, lokasi, dan batas harga.';
+                if (this.speakResultsAutomatically) {
+                    this.speakText(this.voiceStatus);
+                }
             }
+        },
+
+        async searchSuggestion(command, clearLocation = false) {
+            await wire.set('voiceCommand', command);
+            if (clearLocation) {
+                await wire.set('voiceLocationAddress', '');
+                await wire.set('voiceLatitude', null);
+                await wire.set('voiceLongitude', null);
+            }
+            await this.searchByVoice();
+        },
+
+        buildSearchSpeech() {
+            const error = wire.get('voiceSearchError');
+            if (error) return error;
+
+            const groups = wire.get('voiceSearchGroups') || [];
+            const addressGroup = groups.find((group) => group.key === 'address');
+            if (addressGroup) {
+                const cafe = addressGroup.cafes?.[0];
+                if (!cafe) return wire.get('voiceSearchSummary') || 'Kafe belum ditemukan.';
+                return cafe.address
+                    ? `${cafe.name} beralamat di ${cafe.address}.`
+                    : `Alamat ${cafe.name} belum tercatat.`;
+            }
+
+            const complete = groups.find((group) => group.key === 'complete') || { count: 0, cafes: [] };
+            const partial = groups.find((group) => group.key === 'partial') || { count: 0, cafes: [] };
+            const unrecorded = groups.find((group) => group.key === 'unrecorded') || { count: 0, cafes: [] };
+
+            let group;
+            let speech;
+            if (complete.count > 0) {
+                group = complete;
+                speech = complete.title === 'Kafe di sekitar lokasi'
+                    ? `Saya menemukan ${complete.count} kafe di sekitar lokasi yang kamu sebutkan.`
+                    : complete.title.startsWith('Kafe di Jalan ')
+                        ? `Saya menemukan ${complete.count} kafe yang alamatnya cocok dengan ${complete.title.slice('Kafe di '.length)}.`
+                    : complete.title === 'Rekomendasi kafe'
+                        ? `Ini beberapa rekomendasi kafe untuk kamu.`
+                        : `Saya menemukan ${complete.count} kafe yang cocok dengan semua kriteria yang kamu minta.`;
+            } else if (partial.count > 0) {
+                group = partial;
+                speech = `Belum ada yang memenuhi semua kebutuhan. Saya menemukan ${partial.count} kafe yang cocok sebagian.`;
+            } else if (unrecorded.count > 0) {
+                group = unrecorded;
+                speech = `Saya menemukan ${unrecorded.count} kafe, tetapi kriterianya belum tercatat.`;
+            } else {
+                return wire.get('voiceSearchSummary') || 'Maaf, belum ada kafe yang cocok dengan pencarianmu.';
+            }
+
+            const cafes = group.cafes || [];
+            cafes.slice(0, 3).forEach((cafe, index) => {
+                const criteria = (cafe.matched_facilities || []).join(' dan ');
+                const city = cafe.city ? ` di ${cafe.city}` : '';
+                const distance = cafe.distance_km !== null
+                    ? `, berjarak ${Number(cafe.distance_km).toLocaleString('id-ID', { maximumFractionDigits: 1 })} kilometer`
+                    : '';
+                const menuPrice = cafe.minimum_menu_price !== null
+                    ? `, menu mulai ${new Intl.NumberFormat('id-ID').format(cafe.minimum_menu_price)} rupiah`
+                    : '';
+
+                speech += ` Rekomendasi ${index + 1}: ${cafe.name}${city}${distance}${menuPrice}.`;
+                if (criteria) speech += ` Kriteria yang cocok: ${criteria}.`;
+            });
+
+            return speech;
+        },
+
+        speakSearchResults() {
+            this.speakText(this.buildSearchSpeech());
+        },
+
+        speakText(text) {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                this.voiceStatus = 'Pembacaan suara tidak didukung browser ini. Hasil tetap tersedia di layar.';
+                return;
+            }
+
+            const requestId = ++this.speechRequestId;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID';
+            utterance.rate = 1;
+            utterance.onend = () => {
+                if (requestId !== this.speechRequestId) return;
+                this.isSpeaking = false;
+                this.voiceStatus = 'Pembacaan hasil selesai.';
+            };
+            utterance.onerror = () => {
+                if (requestId !== this.speechRequestId) return;
+                this.isSpeaking = false;
+                this.voiceStatus = 'Suara tidak dapat diputar. Coba tombol dengarkan hasil lagi.';
+            };
+
+            this.isSpeaking = true;
+            this.voiceStatus = 'Sedang membacakan hasil pencarian...';
+            window.speechSynthesis.speak(utterance);
+        },
+
+        stopSpeaking() {
+            this.speechRequestId++;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            this.isSpeaking = false;
         },
 
         getFabBounds() {
@@ -663,6 +952,7 @@
         closeModal() {
             // Always allow close — force reset everything
             clearTimeout(this.spinTimeout);
+            this.stopSpeaking();
             this.spinning = false;
             this.cooldown = false;
             wire.closeModal();

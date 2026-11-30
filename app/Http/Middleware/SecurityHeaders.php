@@ -29,8 +29,8 @@ class SecurityHeaders
         // Control referrer information
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
-        // Restrict browser features — geolocation=(self) needed for "Terdekat" feature
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=()');
+        // Keep microphone and geolocation available to this site while disabling unused features.
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self), payment=()');
 
         // Block Adobe Flash/PDF cross-domain access
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');

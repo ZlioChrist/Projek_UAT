@@ -19,6 +19,7 @@ it('offers voice search alongside the random cafe picker', function () {
     Livewire::test(CafeRoulette::class)
         ->assertSee('Pilih acak')
         ->assertSee('Cari dengan suara')
+        ->assertSee('Bacakan hasil pencarian otomatis')
         ->assertSee('PUTAR SEKARANG!');
 });
 
