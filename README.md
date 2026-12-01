@@ -2,7 +2,7 @@
   <img src="public/wadahngopi.png" width="100" alt="WadahNgopi Logo">
 </p>
 
-<h1 align="center">WadahNgopi: Apex WFC Ecosystem ☕</h1>
+<h1 align="center">WadahNgopi: Apex WFC Ecosystem</h1>
 
 <p align="center">
   <strong>Platform Pencarian Cafe & Roastery №1 di Indonesia — Ultra-Premium 2026 Edition</strong><br>
@@ -19,35 +19,35 @@
 
 ---
 
-## ⚡ Apa Itu WadahNgopi?
+## Apa Itu WadahNgopi?
 
 WadahNgopi berevolusi dari sekadar aplikasi direktori tempat ngopi biasa menjadi **Ekosistem Validasi Sosial & Produktivitas** yang ditenagai oleh psikologi *habit-forming* dan arsitektur *engineering* tingkat dewa. Aplikasi ini dibangun buat *freelancer*, mahasiswa, dan *remote workers* yang butuh tempat *Work From Cafe* (WFC) yang bener-bener terkurasi, sekaligus jadi ajang nongkrong yang asik bareng temen.
 
 ---
 
-## 🚀 Fitur Unggulan & Cara Kerjanya
+## Fitur Unggulan & Cara Kerjanya
 
 Projek ini dilengkapi dengan **Retention Suite**, sekumpulan fitur yang didesain buat bikin *user* balik lagi dan terus berinteraksi.
 
-### 1. 🏢 WFC Scoring Ecosystem (Vibe Produktivitas)
+### 1. WFC Scoring Ecosystem (Vibe Produktivitas)
 Sistem penilaian *Work From Cafe* yang objektif dan divalidasi.
 - **Tiga Pilar Penilaian:** Pengguna bisa memberi rating terpisah untuk **Kecepatan WiFi**, **Ketersediaan Stopkontak (Listrik)**, dan **Kenyamanan Tempat**.
 - **Anti-Manipulation Engine:** Sistem "Satu User Satu Rating" mencegah *review bombing* (serangan review palsu).
 - **Suara Warga:** Kolom komentar (*review*) yang jujur dari komunitas.
 
-### 2. 📊 Live Vibe Meter (Crowdsourcing Keramaian)
+### 2. Live Vibe Meter (Crowdsourcing Keramaian)
 Pengen ke cafe tapi takut gak dapet tempat duduk?
 - **Fungsi:** Menampilkan status keramaian cafe secara *real-time* ("Sepi", "Sedang", "Rame").
 - **Cara Kerja:** User yang sedang berada di lokasi bisa nge-vote status keramaian. Vote ini punya **masa berlaku (decay) 4 jam**, artinya data keramaian selalu *fresh* dan aktual.
 - **Validasi GPS:** Buat mencegah spam, fitur ini ngecek jarak user via GPS. Hanya user yang berada dalam **radius 100 meter** dari cafe yang bisa nge-vote.
 
-### 3. 🤝 Tongkrongan (Voting List Kolaboratif)
+### 3. Tongkrongan (Voting List Kolaboratif)
 Fitur janjian nongkrong tanpa ribet debat di grup WhatsApp.
 - **Fungsi:** Lo bisa bikin *list* kandidat cafe (min 2, max 5) dan share link-nya ke grup WA biar temen-temen lo bisa *vote* cafe mana yang mau didatengin.
 - **Frictionless Voting:** Temen lo yang buka link **TIDAK PERLU LOGIN** buat ikutan *vote*. Sistem mendeteksi pemilih unik via *device fingerprinting* (disimpan di *localStorage*).
 - **Masa Aktif:** List "Tongkrongan" ini otomatis kedaluwarsa (*expired*) dalam waktu 24 jam untuk menjaga kebersihan database.
 
-### 4. 🏅 Badge Gamification (Habit Builder)
+### 4. Badge Gamification (Habit Builder)
 Sistem pencapaian ala game buat bikin user rajin eksplor cafe baru.
 - **Fungsi:** User dapet lencana (*badge*) yang bisa dipamerin di profil mereka.
 - **Cara Kerja:** Tersedia tombol **Check-In** di halaman cafe. Saat user tekan tombol ini di lokasi (divalidasi dengan GPS radius 100m), sistem nyatet kehadiran mereka.
@@ -57,32 +57,32 @@ Sistem pencapaian ala game buat bikin user rajin eksplor cafe baru.
   - *Night Owl*: Check-in di atas jam 9 malam.
   - *Weekend Warrior*: Sering check-in pas *weekend*.
 
-### 5. 💾 Hybrid Bookmarking (Simpan Tanpa Login)
+### 5. Hybrid Bookmarking (Simpan Tanpa Login)
 Sistem favorit yang *seamless* antara pengguna awam dan pengguna terdaftar.
 - **Fungsi:** Simpan cafe atau *roastery* favorit biar gak lupa.
 - **Cara Kerja:** Kalau lo cuma pengunjung biasa (Guest), data favorit disimpan di memori HP (`localStorage`). Kalau lo akhirnya daftar dan **Login**, data favorit dari HP lo akan **otomatis tersinkronisasi** ke *database* utama (PostgreSQL), lalu dihapus dari HP. Jadi datanya aman tersimpan di *cloud* tanpa hilang.
 
-### 6. 🏪 Pencarian Cerdas & Geo-Location
+### 6. Pencarian Cerdas & Geo-Location
 - Menggunakan fitur **FULLTEXT Search** MySQL untuk pencarian nama dan deskripsi yang ngebut.
 - Fitur "Terdekat" menggunakan perhitungan rumus **Haversine** untuk menghitung jarak antara koordinat GPS user dan latitude/longitude cafe di database.
 
-### 7. 🎯 Cafe Roulette (Roda Keberuntungan)
+### 7. Cafe Roulette (Roda Keberuntungan)
 Kalau bingung mau kemana, klik tombol *Roulette*! Sistem bakal ngacak cafe-cafe yang **sedang buka saat itu juga** dan memberikan rekomendasi spot nongkrong secara acak dengan animasi putaran roda dan *haptic feedback* (getar) di HP lo. Pilihan **Cari dengan suara** memahami pertanyaan pelanggan, mencari fasilitas dan harga menu, serta mengelompokkan hasil berdasarkan kecocokan data.
 - Penyebutan nama jalan dicocokkan langsung dengan alamat kafe yang tersimpan, termasuk toleransi typo kecil dari transkripsi suara; pencarian ini tidak mengirim nama jalan ke geocoder. Jika aturan lokal belum memahami pertanyaan, pencarian memakai Gemini API untuk mengklasifikasikan maksud pelanggan. Automatisasi AI tetap menggunakan Cloudflare Workers AI untuk chat, pembuatan konten, dan gambar, sehingga kuota asisten admin tetap terpisah dari Gemini. Buat key melalui [Google AI Studio](https://aistudio.google.com/apikey), lalu isi `GEMINI_API_KEY` di `.env`; model dapat diatur lewat `GEMINI_CAFE_SEARCH_MODEL`. Jika Gemini tidak tersedia, pencarian tetap mencoba aturan lokal. Permintaan klasifikasi mengirim teks pertanyaan dan daftar fasilitas, bukan data profil pelanggan. Tinjau ketentuan privasi free tier Google sebelum mengirim teks pelanggan.
 - Pencarian GPS memakai koordinat perangkat; nama kota dan alamat awal menggunakan OpenStreetMap Nominatim tanpa API key atau biaya layanan. Layanan publik memiliki batas penggunaan (maksimal 1 permintaan per detik untuk keseluruhan aplikasi), sehingga alamat yang sama disimpan sementara dan permintaan berikutnya akan menunggu. Alamat yang diketik untuk geocoding dikirim ke OpenStreetMap; hindari memasukkan informasi pribadi. Ikuti [kebijakan penggunaan Nominatim](https://operations.osmfoundation.org/policies/nominatim/) dan tampilkan atribusi [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Jika trafik aplikasi meningkat, pindah ke penyedia geocoding lain atau host Nominatim sendiri.
 - Batas awal pencarian harga adalah Rp5.000 per menu dan dapat diubah pengguna. Data harga berasal dari menu aktif; fasilitas yang belum tercatat ditampilkan sebagai belum tercatat, bukan dianggap pasti tidak tersedia.
 
-### 8. 📱 PWA (Progressive Web App)
+### 8. PWA (Progressive Web App)
 WadahNgopi gak perlu di-download dari Play Store.
 - **Instalasi:** Cukup buka dari *browser* HP (Chrome/Safari), lalu pilih "Add to Home Screen". Aplikasi akan terinstal di HP dengan ukuran di bawah 1 MB!
 - **Offline-capable:** Menggunakan *Service Worker* dan *Manifest* untuk nge-cache aset statis, jadinya aplikasi tetep kerasa enteng, layar penuh tanpa URL bar, dan kerasa kayak aplikasi *Native*.
 
-### 9. 🛡️ Filament Admin Dashboard
+### 9. Filament Admin Dashboard
 Panel *backend* eksklusif buat admin atau *owner* cafe.
 - **Role-Based Access:** Ada batasan akses antara Super Admin, Admin Cafe, dan Penulis Artikel.
 - **CRUD Super Cepat:** Manajemen tambah/edit/hapus foto cafe, jam operasional, dan info detail secara mudah dan intuitif.
 
-### 10. 🛒 Pemesanan dan pengambilan sesuai UAT
+### 10. Pemesanan dan pengambilan sesuai UAT
 - Katalog menu jual memiliki harga dan stok terpisah dari foto galeri menu; pelanggan harus masuk sebelum menambah produk dan checkout.
 - Stok direservasi selama pembayaran menunggu verifikasi, lalu dikurangi tepat sekali setelah owner kedai mengonfirmasi bukti QR. Bukti transfer tidak otomatis dianggap lunas.
 - QRIS hanya tersedia bila gambar QRIS dapat dibuka, transfer hanya tersedia bila nama bank dan pemilik rekening serta nomor rekening sudah diisi, dan tunai dapat dinyalakan atau dimatikan per kedai. Tunai hanya untuk ambil sendiri.
@@ -95,7 +95,7 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 ---
 
-## 🧰 Modern Tech Stack
+## Modern Tech Stack
 
 Kombinasi teknologi yang dipakai dijamin *future-proof* dan *blazing fast*.
 
@@ -111,7 +111,7 @@ Kombinasi teknologi yang dipakai dijamin *future-proof* dan *blazing fast*.
 
 ---
 
-## 🛡️ Security & Engineering Standard
+## Security & Engineering Standard
 
 Project ini gak asal jalan, tapi dibangun pakai standar keamanan tinggi:
 - **Anti N+1 Queries:** Kode database sangat dioptimasi (pakai *Eager Loading* `->with()`) biar halaman gak lambat walau ngambil banyak data relasi.
@@ -121,7 +121,7 @@ Project ini gak asal jalan, tapi dibangun pakai standar keamanan tinggi:
 
 ---
 
-## 🚀 Panduan Setup & Instalasi (Development)
+## Panduan Setup & Instalasi (Development)
 
 Buat lo yang mau *clone* dan ngerjain project ini di laptop/PC lo, ikutin langkah ini:
 
@@ -182,7 +182,7 @@ Buat lo yang mau *clone* dan ngerjain project ini di laptop/PC lo, ikutin langka
 
 ---
 
-## 🌐 Deploy ke Production (Contoh: Hostinger)
+## Deploy ke Production (Contoh: Hostinger)
 
 Kalau udah siap tayang (*live*) ke internet:
 1. Beli paket hosting (Minimal yang mendukung SSH dan Node.js).
@@ -201,7 +201,7 @@ Kalau udah siap tayang (*live*) ke internet:
 
 ---
 
-## 🏆 Kenapa WadahNgopi Lebih Unggul dari Kompetitor?
+## Kenapa WadahNgopi Lebih Unggul dari Kompetitor?
 
 - **Dibanding Google Maps:** WadahNgopi punya data khusus cafe, info *vibe* colokan dan WiFi, dan *interface* yang *Gen-Z friendly*. Maps terlalu *general*.
 - **Dibanding TikTok/IG:** Kalau di sosmed lo nyari dari *hashtag* susah disaring. Di WadahNgopi, lo bisa langsung filter cafe mana yang *"Buka Sekarang"*, *"Ada WiFi Kenceng"*, dan yang jaraknya paling deket pakai peta.
@@ -209,7 +209,7 @@ Kalau udah siap tayang (*live*) ke internet:
 
 ---
 
-## 👑 Tim Pengembang & Arsitek
+## Tim Pengembang & Arsitek
 
 WadahNgopi dikembangkan oleh *engineers* yang percaya bahwa koding bukan sekadar ngetik, tapi merancang sistem yang kuat (*secure*), cepat, dan memanjakan mata (*Premium Aesthetics*).
 
@@ -220,6 +220,6 @@ WadahNgopi dikembangkan oleh *engineers* yang percaya bahwa koding bukan sekadar
 
 <p align="center">
   <strong>© 2026 WadahNgopi — by AK Kreatif</strong><br>
-  <em>Diseduh dengan ❤️ dan baris kode presisi dari Kalimantan.</em><br><br>
-  <code>☕ brew(); code(); repeat();</code>
+  <em>Dibuat dengan dedikasi dan baris kode presisi dari Kalimantan.</em><br><br>
+  <code>brew(); code(); repeat();</code>
 </p>
