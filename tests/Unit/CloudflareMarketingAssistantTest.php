@@ -79,9 +79,54 @@ it('sends the prompt to Cloudflare Workers AI and returns its text response', fu
         && str_contains($request['messages'][0]['content'], 'tanyakan balik kabar')
         && str_contains($request['messages'][0]['content'], 'Jangan langsung memberi saran usaha')
         && str_contains($request['messages'][0]['content'], 'Untuk saran harga')
-        && str_contains($request['messages'][0]['content'], 'Untuk naskah video edukasi')
+        && ! str_contains($request['messages'][0]['content'], 'video')
         && $request['messages'][1]['content'] === 'Buat ide promosi kopi.'
         && $request['max_completion_tokens'] === 1200);
+});
+
+it('turns a natural-language brief into an image prompt and generates the image from that exact prompt', function () {
+    config([
+        'services.cloudflare.account_id' => 'test-account-id',
+        'services.cloudflare.api_token' => 'test-cloudflare-token',
+        'services.cloudflare.chat_model' => '@cf/qwen/qwen3.8-27b',
+        'services.cloudflare.image_model' => '@cf/black-forest-labs/flux-1-schnell',
+    ]);
+
+    $imagePrompt = 'Foto es kopi susu dalam gelas bening, komposisi close-up, cahaya pagi lembut, latar kayu alami.';
+    Http::fake([
+        'api.cloudflare.com/client/v4/accounts/*/ai/run/@cf/qwen/qwen3.8-27b' => Http::response([
+            'success' => true,
+            'result' => ['choices' => [['message' => ['content' => $imagePrompt]]]],
+        ]),
+        'api.cloudflare.com/client/v4/accounts/*/ai/run/@cf/black-forest-labs/flux-1-schnell' => Http::response([
+            'success' => true,
+            'result' => ['image' => base64_encode('generated-image-bytes')],
+        ]),
+    ]);
+
+    $this->actingAs((new User)->forceFill(['id' => 28, 'role' => 'admin']));
+
+    Livewire::test(AiOptimization::class)
+        ->set('chatDraft', 'Buat gambar es kopi susu di gelas bening dengan suasana pagi.')
+        ->call('generateImageFromBrief')
+        ->assertSet('imageError', null)
+        ->assertSet('chatDraft', '')
+        ->assertSee('Buat gambar')
+        ->assertSee($imagePrompt);
+
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/@cf/qwen/qwen3.8-27b')
+        && str_contains($request['messages'][0]['content'], 'satu prompt visual yang rinci')
+        && $request['messages'][1]['content'] === 'Buat gambar es kopi susu di gelas bening dengan suasana pagi.');
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/@cf/black-forest-labs/flux-1-schnell')
+        && $request['prompt'] === $imagePrompt);
+
+    $conversation = GeminiChatConversation::where('user_id', 28)->firstOrFail();
+    expect($conversation->messages()->where('role', 'user')->value('content'))
+        ->toBe('Buat gambar es kopi susu di gelas bening dengan suasana pagi.')
+        ->and($conversation->messages()->where('role', 'assistant')->value('content'))
+        ->toBe("Prompt gambar yang digunakan:\n".$imagePrompt)
+        ->and($conversation->messages()->where('role', 'assistant')->whereNotNull('image_path')->exists())
+        ->toBeTrue();
 });
 
 it('generates marketing content with Cloudflare and includes an uploaded photo', function () {
@@ -140,7 +185,7 @@ it('explains when Cloudflare is not configured for content generation', function
     Http::assertNothingSent();
 });
 
-it('shows quick tools for marketing, captions, pricing, menus, and educational video scripts', function () {
+it('shows quick tools and image prompts without video features', function () {
     $this->actingAs((new User)->forceFill([
         'id' => 12,
         'name' => 'Nadia',
@@ -163,7 +208,7 @@ it('shows quick tools for marketing, captions, pricing, menus, and educational v
         ->assertSee('Buat caption')
         ->assertSee('Susun strategi harga')
         ->assertSee('Susun menu')
-        ->assertSee('Buat naskah video edukasi')
+        ->assertDontSee('video')
         ->assertDontSee('Enter untuk mengirim, Shift+Enter untuk baris baru.')
         ->assertSee('Kirim')
         ->assertDontSee('Generate AI')
@@ -173,11 +218,26 @@ it('shows quick tools for marketing, captions, pricing, menus, and educational v
         ->assertDontSee('10.000 Neurons')
         ->assertDontSee('Hindari mengunggah data sensitif')
         ->assertDontSee('Gemini hanya dipakai untuk fallback')
-        ->assertSee('VIDEO EDUKASI')
-        ->assertSee('Buat naskah')
-        ->assertDontSee('Buat video di Gemini')
-        ->assertDontSee('gemini.google.com')
-        ->assertSee('Naskah video edukasi proses seduh');
+        ->assertSee('Buat gambar');
+});
+
+it('provides a large Indonesian prompt library separated by category', function () {
+    $prompts = app(\App\Support\AiMarketingPrompts::class)->all();
+    $categories = array_values(array_unique(array_column($prompts, 'category')));
+    $promptText = implode("\n", array_column($prompts, 'prompt_text'));
+
+    expect(count($prompts))->toBeGreaterThanOrEqual(60)
+        ->and($categories)->toBe([
+            'FOTO PRODUK & VISUAL',
+            'PROMO & DISKON',
+            'LOGO & BRANDING',
+            'COPYWRITING & CAPTION',
+            'STRATEGI BISNIS',
+            'STRATEGI PEMASARAN',
+            'STRATEGI HARGA',
+            'PENYUSUNAN MENU',
+        ])
+        ->and(preg_match('/^(Enhance|Transform|Give|Refine|Design|Create)\b/im', $promptText))->toBe(0);
 });
 
 it('makes the usage guide available again in a new conversation', function () {
@@ -252,19 +312,17 @@ it('uses the saved profile photo as the Filament user avatar', function () {
         ->toBe(Storage::disk('public')->url($profilePhotoPath));
 });
 
-it('keeps chat context, sends an uploaded photo to Cloudflare, and saves the photo privately', function () {
+it('edits an uploaded photo with the prompt and saves both source and generated images', function () {
     config([
         'services.cloudflare.account_id' => 'test-account-id',
         'services.cloudflare.api_token' => 'test-cloudflare-token',
+        'services.cloudflare.image_edit_model' => '@cf/black-forest-labs/flux-2-klein-4b',
     ]);
+    $generatedImage = base64_encode('edited-jpeg-bytes');
     Http::fake([
         'api.cloudflare.com/client/v4/accounts/*/ai/run/*' => Http::response([
             'success' => true,
-            'result' => [
-                'choices' => [
-                    ['message' => ['content' => 'Foto menunjukkan es kopi susu.']],
-                ],
-            ],
+            'result' => ['image' => $generatedImage],
         ]),
     ]);
 
@@ -280,7 +338,7 @@ it('keeps chat context, sends an uploaded photo to Cloudflare, and saves the pho
 
     Livewire::test(AiOptimization::class)
         ->set('activeConversationId', $conversation->id)
-        ->set('chatDraft', 'Apa saran foto produk dari gambar ini?')
+        ->set('chatDraft', 'Buat latar foto ini lebih hangat dengan cahaya alami.')
         ->set('uploadedPhoto', UploadedFile::fake()->createWithContent(
             'coffee.png',
             base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=')
@@ -288,23 +346,55 @@ it('keeps chat context, sends an uploaded photo to Cloudflare, and saves the pho
         ->call('sendChatMessage')
         ->assertSet('chatError', null)
         ->assertSet('chatDraft', '')
-        ->assertSee('Foto menunjukkan es kopi susu.');
+        ->assertSee('Gambar berhasil dibuat sesuai foto dan prompt Anda.');
 
-    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/@cf/qwen/qwen3.8-27b')
-        && count($request['messages']) === 3
-        && $request['messages'][1]['content'] === 'Saya menjual kopi susu.'
-        && $request['messages'][2]['content'][1]['type'] === 'image_url'
-        && str_starts_with($request['messages'][2]['content'][1]['image_url']['url'], 'data:image/png;base64,'));
+    $sourceContents = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=');
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/@cf/black-forest-labs/flux-2-klein-4b')
+        && str_starts_with($request->header('Content-Type')[0] ?? '', 'multipart/form-data;')
+        && str_contains($request->body(), 'name="prompt"')
+        && str_contains($request->body(), 'Buat latar foto ini lebih hangat dengan cahaya alami.')
+        && str_contains($request->body(), 'name="input_image_0"; filename="source.png"')
+        && str_contains($request->body(), 'Content-Type: image/png')
+        && str_contains($request->body(), $sourceContents));
 
-    $savedImage = GeminiChatMessage::whereNotNull('image_path')->firstOrFail();
-    Storage::disk('local')->assertExists($savedImage->image_path);
-    $this->get(route('admin.ai-chat-images.show', [$conversation->id, $savedImage->id]))
+    $sourceMessage = $conversation->messages()->where('role', 'user')->whereNotNull('image_path')->firstOrFail();
+    $generatedMessage = $conversation->messages()->where('role', 'assistant')->whereNotNull('image_path')->firstOrFail();
+    expect($sourceMessage->content)->toBe('Buat latar foto ini lebih hangat dengan cahaya alami.')
+        ->and($generatedMessage->content)->toBe('Gambar berhasil dibuat sesuai foto dan prompt Anda.');
+    Storage::disk('local')->assertExists($sourceMessage->image_path);
+    Storage::disk('local')->assertExists($generatedMessage->image_path);
+
+    $this->get(route('admin.ai-chat-images.show', [$conversation->id, $generatedMessage->id]))
         ->assertOk()
-        ->assertHeader('Content-Type', 'image/png');
+        ->assertHeader('Content-Type', 'image/jpeg');
 
     $this->actingAs((new User)->forceFill(['id' => 18, 'role' => 'admin']))
-        ->get(route('admin.ai-chat-images.show', [$conversation->id, $savedImage->id]))
+        ->get(route('admin.ai-chat-images.show', [$conversation->id, $generatedMessage->id]))
         ->assertNotFound();
+});
+
+it('shows Cloudflare image input validation details instead of a generic error', function () {
+    config([
+        'services.cloudflare.account_id' => 'test-account-id',
+        'services.cloudflare.api_token' => 'test-cloudflare-token',
+    ]);
+    Http::fake([
+        'api.cloudflare.com/client/v4/accounts/*/ai/run/*' => Http::response([
+            'success' => false,
+            'errors' => [['message' => 'Input image dimensions must be below 512x512.']],
+        ], 400),
+    ]);
+
+    $this->actingAs((new User)->forceFill(['id' => 19, 'role' => 'admin']));
+
+    Livewire::test(AiOptimization::class)
+        ->set('chatDraft', 'Buat latar foto lebih hangat.')
+        ->set('uploadedPhoto', UploadedFile::fake()->createWithContent(
+            'coffee.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=')
+        ))
+        ->call('sendChatMessage')
+        ->assertSet('imageError', 'Cloudflare menolak data foto atau prompt: Input image dimensions must be below 512x512.');
 });
 
 it('saves generated images in the chat history and removes them when the conversation is deleted', function () {

@@ -201,6 +201,7 @@ class AiOptimization extends Page
         abort_unless(static::canAccess(), 403);
 
         $this->chatError = null;
+        $this->imageError = null;
         $message = trim($this->chatDraft);
 
         if ($message === '' && $this->uploadedPhoto === null) {
@@ -217,6 +218,12 @@ class AiOptimization extends Page
         $this->validate([
             'uploadedPhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
+
+        if ($this->uploadedPhoto !== null) {
+            $this->editUploadedPhoto($assistant, $message);
+
+            return;
+        }
 
         if (! $this->allowAiRequest()) {
             $this->chatError = 'Batas penggunaan tercapai. Coba lagi dalam satu menit.';
@@ -240,27 +247,10 @@ class AiOptimization extends Page
 
         if ($message !== '') {
             $messages[] = ['role' => 'user', 'text' => $message];
-        } elseif ($this->uploadedPhoto !== null) {
-            $messages[] = ['role' => 'user', 'text' => 'Tolong analisis foto yang saya lampirkan dan berikan saran praktis untuk kedai kopi saya.'];
         }
 
         $image = null;
-        $uploadedImageContents = null;
-        $uploadedImageMimeType = null;
-        if ($this->uploadedPhoto !== null) {
-            $uploadedImageContents = file_get_contents($this->uploadedPhoto->getRealPath());
-            if ($uploadedImageContents === false) {
-                $this->chatError = 'Foto tidak dapat dibaca. Coba pilih file lain.';
-
-                return;
-            }
-
-            $uploadedImageMimeType = $this->uploadedPhoto->getMimeType();
-            $image = [
-                'mime_type' => $uploadedImageMimeType,
-                'data' => base64_encode($uploadedImageContents),
-            ];
-        } elseif ($conversation !== null) {
+        if ($conversation !== null) {
             $lastImageMessage = $conversation->messages()
                 ->whereNotNull('image_path')
                 ->latest('id')
@@ -286,10 +276,8 @@ class AiOptimization extends Page
 
         try {
             $this->persistTurn(
-                $message !== '' ? $message : 'Tolong analisis foto yang saya lampirkan dan berikan saran praktis untuk kedai kopi saya.',
+                $message,
                 $answer,
-                $uploadedImageContents,
-                $uploadedImageMimeType,
             );
         } catch (Throwable $exception) {
             report($exception);
@@ -320,10 +308,78 @@ class AiOptimization extends Page
             return;
         }
 
+        $this->generateAndPersistImage(
+            $prompt,
+            $prompt,
+            'Gambar berhasil dibuat dari prompt ini.',
+            $assistant,
+        );
+    }
+
+    public function generateImageFromBrief(CloudflareMarketingAssistant $assistant): void
+    {
+        abort_unless(static::canAccess(), 403);
+
+        $this->chatError = null;
+        $this->imageError = null;
+        $brief = trim($this->chatDraft);
+
+        if ($brief === '') {
+            $this->imageError = 'Tulis instruksi gambar terlebih dahulu.';
+
+            return;
+        }
+        if (mb_strlen($brief) > 4000) {
+            $this->imageError = 'Instruksi maksimal 4.000 karakter.';
+
+            return;
+        }
+        if ($this->uploadedPhoto !== null) {
+            $this->imageError = 'Untuk mengedit foto yang dilampirkan, gunakan tombol Kirim.';
+
+            return;
+        }
+        if (! $this->allowAiRequest()) {
+            $this->imageError = 'Batas penggunaan tercapai. Coba lagi dalam satu menit.';
+
+            return;
+        }
+
+        $this->isImageThinking = true;
+        try {
+            $imagePrompt = $assistant->createImagePrompt($brief);
+        } catch (RuntimeException|RequestException|ConnectionException|UnexpectedValueException $exception) {
+            $this->imageError = $this->aiErrorMessage($exception);
+
+            return;
+        } finally {
+            $this->isImageThinking = false;
+        }
+
+        if (mb_strlen($imagePrompt) > 2048) {
+            $this->imageError = 'Prompt visual yang disusun AI melebihi batas 2.048 karakter. Coba ringkas instruksi Anda.';
+
+            return;
+        }
+
+        $this->generateAndPersistImage(
+            $brief,
+            $imagePrompt,
+            "Prompt gambar yang digunakan:\n".$imagePrompt,
+            $assistant,
+        );
+    }
+
+    private function generateAndPersistImage(
+        string $userPrompt,
+        string $imagePrompt,
+        string $answer,
+        CloudflareMarketingAssistant $assistant,
+    ): void {
         $this->isImageThinking = true;
 
         try {
-            $image = $assistant->generateImage($prompt);
+            $image = $assistant->generateImage($imagePrompt);
         } catch (RuntimeException|RequestException|ConnectionException|UnexpectedValueException $exception) {
             $this->imageError = $this->aiErrorMessage($exception);
 
@@ -341,13 +397,19 @@ class AiOptimization extends Page
         }
 
         try {
-            $this->persistTurn($prompt, 'Gambar berhasil dibuat dari prompt ini.', $imageContents, $image['mime_type'], true);
+            $this->persistTurn($userPrompt, $answer, null, [
+                'contents' => $imageContents,
+                'mime_type' => $image['mime_type'],
+            ]);
         } catch (Throwable $exception) {
             report($exception);
             $this->imageError = 'Gambar AI sudah dibuat, tetapi belum dapat disimpan ke riwayat percakapan.';
 
             return;
         }
+
+        $this->chatDraft = '';
+        $this->imageError = null;
     }
 
     public function generateMarketingContent(CloudflareMarketingAssistant $assistant): void
@@ -430,8 +492,10 @@ class AiOptimization extends Page
             $this->persistTurn(
                 $prompt,
                 $answer,
-                $imageContents,
-                $imageMimeType,
+                $imageContents === null || $imageMimeType === null ? null : [
+                    'contents' => $imageContents,
+                    'mime_type' => $imageMimeType,
+                ],
             );
         } catch (Throwable $exception) {
             report($exception);
@@ -531,17 +595,110 @@ class AiOptimization extends Page
             ->findOrFail($this->activeConversationId);
     }
 
+    private function editUploadedPhoto(CloudflareMarketingAssistant $assistant, string $prompt): void
+    {
+        if (! $this->allowAiRequest()) {
+            $this->imageError = 'Batas penggunaan tercapai. Coba lagi dalam satu menit.';
+
+            return;
+        }
+
+        $imageContents = file_get_contents($this->uploadedPhoto->getRealPath());
+        if ($imageContents === false) {
+            $this->imageError = 'Foto tidak dapat dibaca. Coba pilih file lain.';
+
+            return;
+        }
+
+        $imageMimeType = $this->uploadedPhoto->getMimeType();
+        $imagePrompt = $prompt !== ''
+            ? 'Edit foto yang diberikan sesuai instruksi ini: '.$prompt.'. Pertahankan subjek utama dan ciri-ciri penting pada foto asli; terapkan perubahan yang diminta tanpa mengganti subjek dengan gambar lain.'
+            : 'Perindah foto yang diberikan dengan gaya fotografi produk kopi yang realistis. Pertahankan subjek utama dan ciri-ciri penting pada foto asli.';
+        try {
+            $modelImage = $this->prepareImageForEditing($imageContents, $imageMimeType);
+        } catch (RuntimeException|UnexpectedValueException $exception) {
+            report($exception);
+            $this->imageError = 'Foto tidak dapat diproses untuk diedit. Coba pilih gambar lain.';
+
+            return;
+        }
+
+        $this->isImageThinking = true;
+
+        try {
+            $image = $assistant->editImage($imagePrompt, [
+                'mime_type' => $modelImage['mime_type'],
+                'data' => base64_encode($modelImage['contents']),
+            ]);
+        } catch (RuntimeException|RequestException|ConnectionException|UnexpectedValueException $exception) {
+            $this->imageError = $this->aiErrorMessage($exception);
+
+            return;
+        } finally {
+            $this->isImageThinking = false;
+        }
+
+        $imageData = substr($image['data_uri'], strpos($image['data_uri'], ',') + 1);
+        $generatedImageContents = base64_decode($imageData, true);
+        if ($generatedImageContents === false) {
+            $this->imageError = 'Gambar hasil AI tidak dapat dibaca.';
+
+            return;
+        }
+
+        $userPrompt = $prompt !== '' ? $prompt : 'Buat versi visual yang lebih menarik dari foto ini.';
+
+        try {
+            $this->persistTurn(
+                $userPrompt,
+                'Gambar berhasil dibuat sesuai foto dan prompt Anda.',
+                ['contents' => $imageContents, 'mime_type' => $imageMimeType],
+                ['contents' => $generatedImageContents, 'mime_type' => $image['mime_type']],
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->imageError = 'Gambar AI sudah dibuat, tetapi belum dapat disimpan ke riwayat percakapan.';
+
+            return;
+        }
+
+        $this->chatDraft = '';
+        $this->uploadedPhoto = null;
+        $this->chatError = null;
+        $this->imageError = null;
+    }
+
+    /**
+     * @return array{contents: string, mime_type: string}
+     */
+    private function prepareImageForEditing(string $contents, string $mimeType): array
+    {
+        $dimensions = getimagesizefromstring($contents);
+        if ($dimensions === false) {
+            throw new UnexpectedValueException('The uploaded image dimensions could not be read.');
+        }
+
+        if ($dimensions[0] >= 512 || $dimensions[1] >= 512) {
+            throw new UnexpectedValueException('The uploaded image exceeds the model reference image dimensions.');
+        }
+
+        return ['contents' => $contents, 'mime_type' => $mimeType];
+    }
+
+    /**
+     * @param  array{contents: string, mime_type: string}|null  $userImage
+     * @param  array{contents: string, mime_type: string}|null  $assistantImage
+     */
     private function persistTurn(
         string $prompt,
         string $answer,
-        ?string $imageContents = null,
-        ?string $imageMimeType = null,
-        bool $imageOnAssistantMessage = false,
+        ?array $userImage = null,
+        ?array $assistantImage = null,
     ): void {
-        $storedImagePath = null;
+        $storedImagePaths = [];
 
         try {
-            DB::transaction(function () use ($prompt, $answer, $imageContents, $imageMimeType, $imageOnAssistantMessage, &$storedImagePath): void {
+            DB::transaction(function () use ($prompt, $answer, $userImage, $assistantImage, &$storedImagePaths): void {
                 $conversation = $this->currentConversation();
                 if ($conversation === null) {
                     $conversation = GeminiChatConversation::query()->create([
@@ -550,36 +707,26 @@ class AiOptimization extends Page
                     ]);
                 }
 
-                if ($imageContents !== null && $imageMimeType !== null) {
-                    $extension = match ($imageMimeType) {
-                        'image/jpeg' => 'jpg',
-                        'image/png' => 'png',
-                        'image/webp' => 'webp',
-                        default => throw new UnexpectedValueException('Unsupported image type for chat history.'),
-                    };
-                    $storedImagePath = 'gemini-chat/'.AuthenticatedUser::id().'/'.Str::uuid().'.'.$extension;
-                    if (! Storage::disk('local')->put($storedImagePath, $imageContents)) {
-                        throw new RuntimeException('The chat image could not be saved.');
-                    }
-                }
+                $userImagePath = $userImage === null ? null : $this->storeChatImage($userImage, $storedImagePaths);
+                $assistantImagePath = $assistantImage === null ? null : $this->storeChatImage($assistantImage, $storedImagePaths);
 
                 $conversation->messages()->create([
                     'role' => 'user',
                     'content' => $prompt,
-                    'image_path' => $storedImagePath !== null && ! $imageOnAssistantMessage ? $storedImagePath : null,
-                    'image_mime_type' => $storedImagePath !== null && ! $imageOnAssistantMessage ? $imageMimeType : null,
+                    'image_path' => $userImagePath,
+                    'image_mime_type' => $userImage['mime_type'] ?? null,
                 ]);
                 $conversation->messages()->create([
                     'role' => 'assistant',
                     'content' => $answer,
-                    'image_path' => $storedImagePath !== null && $imageOnAssistantMessage ? $storedImagePath : null,
-                    'image_mime_type' => $storedImagePath !== null && $imageOnAssistantMessage ? $imageMimeType : null,
+                    'image_path' => $assistantImagePath,
+                    'image_mime_type' => $assistantImage['mime_type'] ?? null,
                 ]);
                 $conversation->touch();
                 $this->activeConversationId = $conversation->id;
             });
         } catch (Throwable $exception) {
-            if ($storedImagePath !== null) {
+            foreach ($storedImagePaths as $storedImagePath) {
                 Storage::disk('local')->delete($storedImagePath);
             }
 
@@ -587,6 +734,28 @@ class AiOptimization extends Page
         }
 
         $this->openConversation($this->activeConversationId);
+    }
+
+    /**
+     * @param  array{contents: string, mime_type: string}  $image
+     * @param  array<int, string>  $storedImagePaths
+     */
+    private function storeChatImage(array $image, array &$storedImagePaths): string
+    {
+        $extension = match ($image['mime_type']) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => throw new UnexpectedValueException('Unsupported image type for chat history.'),
+        };
+        $path = 'gemini-chat/'.AuthenticatedUser::id().'/'.Str::uuid().'.'.$extension;
+        if (! Storage::disk('local')->put($path, $image['contents'])) {
+            throw new RuntimeException('The chat image could not be saved.');
+        }
+
+        $storedImagePaths[] = $path;
+
+        return $path;
     }
 
     private function allowAiRequest(): bool
@@ -606,10 +775,29 @@ class AiOptimization extends Page
     {
         if ($exception instanceof RequestException) {
             $providerError = strtolower((string) $exception->response->body());
+            $status = $exception->response->status();
 
-            return match ($exception->response->status()) {
-                401, 403 => 'Cloudflare menolak token atau akses Workers AI. Periksa token dan Account ID.',
+            if (str_contains($providerError, 'deprecated') || str_contains($providerError, 'not available')) {
+                return 'Model AI gambar yang dipilih sudah tidak tersedia. Periksa CLOUDFLARE_AI_IMAGE_EDIT_MODEL.';
+            }
+
+            if (in_array($status, [400, 422], true)) {
+                $providerMessage = $exception->response->json('errors.0.message');
+                if (is_string($providerMessage) && trim($providerMessage) !== '') {
+                    $providerMessage = preg_replace('/[\r\n\t]+/', ' ', strip_tags($providerMessage)) ?? '';
+
+                    return 'Cloudflare menolak data foto atau prompt: '.Str::limit(trim($providerMessage), 240);
+                }
+
+                return 'Cloudflare menolak data foto atau prompt. Pastikan foto berukuran di bawah 512 × 512 piksel.';
+            }
+
+            return match ($status) {
+                401 => 'Cloudflare tidak menerima API token. Periksa CLOUDFLARE_API_TOKEN.',
+                403 => 'Token Cloudflare tidak memiliki akses ke model yang dipilih. Periksa izin Workers AI pada token.',
                 429 => 'Kuota gratis Cloudflare Workers AI hari ini habis. Coba lagi setelah kuota harian direset.',
+                404 => 'Model Cloudflare Workers AI tidak ditemukan. Periksa konfigurasi model AI.',
+                500, 502, 503, 504 => 'Layanan Cloudflare Workers AI sedang mengalami gangguan. Coba lagi beberapa saat.',
                 default => 'Cloudflare Workers AI gagal memproses permintaan. Coba lagi beberapa saat lagi.',
             };
         }

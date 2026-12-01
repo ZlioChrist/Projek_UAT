@@ -18,7 +18,7 @@ class CloudflareMarketingAssistant
         .'Hindari istilah teknis dan bahasa formal yang rumit; jelaskan istilah yang perlu dipakai dengan contoh sederhana. Jangan menggunakan Markdown, tanda bintang, pagar, garis pemisah, tabel, emoji, atau hiasan. Gunakan paragraf pendek dan daftar bernomor bila membantu. '
         .'Jangan mengarang nama usaha, harga, biaya, promo, lokasi, hasil penjualan, pesaing, atau data lain yang belum diberikan. Untuk strategi pemasaran, berikan langkah yang sesuai dengan informasi pengguna, cara mencoba, dan ukuran hasil yang mudah diamati. '
         .'Untuk saran harga, minta biaya bahan, kemasan, dan biaya lain terlebih dahulu; jelaskan rumus dan tandai angka contoh sebagai simulasi, bukan harga pasti. Untuk susunan menu, pertimbangkan pelanggan sasaran, alat, bahan, biaya, dan waktu penyajian; jangan menjanjikan menu pasti laku. '
-        .'Untuk caption, buat teks yang siap disunting dan jangan menambahkan promo atau fakta yang tidak diberikan. Untuk naskah video edukasi, berikan pembuka, adegan, narasi, teks layar, dan penutup; jangan menyajikan klaim teknis kopi yang belum terverifikasi sebagai fakta. '
+        .'Untuk caption, buat teks yang siap disunting dan jangan menambahkan promo atau fakta yang tidak diberikan. '
         .'Jika informasi penting kurang, ajukan maksimal dua pertanyaan singkat lalu berikan pilihan awal dengan asumsi yang disebutkan.';
 
     /**
@@ -72,6 +72,25 @@ class CloudflareMarketingAssistant
     }
 
     /**
+     * Convert a user's brief into a prompt that can be used directly for image generation.
+     *
+     * @throws ConnectionException
+     * @throws RequestException
+     * @throws RuntimeException
+     * @throws UnexpectedValueException
+     */
+    public function createImagePrompt(string $brief): string
+    {
+        return $this->requestText([
+            [
+                'role' => 'system',
+                'content' => 'Ubah instruksi pengguna menjadi satu prompt visual yang rinci dan siap dipakai untuk membuat gambar. Tulis prompt hanya dalam bahasa Indonesia, tanpa judul, penjelasan, tanda kutip, atau Markdown. Pertahankan subjek, objek, jumlah, suasana, gaya, warna, komposisi, dan teks yang diminta pengguna; jangan menghilangkan detail penting atau menambahkan unsur yang bertentangan. Jika pengguna tidak menentukan detail visual, tambahkan detail yang mendukung instruksi tanpa mengubah maksudnya. Jangan menambahkan tulisan atau logo di dalam gambar kecuali diminta.',
+            ],
+            ['role' => 'user', 'content' => $brief],
+        ]);
+    }
+
+    /**
      * @return array{data_uri: string, mime_type: string}
      *
      * @throws ConnectionException
@@ -99,13 +118,59 @@ class CloudflareMarketingAssistant
     }
 
     /**
+     * @param  array{mime_type: string, data: string}  $image
+     * @return array{data_uri: string, mime_type: string}
+     *
+     * @throws ConnectionException
+     * @throws RequestException
+     * @throws RuntimeException
+     * @throws UnexpectedValueException
+     */
+    public function editImage(string $prompt, array $image): array
+    {
+        $imageContents = base64_decode($image['data'], true);
+        if ($imageContents === false) {
+            throw new UnexpectedValueException('The source image is not valid base64.');
+        }
+
+        $extension = match ($image['mime_type']) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => throw new UnexpectedValueException('Unsupported image type for editing.'),
+        };
+        $response = $this->sendRequest(
+            config('services.cloudflare.image_edit_model', '@cf/black-forest-labs/flux-2-klein-4b'),
+            ['prompt' => $prompt],
+            120,
+            [
+                'name' => 'input_image_0',
+                'contents' => $imageContents,
+                'filename' => 'source.'.$extension,
+                'mime_type' => $image['mime_type'],
+            ],
+        );
+        $data = $response->json('result.image');
+
+        if (! is_string($data) || base64_decode($data, true) === false) {
+            throw new UnexpectedValueException('Cloudflare Workers AI did not return a valid edited image.');
+        }
+
+        return [
+            'data_uri' => 'data:image/jpeg;base64,'.$data,
+            'mime_type' => 'image/jpeg',
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $payload
+     * @param  array{name: string, contents: string, filename: string, mime_type: string}|null  $attachment
      *
      * @throws ConnectionException
      * @throws RequestException
      * @throws RuntimeException
      */
-    private function sendRequest(string $model, array $payload, int $timeout = 60): Response
+    private function sendRequest(string $model, array $payload, int $timeout = 60, ?array $attachment = null): Response
     {
         $accountId = config('services.cloudflare.account_id');
         $apiToken = config('services.cloudflare.api_token');
@@ -115,13 +180,23 @@ class CloudflareMarketingAssistant
             throw new RuntimeException('Cloudflare Workers AI credentials are not configured.');
         }
 
-        $response = Http::acceptJson()
+        $request = Http::acceptJson()
             ->withToken($apiToken)
-            ->timeout($timeout)
-            ->post(
-                'https://api.cloudflare.com/client/v4/accounts/'.$accountId.'/ai/run/'.$model,
-                $payload,
+            ->timeout($timeout);
+
+        if ($attachment !== null) {
+            $request = $request->attach(
+                $attachment['name'],
+                $attachment['contents'],
+                $attachment['filename'],
+                ['Content-Type' => $attachment['mime_type']],
             );
+        }
+
+        $response = $request->post(
+            'https://api.cloudflare.com/client/v4/accounts/'.$accountId.'/ai/run/'.$model,
+            $payload,
+        );
 
         $response->throw();
 

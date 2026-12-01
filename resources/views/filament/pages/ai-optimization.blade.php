@@ -4,8 +4,6 @@
             'FOTO PRODUK & VISUAL' => 'Foto & visual',
             'PROMO & DISKON' => 'Promo',
             'LOGO & BRANDING' => 'Branding',
-            'KONTEN VIDEO' => 'Video',
-            'VIDEO EDUKASI' => 'Video edukasi',
             'COPYWRITING & CAPTION' => 'Caption',
             'STRATEGI BISNIS' => 'Strategi',
             'STRATEGI PEMASARAN' => 'Pemasaran',
@@ -173,7 +171,7 @@
                         <span class="ai-chat-welcome-icon"><x-heroicon-o-sparkles class="h-6 w-6" /></span>
                         <span class="ai-chat-welcome-label">YOUR SMART COFFEE COMPANION</span>
                         <h3>{{ $greetingName !== '' ? 'Halo, '.$greetingName.'. Apa yang ingin Anda kembangkan?' : 'Halo, apa yang ingin Anda kembangkan?' }}</h3>
-                        <p>Tanya NEAHGO tentang pemasaran, caption, harga, menu, atau konten usaha kopi Anda.</p>
+                        <p>Tanya NEAHGO tentang pemasaran, caption, harga, menu, atau visual usaha kopi Anda.</p>
                         <button type="button" class="ai-guide-link" data-ai-guide-open>
                             <x-heroicon-o-book-open class="h-4 w-4" />
                             <span>Lihat panduan penggunaan</span>
@@ -235,6 +233,15 @@
                         </div>
                     </article>
                 @endif
+                @if ($isImageThinking)
+                    <article class="ai-chat-message ai-chat-assistant ai-chat-thinking" role="status">
+                        <span class="ai-message-avatar"><x-heroicon-o-sparkles class="h-4 w-4" /></span>
+                        <div class="ai-message-bubble">
+                            <strong>NEAHGO</strong>
+                            <p><span class="ai-thinking-dot"></span> Sedang menyusun prompt dan membuat gambar...</p>
+                        </div>
+                    </article>
+                @endif
             </div>
 
             @if ($uploadedPhoto)
@@ -250,7 +257,7 @@
                     wire:model="chatDraft"
                     rows="2"
                     maxlength="4000"
-                    placeholder="Tulis pesan untuk NEAHGO..."
+                    placeholder="Tulis instruksi atau ide gambar. Untuk membuat gambar, tidak perlu lampirkan foto."
                     aria-label="Tulis pesan untuk NEAHGO"
                 ></textarea>
                 <div class="ai-chat-actions">
@@ -258,21 +265,36 @@
                         <label class="ai-chat-upload" aria-label="Lampirkan foto">
                             <x-heroicon-o-paper-clip class="h-4 w-4" />
                             <span>Foto</span>
-                            <input type="file" wire:model="uploadedPhoto" accept="image/jpeg,image/png,image/webp">
+                            <input type="file" data-ai-chat-photo-input accept="image/jpeg,image/png,image/webp">
                         </label>
                         <span wire:loading wire:target="uploadedPhoto">Mengunggah foto...</span>
+                        <span class="ai-response-error" data-ai-upload-error role="status"></span>
                         @error('uploadedPhoto') <span class="ai-response-error">{{ $message }}</span> @enderror
                     </div>
-                    <button
-                        type="submit"
-                        class="ai-chat-send"
-                        wire:loading.attr="disabled"
-                        wire:target="sendChatMessage,uploadedPhoto"
-                    >
-                        <x-heroicon-o-paper-airplane class="h-4 w-4" />
-                        <span wire:loading.remove wire:target="sendChatMessage">Kirim</span>
-                        <span wire:loading wire:target="sendChatMessage">Mengirim...</span>
-                    </button>
+                    <div class="ai-chat-submit-actions">
+                        <button
+                            type="button"
+                            class="ai-chat-send"
+                            wire:click="generateImageFromBrief"
+                            wire:loading.attr="disabled"
+                            wire:target="generateImageFromBrief,sendChatMessage,uploadedPhoto"
+                            title="Susun prompt visual dari instruksi lalu buat gambarnya"
+                        >
+                            <x-heroicon-o-photo class="h-4 w-4" />
+                            <span wire:loading.remove wire:target="generateImageFromBrief">Buat gambar</span>
+                            <span wire:loading wire:target="generateImageFromBrief">Membuat gambar...</span>
+                        </button>
+                        <button
+                            type="submit"
+                            class="ai-chat-send"
+                            wire:loading.attr="disabled"
+                            wire:target="sendChatMessage,generateImageFromBrief,uploadedPhoto"
+                        >
+                            <x-heroicon-o-paper-airplane class="h-4 w-4" />
+                            <span wire:loading.remove wire:target="sendChatMessage">Kirim</span>
+                            <span wire:loading wire:target="sendChatMessage">Mengirim...</span>
+                        </button>
+                    </div>
                 </div>
                 @if ($chatError)
                     <p class="ai-response-error">{{ $chatError }}</p>
@@ -284,7 +306,7 @@
         </section>
 
         <details class="ai-library-details">
-            <summary><x-heroicon-o-adjustments-horizontal class="h-4 w-4" /> Pengaturan katalog, pratinjau, dan alat gambar/video</summary>
+            <summary><x-heroicon-o-adjustments-horizontal class="h-4 w-4" /> Katalog prompt, pratinjau, dan alat gambar</summary>
             <section class="ai-prompt-grid" id="ai-prompt-grid" aria-label="Koleksi prompt AI">
             @foreach ($prompts as $index => $prompt)
                 @php
@@ -293,11 +315,9 @@
                         'FOTO PRODUK & VISUAL' => 'photo',
                         'PROMO & DISKON' => 'ticket',
                         'LOGO & BRANDING' => 'fingerprint',
-                        'KONTEN VIDEO', 'VIDEO EDUKASI' => 'video-camera',
                         'COPYWRITING & CAPTION' => 'chat-bubble-left-right',
                         default => 'chart-bar',
                     };
-                    $isVideoPrompt = in_array($prompt['category'], ['KONTEN VIDEO', 'VIDEO EDUKASI'], true);
                     $canGenerateImage = in_array($prompt['category'], ['FOTO PRODUK & VISUAL', 'PROMO & DISKON', 'LOGO & BRANDING'], true);
                 @endphp
                 <article
@@ -320,7 +340,6 @@
                                 @case('photo') <x-heroicon-o-photo class="h-10 w-10" /> @break
                                 @case('ticket') <x-heroicon-o-ticket class="h-10 w-10" /> @break
                                 @case('fingerprint') <x-heroicon-o-finger-print class="h-10 w-10" /> @break
-                                @case('video-camera') <x-heroicon-o-video-camera class="h-10 w-10" /> @break
                                 @case('chat-bubble-left-right') <x-heroicon-o-chat-bubble-left-right class="h-10 w-10" /> @break
                                 @default <x-heroicon-o-chart-bar class="h-10 w-10" />
                             @endswitch
@@ -373,17 +392,12 @@
                             <x-heroicon-o-clipboard-document class="h-4 w-4" />
                             <span>Salin prompt</span>
                         </button>
-                        <div class="ai-card-primary-actions {{ ! $isVideoPrompt && ! $canGenerateImage ? 'is-single' : '' }}">
+                        <div class="ai-card-primary-actions {{ ! $canGenerateImage ? 'is-single' : '' }}">
                             <button type="button" class="ai-card-chat-button">
                                 <x-heroicon-o-chat-bubble-left-right class="h-4 w-4" />
                                 <span>Gunakan di chat</span>
                             </button>
-                            @if ($isVideoPrompt)
-                                <button type="button" class="ai-video-script-button">
-                                    <x-heroicon-o-video-camera class="h-4 w-4" />
-                                    <span>Buat naskah</span>
-                                </button>
-                            @elseif ($canGenerateImage)
+                            @if ($canGenerateImage)
                                 <button type="button" class="ai-image-button">
                                     <x-heroicon-o-photo class="h-4 w-4" />
                                     <span>Buat gambar</span>
@@ -433,14 +447,14 @@
                         <span class="ai-guide-step-number">03</span>
                         <div>
                             <strong>Kirim dan lanjutkan percakapan</strong>
-                            <p>Tekan Kirim, lalu ajukan pertanyaan lanjutan pada percakapan yang sama. Lampirkan foto jika ingin meminta analisis foto.</p>
+                            <p>Tekan Kirim untuk melanjutkan percakapan. Lampirkan foto dan tulis perubahan yang diinginkan untuk membuat gambar baru berdasarkan foto tersebut.</p>
                         </div>
                     </li>
                     <li>
                         <span class="ai-guide-step-number">04</span>
                         <div>
                             <strong>Gunakan atau olah hasilnya</strong>
-                            <p>Salin jawaban, minta jawaban lain, atau pilih Buat gambar maupun Buat naskah pada contoh prompt yang sesuai.</p>
+                            <p>Salin jawaban, minta jawaban lain, atau pilih Buat gambar pada contoh prompt yang sesuai.</p>
                         </div>
                     </li>
                 </ol>
@@ -583,10 +597,10 @@
             .dark .ai-copy-button:hover { background: #302923; }
             .ai-card-primary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
             .ai-card-primary-actions.is-single { grid-template-columns: 1fr; }
-            .ai-card-chat-button, .ai-image-button, .ai-video-script-button { display: inline-flex; min-width: 0; min-height: 2.65rem; align-items: center; justify-content: center; gap: .4rem; padding: .55rem .65rem; border: 1px solid #d5a545; border-radius: .65rem; color: #4a321d; background: #fff8e6; font-size: .74rem; font-weight: 750; text-align: center; cursor: pointer; transition: .18s ease; }
-            .dark .ai-card-chat-button, .dark .ai-image-button, .dark .ai-video-script-button { border-color: #8c6b31; color: #ffe7a3; background: #302813; }
-            .ai-card-chat-button:hover, .ai-image-button:hover, .ai-video-script-button:hover { border-color: #a77719; background: #fff0c2; }
-            .ai-card-chat-button:disabled, .ai-image-button:disabled, .ai-video-script-button:disabled { cursor: wait; opacity: .65; }
+            .ai-card-chat-button, .ai-image-button { display: inline-flex; min-width: 0; min-height: 2.65rem; align-items: center; justify-content: center; gap: .4rem; padding: .55rem .65rem; border: 1px solid #d5a545; border-radius: .65rem; color: #4a321d; background: #fff8e6; font-size: .74rem; font-weight: 750; text-align: center; cursor: pointer; transition: .18s ease; }
+            .dark .ai-card-chat-button, .dark .ai-image-button { border-color: #8c6b31; color: #ffe7a3; background: #302813; }
+            .ai-card-chat-button:hover, .ai-image-button:hover { border-color: #a77719; background: #fff0c2; }
+            .ai-card-chat-button:disabled, .ai-image-button:disabled { cursor: wait; opacity: .65; }
             .ai-card-status { min-height: .95rem; margin: -.55rem 1rem .7rem; color: #35734d; font-size: .7rem; }
             .dark .ai-card-status { color: #81d6a0; }
             .ai-response-error { margin: 0; color: #b42318; font-size: .9rem; }
@@ -649,7 +663,6 @@
             .dark .ai-message-bubble strong { color: #e9b65b; }
             .ai-message-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .84rem; line-height: 1.65; }
             .ai-chat-message-image { display: block; max-width: min(100%, 28rem); max-height: 28rem; margin-top: .6rem; border-radius: .65rem; object-fit: contain; }
-            .ai-chat-message-video { display: block; width: min(100%, 36rem); max-height: 28rem; margin-top: .6rem; border-radius: .65rem; background: #000; }
             .ai-chat-user { grid-template-columns: minmax(0, 1fr) 2.15rem; justify-self: end; }
             .ai-chat-user .ai-message-avatar { grid-column: 2; grid-row: 1; border-color: #8b6343; background: #6f4e37; color: #fffaf3; }
             .dark .ai-chat-user .ai-message-avatar { border-color: #a77719; background: #6f4e37; color: #fffaf3; }
@@ -727,7 +740,7 @@
                 .ai-card-image-wrap, .ai-card-image-fallback { min-height: 12rem; }
             }
             @media (prefers-reduced-motion: reduce) {
-                .ai-prompt-card, .ai-filter, .ai-vibe, .ai-copy-button, .ai-card-chat-button, .ai-image-button, .ai-video-script-button, .ai-quick-tool { transition: none; }
+                .ai-prompt-card, .ai-filter, .ai-vibe, .ai-copy-button, .ai-card-chat-button, .ai-image-button, .ai-quick-tool { transition: none; }
             }
             .ai-content-grid { display: grid; grid-template-columns: minmax(14rem, .9fr) minmax(22rem, 1.35fr) minmax(16rem, .95fr); align-items: stretch; gap: .85rem; margin-top: 1rem; }
             .ai-content-panel { display: flex; min-width: 0; min-height: 37rem; flex-direction: column; padding: .9rem; border: 1px solid #e8dfd7; border-radius: .9rem; background: #fff; }
@@ -958,6 +971,44 @@
             const libraryEmptyState = root.querySelector('#ai-library-empty-state');
             const chatInput = root.querySelector('#ai-chat-input');
             const transcript = root.querySelector('#ai-chat-transcript');
+            const photoInput = root.querySelector('[data-ai-chat-photo-input]');
+            const photoUploadError = root.querySelector('[data-ai-upload-error]');
+
+            photoInput?.addEventListener('change', async () => {
+                const file = photoInput.files?.[0];
+                if (!file) return;
+
+                photoUploadError.textContent = '';
+                try {
+                    const bitmap = await createImageBitmap(file);
+                    let uploadFile = file;
+                    if (bitmap.width >= 512 || bitmap.height >= 512) {
+                        const scale = Math.min(511 / bitmap.width, 511 / bitmap.height);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.floor(bitmap.width * scale));
+                        canvas.height = Math.max(1, Math.floor(bitmap.height * scale));
+                        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                        const resizedBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+                        bitmap.close();
+                        if (!resizedBlob) throw new Error('Foto gagal diperkecil.');
+
+                        uploadFile = new File([resizedBlob], `${file.name.replace(/\.[^.]+$/, '')}.jpg`, {
+                            type: 'image/jpeg',
+                        });
+                    } else {
+                        bitmap.close();
+                    }
+
+                    await new Promise((resolve, reject) => {
+                        $wire.upload('uploadedPhoto', uploadFile, resolve, reject);
+                    });
+                } catch (error) {
+                    console.error('Foto tidak dapat disiapkan untuk AI.', error);
+                    photoUploadError.textContent = 'Foto gagal disiapkan atau diunggah. Coba pilih gambar lain.';
+                } finally {
+                    photoInput.value = '';
+                }
+            });
 
             if (transcript) {
                 const transcriptObserver = new MutationObserver(() => {
@@ -1230,31 +1281,6 @@
                         button.disabled = false;
                         label.textContent = 'Buat gambar';
                     }
-                });
-            });
-
-            root.querySelectorAll('.ai-video-script-button').forEach((button) => {
-                button.addEventListener('click', async () => {
-                    const card = button.closest('.ai-prompt-card');
-                    const prompt = card.querySelector('.ai-prompt-text').textContent.trim();
-                    const status = card.querySelector('.ai-card-status');
-                    const label = button.querySelector('span');
-                    button.disabled = true;
-                    label.textContent = 'Menyusun...';
-                    status.textContent = 'Sedang menyusun naskah...';
-                    try {
-                        await $wire.set('chatDraft', prompt);
-                        await $wire.generateMarketingContent();
-                        status.textContent = 'Naskah selesai. Lihat hasilnya di percakapan.';
-                    } catch (error) {
-                        status.textContent = 'Naskah belum dapat dibuat. Periksa pesan pada editor dan coba lagi.';
-                    } finally {
-                        button.disabled = false;
-                        label.textContent = 'Buat naskah';
-                    }
-
-                    root.querySelector('#ai-chat-transcript').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    window.setTimeout(() => { status.textContent = ''; }, 6000);
                 });
             });
 

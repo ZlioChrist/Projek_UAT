@@ -46,6 +46,7 @@ return [
         'api_token' => env('CLOUDFLARE_API_TOKEN'),
         'chat_model' => env('CLOUDFLARE_AI_CHAT_MODEL', '@cf/qwen/qwen3.8-27b'),
         'image_model' => env('CLOUDFLARE_AI_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell'),
+        'image_edit_model' => env('CLOUDFLARE_AI_IMAGE_EDIT_MODEL', '@cf/black-forest-labs/flux-2-klein-4b'),
     ],
 
     'gemini' => [
