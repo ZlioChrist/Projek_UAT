@@ -1341,11 +1341,12 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->get(route('orders.show', $order->public_code))
             ->assertOk()
-            ->assertSee('receipt-confirmation-dialog', false)
+            ->assertSee('data-receipt-confirmation-notice', false)
+            ->assertDontSee('receipt-confirmation-dialog', false)
+            ->assertSeeInOrder(['data-receipt-confirmation-notice', 'Pesanan Anda'], false)
             ->assertSee('Pesanan sudah diterima?')
-            ->assertSee('Buka konfirmasi penerimaan')
-            ->assertSee('Nanti')
-            ->assertSee('Belum diterima atau ada kendala? Hubungi kedai')
+            ->assertSee('Sudah diterima')
+            ->assertSee('Hubungi kedai')
             ->assertSee('https://wa.me/628123456789', false);
 
         $otherCustomer = User::factory()->create(['role' => 'user']);
@@ -1416,8 +1417,9 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->get(route('orders.show', $deliveryOrder->public_code))
             ->assertOk()
-            ->assertSee('receipt-confirmation-dialog', false)
-            ->assertSee('hubungi admin kedai');
+            ->assertSee('data-receipt-confirmation-notice', false)
+            ->assertDontSee('receipt-confirmation-dialog', false)
+            ->assertSee('Hubungi kedai');
 
         $this->actingAs($this->owner, 'web')
             ->post(route('owner.orders.pickup'), ['code' => $order->display_code])
