@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 
 /// Konfigurasi aplikasi. Alamat situs bisa diganti saat build tanpa mengubah kode:
 ///
@@ -7,10 +8,12 @@ import 'package:flutter/material.dart';
 class AppConfig {
   AppConfig._();
 
-  static const String baseUrl = String.fromEnvironment(
-    'BASE_URL',
-    defaultValue: 'https://wadahngopi.com',
-  );
+  static const String baseUrl = kReleaseMode
+      ? 'https://wadahngopi.com'
+      : String.fromEnvironment(
+          'BASE_URL',
+          defaultValue: 'https://wadahngopi.com',
+        );
 
   /// Ditambahkan ke User-Agent WebView agar web tahu sedang dibuka dari APK.
   /// Harus cocok dengan deteksi di resources/js/pwa.js (WadahNgopiApp/).

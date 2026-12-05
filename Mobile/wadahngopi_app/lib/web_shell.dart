@@ -334,12 +334,12 @@ class _OfflineView extends StatelessWidget {
               const Icon(Icons.wifi_off_rounded, size: 56, color: AppConfig.coffee),
               const SizedBox(height: 20),
               const Text(
-                'Kamu sedang offline',
+                'Koneksi ke WadahNgopi terputus',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppConfig.espresso),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Periksa Wi-Fi atau data seluler, lalu coba lagi.',
+                'Situs WadahNgopi belum dapat dihubungi. Periksa koneksi atau coba lagi beberapa saat.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Color(0xFF78716C), height: 1.5),
               ),

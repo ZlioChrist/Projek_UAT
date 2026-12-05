@@ -43,11 +43,13 @@ Jalankan di folder ini (`Mobile\wadahngopi_app`):
 flutter create --platforms=android --org com.akkreatif --project-name wadahngopi .
 
 flutter pub get
-flutter build apk --release --dart-define=BASE_URL=https://wadahngopi.com
+flutter build apk --release
 ```
 
 Hasilnya: `build\app\outputs\flutter-apk\app-release.apk`. Salin ke ponsel lalu pasang
 (izinkan "instal dari sumber ini" saat diminta).
+Build rilis selalu membuka `https://wadahngopi.com`; `BASE_URL` hanya dapat diubah pada
+build debug agar APK rilis tidak memakai alamat tunnel sementara.
 
 Tanpa `android/key.properties`, APK rilis ditandatangani kunci debug — cukup untuk UAT/sideload.
 Untuk Play Store, buat keystore dan `android/key.properties`:
