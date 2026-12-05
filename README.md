@@ -84,6 +84,8 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 ### 10. Pemesanan dan pengambilan sesuai UAT
 - Katalog menu jual memiliki harga dan stok terpisah dari foto galeri menu; pelanggan harus masuk sebelum menambah produk dan checkout.
+- Admin kafe dan roastery dapat mengatur persentase diskon beserta jadwalnya di **Menu & Stok**. Harga promo otomatis ditampilkan di katalog, keranjang, dan checkout, lalu disimpan sebagai harga pada pesanan.
+- Developer dapat menulis dan mengirim pengumuman dari **Promo Aplikasi**; notifikasi tersimpan di pusat notifikasi pelanggan pada website dan aplikasi. Push Android saat aplikasi tertutup memerlukan konfigurasi Firebase.
 - Stok direservasi selama pembayaran menunggu verifikasi, lalu dikurangi tepat sekali setelah owner kedai mengonfirmasi bukti QR. Bukti transfer tidak otomatis dianggap lunas.
 - QRIS hanya tersedia bila gambar QRIS dapat dibuka, transfer hanya tersedia bila nama bank dan pemilik rekening serta nomor rekening sudah diisi, dan tunai dapat dinyalakan atau dimatikan per kedai. Tunai hanya untuk ambil sendiri.
 - Untuk menguji alur pada kafe yang sudah ada tanpa membuat kafe contoh, jalankan `php artisan db:seed --class=OrderingUatDefaultsSeeder`. Seeder ini hanya mengisi pengaturan yang masih kosong: ongkir Rp10.000 + Rp3.000 per km, rekening dummy `000000000000`, dan gambar QRIS bertuliskan **BUKAN QRIS**. QRIS yang sudah ada, termasuk milik Ak Kreatif, serta tarif atau rekening yang sudah terisi tidak akan ditimpa. Seeder hanya berjalan pada lingkungan `local` atau `testing`; jangan kirim uang atau gunakan data dummy untuk transaksi nyata.

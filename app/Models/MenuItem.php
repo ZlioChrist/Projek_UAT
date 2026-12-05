@@ -19,13 +19,17 @@ class MenuItem extends Model
     protected $table = 'products';
 
     protected $fillable = [
-        'cafe_id', 'roastery_id', 'name', 'category', 'description', 'image_path', 'price', 'stock', 'reserved_stock', 'is_active',
+        'cafe_id', 'roastery_id', 'name', 'category', 'description', 'image_path', 'price',
+        'discount_percent', 'discount_starts_at', 'discount_ends_at', 'stock', 'reserved_stock', 'is_active',
     ];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
+            'discount_percent' => 'decimal:2',
+            'discount_starts_at' => 'datetime',
+            'discount_ends_at' => 'datetime',
             'stock' => 'integer',
             'reserved_stock' => 'integer',
             'is_active' => 'boolean',
@@ -41,6 +45,20 @@ class MenuItem extends Model
         });
 
         static::saving(function (MenuItem $menuItem): void {
+            if ($menuItem->discount_percent !== null
+                && ((float) $menuItem->discount_percent < 0 || (float) $menuItem->discount_percent > 100)) {
+                throw ValidationException::withMessages([
+                    'discount_percent' => 'Diskon harus berada di antara 0 dan 100 persen.',
+                ]);
+            }
+
+            if ($menuItem->discount_starts_at && $menuItem->discount_ends_at
+                && $menuItem->discount_ends_at->lt($menuItem->discount_starts_at)) {
+                throw ValidationException::withMessages([
+                    'discount_ends_at' => 'Tanggal akhir diskon tidak boleh sebelum tanggal mulai.',
+                ]);
+            }
+
             if ((int) $menuItem->reserved_stock < 0) {
                 throw ValidationException::withMessages([
                     'reserved_stock' => 'Jumlah stok yang direservasi tidak boleh negatif.',
@@ -100,5 +118,33 @@ class MenuItem extends Model
     public function getAvailableStockAttribute(): int
     {
         return max(0, (int) $this->stock - (int) $this->reserved_stock);
+    }
+
+    public function getHasActiveDiscountAttribute(): bool
+    {
+        if ((float) $this->discount_percent <= 0) {
+            return false;
+        }
+
+        $now = now();
+
+        return ($this->discount_starts_at === null || $this->discount_starts_at->lte($now))
+            && ($this->discount_ends_at === null || $this->discount_ends_at->gte($now));
+    }
+
+    public function getCurrentPriceAttribute(): string
+    {
+        $priceCents = (int) round((float) $this->price * 100);
+        if (! $this->has_active_discount) {
+            return number_format($priceCents / 100, 2, '.', '');
+        }
+
+        $discountedCents = (int) round(
+            $priceCents * (100 - (float) $this->discount_percent) / 100,
+            0,
+            PHP_ROUND_HALF_UP,
+        );
+
+        return number_format($discountedCents / 100, 2, '.', '');
     }
 }

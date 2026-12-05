@@ -1,0 +1,2 @@
+﻿Lokasi_ID,Nama_Lokasi,Jenis_Lokasi,Latitude,Longitude,Alamat,Kota,Provinsi,Google_Maps_URL,CRS,Sumber_Data
+ak-kreatif,AK Kreatif,Lokasi tambahan (bukan kafe),-0.490124,117.1399871,"Jl. KS Tubun Dalam No.38B, Dadi Mulya, Kec. Samarinda Ulu, Kota Samarinda, Kalimantan Timur 75123",Samarinda,Kalimantan Timur,https://www.google.com/maps/dir/?api=1&destination=-0.490124%2C117.1399871,EPSG:4326,Dataset_Wadahngopi_Lengkap.xlsx

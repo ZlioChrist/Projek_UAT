@@ -149,7 +149,7 @@
     <header class="wn-customer-page-header">
         <span class="wn-customer-eyebrow"><i class="ph ph-bell" aria-hidden="true"></i> Pembaruan favoritmu</span>
         <h1>Notifikasi</h1>
-        <p>Info perubahan kafe atau roastery yang kamu simpan, serta kabar pesananmu.</p>
+        <p>Info promo, perubahan kafe atau roastery yang kamu simpan, serta kabar pesananmu.</p>
     </header>
 
     <section aria-label="Daftar notifikasi" class="wn-notifications-list">
@@ -189,7 +189,7 @@
                     <i class="ph ph-bell-slash"></i>
                 </span>
                 <strong>Belum ada notifikasi</strong>
-                <p>Pembaruan kedai favorit dan status pesanan akan muncul di sini.</p>
+                <p>Promo, pembaruan kedai favorit, dan status pesanan akan muncul di sini.</p>
                 <a href="{{ route('explore') }}">Jelajahi kafe</a>
             </div>
         @endforelse

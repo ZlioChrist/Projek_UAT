@@ -13,8 +13,8 @@
     if (! $deliveryAvailable) {
         $selectedFulfillmentMethod = 'pickup';
     }
-    $total = $items->sum(fn ($item) => (float) $item->price * (int) ($cart['items'][$item->id] ?? 0))
-        + $addonsByParent->flatten(1)->sum(fn ($item) => (float) $item->price * $item->cart_quantity);
+    $total = $items->sum(fn ($item) => (float) $item->current_price * (int) ($cart['items'][$item->id] ?? 0))
+        + $addonsByParent->flatten(1)->sum(fn ($item) => (float) $item->current_price * $item->cart_quantity);
 @endphp
 <form id="checkout-form" class="checkout-page" method="POST" action="{{ $cafe instanceof \App\Models\Cafe ? route('checkout.store', $cafe->slug) : route('roastery.checkout.store', $cafe->slug) }}">
     @csrf
@@ -225,23 +225,29 @@
                 @foreach($items as $item)
                     @php
                         $quantity = (int) ($cart['items'][$item->id] ?? 0);
-                        $lineTotal = (float) $item->price * $quantity;
+                        $lineTotal = (float) $item->current_price * $quantity;
                     @endphp
                     <div class="checkout-order-item">
                         <span class="checkout-item-quantity">{{ $quantity }}×</span>
                         <div class="checkout-item-copy">
                             <p>{{ $item->name }}</p>
-                            <span>Rp{{ number_format((float) $item->price, 0, ',', '.') }} / item</span>
+                            <span>
+                                @if($item->has_active_discount)
+                                    <span class="mr-1 text-slate-400 line-through">Rp{{ number_format((float) $item->price, 0, ',', '.') }}</span>
+                                    <span class="text-rose-700">Diskon {{ number_format((float) $item->discount_percent, 0, ',', '.') }}% · </span>
+                                @endif
+                                Rp{{ number_format((float) $item->current_price, 0, ',', '.') }} / item
+                            </span>
                         </div>
                         <strong>Rp{{ number_format($lineTotal, 0, ',', '.') }}</strong>
                     </div>
                     @foreach($addonsByParent->get($item->id, collect()) as $addon)
-                        @php $addonLineTotal = (float) $addon->price * $addon->cart_quantity; @endphp
+                        @php $addonLineTotal = (float) $addon->current_price * $addon->cart_quantity; @endphp
                         <div class="checkout-order-item pl-7">
                             <span class="checkout-item-quantity">{{ $addon->cart_quantity }}×</span>
                             <div class="checkout-item-copy">
                                 <p>+ {{ $addon->addon_name }}</p>
-                                <span>Tambahan untuk {{ $item->name }} · Rp{{ number_format((float) $addon->price, 0, ',', '.') }} / item</span>
+                                <span>Tambahan untuk {{ $item->name }} · Rp{{ number_format((float) $addon->current_price, 0, ',', '.') }} / item</span>
                             </div>
                             <strong>Rp{{ number_format($addonLineTotal, 0, ',', '.') }}</strong>
                         </div>

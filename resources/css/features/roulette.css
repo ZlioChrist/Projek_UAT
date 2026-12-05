@@ -79,7 +79,7 @@
 .roulette-modal {
     position: relative;
     width: 100%;
-    max-width: 500px;
+    max-width: 640px;
     max-height: calc(100vh - 3rem);
     max-height: calc(100dvh - 3rem);
     padding: 28px 24px;
@@ -91,48 +91,86 @@
     overscroll-behavior: contain;
 }
 
-.roulette-modal--voice {
-    max-width: 920px;
-    padding: 28px 24px;
-}
-
-.roulette-mode-tabs {
+.roulette-mode-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    width: min(520px, 100%);
-    margin: 0 auto 20px;
-    padding: 5px;
-    border-radius: 14px;
-    background: #f5efed;
+    gap: 8px;
+    width: 100%;
+    margin: 0 auto 18px;
 }
 
-.roulette-mode-tabs button {
-    display: inline-flex;
-    min-height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 8px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
+.roulette-mode-options button,
+.roulette-mode-options a {
+    display: flex;
+    min-width: 0;
+    min-height: 70px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid #eadfd4;
+    border-radius: 15px;
+    background: #fff;
     color: #75695f;
     font: inherit;
-    font-size: .75rem;
-    font-weight: 800;
+    text-align: left;
+    text-decoration: none;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.roulette-mode-options button {
     cursor: pointer;
 }
 
-.roulette-mode-tabs button.is-active {
-    background: white;
-    color: #6f4e37;
-    box-shadow: 0 2px 8px rgba(36, 23, 15, .08);
+.roulette-mode-options a {
+    cursor: pointer;
 }
 
-.roulette-mode-tabs button:focus-visible {
+.roulette-mode-options button > i,
+.roulette-mode-options a > i {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 1.1rem;
+}
+
+.roulette-mode-options button > span,
+.roulette-mode-options a > span {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.roulette-mode-options button strong,
+.roulette-mode-options a strong {
+    color: #3b2b21;
+    font-size: .77rem;
+    font-weight: 850;
+    line-height: 1.25;
+}
+
+.roulette-mode-options button small,
+.roulette-mode-options a small {
+    color: #82766b;
+    font-size: .65rem;
+    font-weight: 550;
+    line-height: 1.35;
+}
+
+.roulette-mode-options button.is-active,
+.roulette-mode-options a:hover {
+    border-color: #b9854a;
+    background: #fff8ee;
+    box-shadow: 0 4px 12px rgba(104, 69, 46, .09);
+}
+
+.roulette-mode-options button:focus-visible,
+.roulette-mode-options a:focus-visible {
     outline: 3px solid rgba(154, 106, 50, .32);
     outline-offset: 1px;
+}
+
+.roulette-modal--map .roulette-mode-options {
+    margin-bottom: 8px;
 }
 
 .roulette-voice-search {
@@ -823,6 +861,14 @@
 .dark .roulette-voice-form-heading p,
 .dark .roulette-voice-suggestions,
 .dark .roulette-voice-empty-state { color: #c1b1a3; }
+.dark .roulette-mode-options button,
+.dark .roulette-mode-options a { border-color: #4a3b30; background: #211b17; color: #d3c4b8; }
+.dark .roulette-mode-options button strong,
+.dark .roulette-mode-options a strong { color: #f3e8df; }
+.dark .roulette-mode-options button small,
+.dark .roulette-mode-options a small { color: #c1b1a3; }
+.dark .roulette-mode-options button.is-active,
+.dark .roulette-mode-options a:hover { border-color: #9c744b; background: #403126; }
 .dark .roulette-voice-step,
 .dark .roulette-voice-empty-icon { background: #403126; color: #ffcf82; }
 .dark .roulette-voice-field { color: #f0e5dc; }
@@ -882,7 +928,7 @@
 
 @media (min-width: 860px) {
     .roulette-voice-search {
-        grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+        grid-template-columns: minmax(0, 1fr);
         gap: 22px;
     }
 
@@ -925,10 +971,6 @@
         min-height: 96px;
     }
 }
-
-.dark .roulette-mode-tabs { background: #2b211b; }
-.dark .roulette-mode-tabs button { color: #d3c4b8; }
-.dark .roulette-mode-tabs button.is-active { background: #403126; color: #ffcf82; }
 
 /* Modal decorative gradient */
 .roulette-modal::before {

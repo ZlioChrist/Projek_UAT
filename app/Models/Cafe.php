@@ -32,6 +32,8 @@ class Cafe extends Model
         'images',
         'latitude',
         'longitude',
+        'qgis_nearest_road_name',
+        'qgis_nearest_road_distance_meters',
         // 'opening_time', // DEPRECATED: Use operating_hours
         // 'closing_time', // DEPRECATED: Use operating_hours
         'is_24_hours',
@@ -189,6 +191,7 @@ class Cafe extends Model
             'official_status_checked_at' => 'datetime',
             'latitude' => 'decimal:8',
             'longitude' => 'decimal:8',
+            'qgis_nearest_road_distance_meters' => 'decimal:2',
             'weekday_open' => 'string',
             'weekday_close' => 'string',
             'weekend_open' => 'string',

@@ -239,11 +239,11 @@ class OrderService
 
             }
             foreach ($quantities as $id => $quantity) {
-                $subtotalCents += (int) round(((float) $menuItems->get($id)->price) * 100) * $quantity;
+                $subtotalCents += (int) round(((float) $menuItems->get($id)->current_price) * 100) * $quantity;
             }
             foreach ($addons as $selected) {
                 foreach ($selected as $addonId => $quantity) {
-                    $subtotalCents += (int) round(((float) $menuItems->get($addonId)->price) * 100) * $quantity;
+                    $subtotalCents += (int) round(((float) $menuItems->get($addonId)->current_price) * 100) * $quantity;
                 }
             }
 
@@ -280,23 +280,23 @@ class OrderService
 
             foreach ($quantities as $id => $quantity) {
                 $item = $menuItems->get($id);
-                $lineCents = (int) round(((float) $item->price) * 100) * $quantity;
+                $lineCents = (int) round(((float) $item->current_price) * 100) * $quantity;
                 $parentOrderItem = $order->items()->create([
                     'product_id' => $item->id,
                     'name_snapshot' => $item->name,
-                    'unit_price' => $item->price,
+                    'unit_price' => $item->current_price,
                     'quantity' => $quantity,
                     'line_total' => number_format($lineCents / 100, 2, '.', ''),
                 ]);
 
                 foreach ($addons[$id] ?? [] as $addonId => $addonQuantity) {
                     $addon = $menuItems->get($addonId);
-                    $addonLineCents = (int) round(((float) $addon->price) * 100) * $addonQuantity;
+                    $addonLineCents = (int) round(((float) $addon->current_price) * 100) * $addonQuantity;
                     $order->items()->create([
                         'product_id' => $addon->id,
                         'parent_order_item_id' => $parentOrderItem->id,
                         'name_snapshot' => $addon->addon_name,
-                        'unit_price' => $addon->price,
+                        'unit_price' => $addon->current_price,
                         'quantity' => $addonQuantity,
                         'line_total' => number_format($addonLineCents / 100, 2, '.', ''),
                     ]);

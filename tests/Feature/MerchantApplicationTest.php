@@ -43,20 +43,20 @@ class MerchantApplicationTest extends TestCase
         $this->assertSame('user', $customer->fresh()->role);
     }
 
-    public function test_customers_can_find_the_merchant_application_from_home_and_account(): void
+    public function test_merchant_application_is_not_shown_in_customer_home_or_account(): void
     {
         $customer = User::factory()->create(['role' => 'user']);
 
         $this->actingAs($customer, 'customer')
             ->get(route('home'))
             ->assertOk()
-            ->assertSee('AJUKAN USAHA')
-            ->assertSee(route('merchant-applications.create'));
+            ->assertDontSee('AJUKAN USAHA')
+            ->assertDontSee(route('merchant-applications.create'));
 
         $this->get(route('account'))
             ->assertOk()
-            ->assertSee('Ajukan kafe atau roastery')
-            ->assertSee(route('merchant-applications.create'));
+            ->assertDontSee('Ajukan kafe atau roastery')
+            ->assertDontSee(route('merchant-applications.create'));
 
         $this->get(route('merchant-applications.create'))
             ->assertOk()

@@ -21,7 +21,6 @@
                     <h1 class="explore-brand font-heading tracking-premium">Wadah<span class="text-shimmer">Ngopi</span></h1>
                     <p class="explore-tagline text-premium-label">Jelajahi Kopi Favoritmu</p>
                 </div>
-
             </div>
         </div>
 
@@ -524,7 +523,6 @@
 
     {{-- Styles moved to resources/css/app.css --}}
 
-    {{-- Cafe Roulette — "Bingung? Putar Aja!" --}}
     <livewire:cafe-roulette />
 </div>
 

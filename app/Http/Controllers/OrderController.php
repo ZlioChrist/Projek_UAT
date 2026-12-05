@@ -158,23 +158,25 @@ class OrderController extends Controller
                 ->where($sellerColumn, $shop->id)
                 ->whereIn('id', array_keys($cart['items']))
                 ->whereDoesntHave('addonFor')
-                ->get(['id', 'name', 'price'])
+                ->get(['id', 'name', 'price', 'discount_percent', 'discount_starts_at', 'discount_ends_at'])
                 ->map(function (MenuItem $item) use ($cart): array {
                     $quantity = max(0, (int) ($cart['items'][$item->id] ?? 0));
-                    $price = (float) $item->price;
+                    $price = (float) $item->current_price;
 
                     return [
                         'id' => $item->id,
                         'name' => $item->name,
                         'quantity' => $quantity,
                         'unit_price' => $price,
+                        'original_price' => (float) $item->price,
+                        'discount_percent' => $item->has_active_discount ? (float) $item->discount_percent : null,
                         'line_total' => $price * $quantity,
                     ];
                 })
                 ->values();
             $addonsByParent = $this->selectedCartAddons($shop, $cart);
             $addonTotal = $addonsByParent->flatten(1)->sum(
-                fn (MenuItem $addon) => (float) $addon->price * (int) $addon->cart_quantity,
+                fn (MenuItem $addon) => (float) $addon->current_price * (int) $addon->cart_quantity,
             );
             $cartCount = collect($cart['items'])->sum(fn ($value) => max(0, (int) $value))
                 + collect($cart['addons'] ?? [])->flatten()->sum(fn ($value) => max(0, (int) $value));

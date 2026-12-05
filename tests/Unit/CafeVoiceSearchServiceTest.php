@@ -77,3 +77,18 @@ it('matches cafes that record Wi-Fi and 24-hour availability', function () {
         'missing' => [],
     ]);
 });
+
+it('matches short facility names as whole words instead of substrings', function () {
+    $cafe = new Cafe;
+    $cafe->setAttribute('description', null);
+    $cafe->setRelation('facilities', collect([['name' => 'Track list']]));
+
+    $matches = (new CafeVoiceSearchService)->matchFeatures($cafe, [
+        ['key' => 'ac', 'label' => 'AC', 'aliases' => ['ac', 'air conditioner']],
+    ]);
+
+    expect($matches)->toBe([
+        'matched' => [],
+        'missing' => ['AC'],
+    ]);
+});

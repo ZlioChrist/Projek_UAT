@@ -164,6 +164,22 @@ class MenuItemResource extends Resource
                 ->maxLength(100),
             Forms\Components\Textarea::make('description')->label('Deskripsi')->maxLength(1000)->columnSpanFull(),
             Forms\Components\TextInput::make('price')->label('Harga')->numeric()->minValue(0)->prefix('Rp')->required(),
+            Forms\Components\TextInput::make('discount_percent')
+                ->label('Diskon')
+                ->numeric()
+                ->minValue(0)
+                ->maxValue(100)
+                ->step(0.01)
+                ->suffix('%')
+                ->nullable()
+                ->helperText('Kosongkan atau isi 0 untuk menonaktifkan diskon.'),
+            Forms\Components\DateTimePicker::make('discount_starts_at')
+                ->label('Mulai diskon')
+                ->nullable(),
+            Forms\Components\DateTimePicker::make('discount_ends_at')
+                ->label('Akhir diskon')
+                ->nullable()
+                ->afterOrEqual('discount_starts_at'),
             Forms\Components\TextInput::make('stock')
                 ->label('Jumlah stok fisik')
                 ->helperText('Stok awal otomatis 100. Ubah sesuai jumlah barang yang benar-benar ada, termasuk unit yang sedang dipesan.')
@@ -214,7 +230,14 @@ class MenuItemResource extends Resource
                 Tables\Columns\TextColumn::make('category')->label('Kategori')->searchable()->sortable()->placeholder('Belum dikategorikan'),
                 Tables\Columns\TextColumn::make('price')
                     ->label('Harga')
+                    ->state(fn (MenuItem $record): int|float|string => $record->current_price)
                     ->formatStateUsing(fn (int|float|string $state): string => CurrencyFormatter::rupiah($state)),
+                Tables\Columns\TextColumn::make('discount_percent')
+                    ->label('Diskon')
+                    ->state(fn (MenuItem $record): ?string => $record->has_active_discount
+                        ? number_format((float) $record->discount_percent, 2, ',', '.').'%'
+                        : null)
+                    ->placeholder('—'),
                 Tables\Columns\TextColumn::make('stock')->label('Stok fisik')->numeric(),
                 Tables\Columns\TextColumn::make('reserved_stock')->label('Sedang dipesan')->numeric(),
                 Tables\Columns\TextColumn::make('available_stock')->label('Bisa dipesan')->numeric()->state(fn (MenuItem $record) => $record->available_stock),

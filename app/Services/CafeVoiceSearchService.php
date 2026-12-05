@@ -132,7 +132,7 @@ class CafeVoiceSearchService
             ));
         }
 
-        foreach (Facility::query()->select('name')->distinct()->pluck('name')->take(100) as $facilityName) {
+        foreach (Facility::query()->select('name')->distinct()->orderBy('name')->limit(100)->pluck('name') as $facilityName) {
             $normalizedName = $this->normalize((string) $facilityName);
             if ($normalizedName === '' || in_array($normalizedName, $knownAliases, true)) {
                 continue;
@@ -155,10 +155,32 @@ class CafeVoiceSearchService
     public function featuresForKeys(array $keys): array
     {
         $options = collect($this->availableFeatureOptions())->keyBy('key');
-
-        return collect($keys)
+        $requestedKeys = collect($keys)
             ->filter(fn (mixed $key): bool => is_string($key))
             ->unique()
+            ->values();
+        $missingCustomKeys = $requestedKeys
+            ->filter(fn (string $key): bool => str_starts_with($key, 'custom_') && ! $options->has($key))
+            ->all();
+
+        if ($missingCustomKeys !== []) {
+            foreach (Facility::query()->select('name')->distinct()->orderBy('name')->pluck('name') as $facilityName) {
+                $normalizedName = $this->normalize((string) $facilityName);
+                $key = 'custom_'.sha1($normalizedName);
+
+                if (! in_array($key, $missingCustomKeys, true)) {
+                    continue;
+                }
+
+                $options->put($key, [
+                    'key' => $key,
+                    'label' => (string) $facilityName,
+                    'aliases' => [$normalizedName],
+                ]);
+            }
+        }
+
+        return $requestedKeys
             ->map(fn (string $key): ?array => $options->get($key))
             ->filter()
             ->values()
@@ -201,6 +223,51 @@ class CafeVoiceSearchService
         }
 
         return $name;
+    }
+
+    public function cafeNameFromCommand(string $command): ?string
+    {
+        $normalizedCommand = $this->normalize($command);
+        if ($normalizedCommand === '') {
+            return null;
+        }
+
+        $addressQuestionName = $this->cafeNameFromAddressQuestion($command);
+        $normalizedAddressQuestionName = $addressQuestionName === null
+            ? null
+            : $this->normalize($addressQuestionName);
+        $cafeNames = Cafe::query()
+            ->where('status', 'published')
+            ->pluck('name')
+            ->map(fn (string $name): array => [
+                'name' => $name,
+                'normalized' => $this->normalize($name),
+            ])
+            ->filter(fn (array $cafe): bool => $cafe['normalized'] !== '')
+            ->filter(function (array $cafe) use ($normalizedCommand, $normalizedAddressQuestionName): bool {
+                if ($normalizedAddressQuestionName !== null && $cafe['normalized'] === $normalizedAddressQuestionName) {
+                    return true;
+                }
+
+                if (! preg_match(
+                    '/(?:^|\s)'.preg_quote($cafe['normalized'], '/').'(?:\s|$)/u',
+                    $normalizedCommand
+                )) {
+                    return false;
+                }
+
+                $hasMultipleWords = str_contains($cafe['normalized'], ' ');
+                $hasCafeNamePrefix = preg_match(
+                    '/(?:^|\s)(?:kafe|cafe|kedai)\s+'.preg_quote($cafe['normalized'], '/').'(?:\s|$)/u',
+                    $normalizedCommand
+                ) === 1;
+
+                return $hasMultipleWords || $hasCafeNamePrefix || $normalizedCommand === $cafe['normalized'];
+            })
+            ->sortByDesc(fn (array $cafe): int => strlen($cafe['normalized']))
+            ->first();
+
+        return $cafeNames['name'] ?? null;
     }
 
     public function streetFromCommand(string $command): ?string
@@ -375,7 +442,7 @@ class CafeVoiceSearchService
                 }
 
                 foreach ($recordedFacilities as $facility) {
-                    if ($facility === $normalizedAlias || str_contains($facility, $normalizedAlias)) {
+                    if ($this->containsRequestedAlias($facility, [$normalizedAlias])) {
                         $isRecorded = true;
                         break 2;
                     }

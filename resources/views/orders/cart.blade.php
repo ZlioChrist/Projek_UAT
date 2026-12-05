@@ -2,8 +2,8 @@
 @section('title', 'Keranjang Pesanan - WadahNgopi')
 @section('content')
 @php
-    $cartTotal = $items->sum(fn ($item) => (float) $item->price * $item->cart_quantity)
-        + $addonsByParent->flatten(1)->sum(fn ($item) => (float) $item->price * $item->cart_quantity);
+    $cartTotal = $items->sum(fn ($item) => (float) $item->current_price * $item->cart_quantity)
+        + $addonsByParent->flatten(1)->sum(fn ($item) => (float) $item->current_price * $item->cart_quantity);
 @endphp
 <main class="wn-customer-page cart-page">
     <a href="{{ auth()->check() ? route('account') : route('explore') }}" class="wn-customer-back">
@@ -36,7 +36,13 @@
                 <article data-cart-item="{{ $item->id }}" class="cart-item">
                     <div class="cart-item-details">
                         <h2 data-cart-item-name>{{ $item->name }}</h2>
-                        <p data-cart-item-price>Rp{{ number_format((float)$item->price,0,',','.') }}</p>
+                        <p data-cart-item-price>
+                            @if($item->has_active_discount)
+                                <span class="mr-2 text-xs text-slate-400 line-through">Rp{{ number_format((float) $item->price, 0, ',', '.') }}</span>
+                                <span class="mr-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">Diskon {{ number_format((float) $item->discount_percent, 0, ',', '.') }}%</span>
+                            @endif
+                            Rp{{ number_format((float) $item->current_price, 0, ',', '.') }}
+                        </p>
                     </div>
                     <div class="cart-item-controls">
                         <form method="POST" action="{{ route('cart.items.update', $item->id) }}" class="cart-quantity-form">
@@ -44,14 +50,14 @@
                             <input aria-label="Jumlah" name="quantity" type="number" min="0" max="99" value="{{ $item->cart_quantity }}" class="cart-quantity-input">
                             <button class="cart-update-button">Perbarui</button>
                         </form>
-                        <strong data-cart-item-subtotal class="cart-item-subtotal">Rp{{ number_format((float)$item->price * $item->cart_quantity,0,',','.') }}</strong>
+                        <strong data-cart-item-subtotal class="cart-item-subtotal">Rp{{ number_format((float)$item->current_price * $item->cart_quantity,0,',','.') }}</strong>
                     </div>
                 </article>
                 @foreach($addonsByParent->get($item->id, collect()) as $addon)
                     <article class="cart-item ml-4 border-l-2 border-amber-200 pl-4">
                         <div class="cart-item-details">
                             <h2>+ {{ $addon->addon_name }} <span class="text-sm font-medium text-slate-500">({{ $item->name }})</span></h2>
-                            <p>Rp{{ number_format((float) $addon->price, 0, ',', '.') }} / topping</p>
+                            <p>Rp{{ number_format((float) $addon->current_price, 0, ',', '.') }} / topping</p>
                         </div>
                         <div class="cart-item-controls">
                             <form method="POST" action="{{ route('cart.addons.update', [$item->id, $addon->id]) }}" class="cart-quantity-form">
@@ -59,7 +65,7 @@
                                 <input aria-label="Jumlah {{ $addon->addon_name }}" name="quantity" type="number" min="0" max="99" value="{{ $addon->cart_quantity }}" class="cart-quantity-input">
                                 <button class="cart-update-button">Perbarui</button>
                             </form>
-                            <strong class="cart-item-subtotal">Rp{{ number_format((float) $addon->price * $addon->cart_quantity, 0, ',', '.') }}</strong>
+                            <strong class="cart-item-subtotal">Rp{{ number_format((float) $addon->current_price * $addon->cart_quantity, 0, ',', '.') }}</strong>
                         </div>
                     </article>
                 @endforeach
@@ -81,7 +87,12 @@
                             <div class="min-w-0">
                                 @if($item->category)<p class="cart-recommendation-category">{{ $item->category }}</p>@endif
                                 <h3>{{ $item->name }}</h3>
-                                <p>Rp{{ number_format((float) $item->price, 0, ',', '.') }}</p>
+                                <p>
+                                    @if($item->has_active_discount)
+                                        <span class="mr-1 text-xs text-slate-400 line-through">Rp{{ number_format((float) $item->price, 0, ',', '.') }}</span>
+                                    @endif
+                                    Rp{{ number_format((float) $item->current_price, 0, ',', '.') }}
+                                </p>
                             </div>
                             <form method="POST" action="{{ $cafe instanceof \App\Models\Cafe ? route('cart.items.add', [$cafe->slug, $item->id]) : route('roastery.cart.items.add', [$cafe->slug, $item->id]) }}" data-cart-add-form data-customer-authenticated="{{ auth()->check() ? 'true' : 'false' }}">
                                 @csrf

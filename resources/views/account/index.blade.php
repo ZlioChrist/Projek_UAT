@@ -101,17 +101,6 @@
                     </a>
                 </nav>
             </div>
-            <div class="wn-account-menu-panel">
-                <p class="wn-account-menu-label">Untuk pemilik usaha</p>
-                <nav class="wn-account-shortcuts" aria-label="Pengajuan usaha">
-                    <a href="{{ route('merchant-applications.create') }}" class="wn-account-shortcut">
-                        <span class="wn-account-shortcut-icon"><i class="ph ph-storefront" aria-hidden="true"></i></span>
-                        <span class="wn-account-shortcut-copy"><strong>Ajukan kafe atau roastery</strong><span class="wn-account-shortcut-description">Kirim informasi usaha untuk ditinjau tim WadahNgopi.</span></span>
-                        <span class="wn-account-shortcut-meta">Ajukan</span>
-                        <span class="wn-account-shortcut-arrow" aria-hidden="true"><i class="ph ph-caret-right"></i></span>
-                    </a>
-                </nav>
-            </div>
         </div>
     </section>
 

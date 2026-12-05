@@ -2,8 +2,8 @@
 <div x-data="cafeRoulette(@this)">
 
     {{-- Floating Action Button --}}
-    <button class="roulette-fab" id="roulette-fab-btn" type="button" aria-label="Bingung memilih kafe? Buka pencarian suara atau pemilih kafe acak"
-        title="Bantu pilihkan kafe" x-show="!$wire.isOpen" wire:click="openModal" @click="activeMode = 'random'"
+    <button class="roulette-fab" id="roulette-fab-btn" type="button" aria-label="Bingung? Pilih acak atau cari dengan suara dan peta"
+        title="Pilih acak atau cari kafe dengan suara dan peta" x-show="!$wire.isOpen" wire:click="openModal" @click="activeMode = 'random'"
         :class="{ 'is-dragging': fabDragging }" :style="fabStyle"
         @pointerdown="startFabDrag($event)" @pointermove="moveFab($event)"
         @pointerup="endFabDrag($event)" @pointercancel="endFabDrag($event)"
@@ -11,7 +11,7 @@
         x-transition:enter="transition ease-out duration-600"
         x-transition:enter-start="opacity-0 scale-95"
         x-transition:enter-end="opacity-100 scale-100">
-        <i class="ph-bold ph-shuffle"></i>
+        <i class="ph-bold ph-sparkle" aria-hidden="true"></i>
         <span>Bingung?</span>
     </button>
 
@@ -23,14 +23,14 @@
             x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click.self="closeModal()">
 
             {{-- Modal Card --}}
-            <div class="roulette-modal" :class="{ 'roulette-modal--voice': activeMode === 'voice' }" x-show="$wire.isOpen" x-transition:enter="transition ease-out duration-400"
+            <div class="roulette-modal" :class="{ 'roulette-modal--map': activeMode === 'map' }" x-show="$wire.isOpen" role="dialog" aria-modal="true" aria-labelledby="roulette-title" x-transition:enter="transition ease-out duration-400"
                 x-transition:enter-start="opacity-0 scale-90 translate-y-8"
                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
                 x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95" @click.stop>
 
                 {{-- Close --}}
-                <button class="roulette-close" type="button" aria-label="Tutup pemilih kafe" @click="closeModal()">
+                <button class="roulette-close" type="button" aria-label="Tutup asisten pilih kafe" @click="closeModal()">
                     <i class="ph-bold ph-x"></i>
                 </button>
 
@@ -39,16 +39,26 @@
                     <div class="roulette-emoji">
                         <i class="ph-fill ph-coffee"></i>
                     </div>
-                    <h2 class="roulette-title">Bingung Mau Ngopi Di Mana?</h2>
-                    <p class="roulette-subtitle">Pilih secara acak atau ceritakan kafe yang kamu cari.</p>
+                    <span class="roulette-kicker">WadahNgopi · Asisten kafe</span>
+                    <h2 class="roulette-title" id="roulette-title">Mau ngopi di mana?</h2>
+                    <p class="roulette-subtitle">Pilih acak atau cari kafe dengan suara dan peta.</p>
                 </div>
 
-                <div class="roulette-mode-tabs" role="tablist" aria-label="Cara memilih kafe">
-                    <button type="button" role="tab" :aria-selected="activeMode === 'random'" :class="{ 'is-active': activeMode === 'random' }" @click="activeMode = 'random'">
-                        <i class="ph-bold ph-shuffle"></i> Pilih acak
+                <div class="roulette-mode-options" role="group" aria-label="Pilih cara mencari kafe">
+                    <button type="button" :aria-pressed="activeMode === 'random'" :class="{ 'is-active': activeMode === 'random' }" @click="activeMode = 'random'">
+                        <i class="ph-bold ph-dice-five" aria-hidden="true"></i>
+                        <span>
+                            <strong>Pilih Acak</strong>
+                            <small>Temukan kafe yang sedang buka</small>
+                        </span>
                     </button>
-                    <button type="button" role="tab" :aria-selected="activeMode === 'voice'" :class="{ 'is-active': activeMode === 'voice' }" @click="activeMode = 'voice'">
-                        <i class="ph-bold ph-microphone"></i> Cari dengan suara
+                    <button type="button" :aria-pressed="activeMode === 'map'" :class="{ 'is-active': activeMode === 'map' }"
+                        @click="activeMode = 'map'; $nextTick(() => window.WadahNgopiCafeMap.invalidateAll())">
+                        <i class="ph-bold ph-microphone" aria-hidden="true"></i>
+                        <span>
+                            <strong>Cari dengan suara &amp; peta</strong>
+                            <small>Cari dan lihat hasil langsung di peta</small>
+                        </span>
                     </button>
                 </div>
 
@@ -123,62 +133,66 @@
                     </div>
                 </div>
 
-            <div x-show="activeMode === 'voice'" x-cloak class="roulette-voice-search">
+                <div x-show="activeMode === 'map'" x-cloak class="roulette-map-panel">
+                    <livewire:cafe-map :embedded="true" />
+                </div>
+
+            <div x-show="false" x-cloak class="roulette-voice-search">
                 <div class="roulette-voice-form-column">
                     <form class="roulette-voice-form" @submit.prevent="searchByVoice()">
                         <div class="roulette-voice-form-heading">
                             <span class="roulette-voice-step">01</span>
                             <div>
-                                <h3>Ceritakan kafe yang kamu mau</h3>
-                                <p>Tulis santai atau tekan mikrofon untuk bicara.</p>
+                                <h3>Cari dengan suara &amp; peta</h3>
+                                <p>Gunakan pencarian suara di peta untuk melihat hasil dan lokasinya sekaligus.</p>
                             </div>
                         </div>
                         <label class="roulette-voice-field">
-                            <span>Permintaanmu</span>
+                            <span>Kriteria pencarian</span>
                             <textarea
                                 wire:model="voiceCommand"
                                 rows="3"
                                 maxlength="500"
-                                placeholder="Contoh: kafe cozy yang buka 24 jam, 'Titik Koma di jalan apa?', atau kafe dekat lokasi saya."
-                                aria-label="Perintah pencarian kafe"
+                                placeholder="Contoh: cari kafe dengan Wi-Fi dan stopkontak, atau tempat nyaman yang buka 24 jam."
+                                aria-label="Kriteria pencarian kafe"
                             ></textarea>
                         </label>
                         <div class="roulette-voice-actions">
                             <button type="button" class="roulette-voice-button roulette-voice-mic" @click="startVoiceRecognition()" :disabled="isListening">
                                 <i class="ph-bold ph-microphone"></i>
-                                <span x-text="isListening ? 'Mendengarkan...' : 'Mulai bicara'"></span>
+                                <span x-text="isListening ? 'Mendengarkan...' : 'Cari dengan suara'"></span>
                             </button>
                             <span class="roulette-voice-status" role="status" x-text="voiceStatus"></span>
                         </div>
                         <div class="roulette-voice-suggestions" aria-label="Contoh pencarian">
-                            <span>Coba pencarian:</span>
-                            <button type="button" @click="searchSuggestion('Cari kafe yang ada Wi-Fi-nya dan buka 24 jam')">Wi-Fi · 24 jam</button>
-                            <button type="button" @click="searchSuggestion('Cari kafe dengan mushola dan parkir')">Mushola · parkir</button>
-                            <button type="button" @click="searchSuggestion('Saya mau rekomendasi kafe cozy dan nyaman yang buka 24 jam')">Cozy · 24 jam</button>
-                            <button type="button" @click="searchSuggestion('Boleh rekomendasi kafe dong?')">Rekomendasi bebas</button>
-                            <button type="button" @click="searchSuggestion('Samarinda', true)">Lokasi saja · Samarinda</button>
-                            <button type="button" @click="searchSuggestion('212 Coffee itu di jalan mana?', true)">Alamat · 212 Coffee</button>
+                            <span>Contoh cepat</span>
+                            <button type="button" @click="searchSuggestion('Cari kafe dengan Wi-Fi dan stopkontak')">Wi-Fi · stopkontak</button>
+                            <button type="button" @click="searchSuggestion('Cari kafe dengan mushola dan AC')">Mushola · AC</button>
+                            <button type="button" @click="searchSuggestion('Cari kafe outdoor yang nyaman')">Outdoor · nyaman</button>
+                            <button type="button" @click="searchSuggestion('Cari kafe cozy yang buka 24 jam')">Cozy · 24 jam</button>
+                            <button type="button" @click="searchSuggestion('Boleh rekomendasi kafe dong?')">Rekomendasi umum</button>
+                            <button type="button" @click="searchSuggestion('212 Coffee itu di jalan mana?', true)">Tanya alamat</button>
                             <button type="button" @click="searchSuggestion('Ada kafe yang dekat dengan lokasi saya saat ini?', true)">Dekat lokasi saya</button>
                         </div>
                         <label class="roulette-voice-speech-toggle">
                             <input type="checkbox" x-model="speakResultsAutomatically">
-                            <span>Bacakan hasil pencarian otomatis</span>
+                            <span>Bacakan ringkasan hasil otomatis</span>
                         </label>
                         <div class="roulette-voice-filter">
                             <label class="roulette-voice-field">
-                                <span>Lokasi awal <small>Opsional</small></span>
+                                <span>Area pencarian <small>Opsional</small></span>
                                 <input
                                     type="text"
                                     wire:model="voiceLocationAddress"
                                     maxlength="200"
                                     autocomplete="street-address"
-                                    placeholder="Kota, jalan, atau area"
+                                    placeholder="Contoh: Samarinda Ulu atau nama jalan"
                                 >
-                                <small>Kosongkan untuk melihat kafe dari semua lokasi.</small>
+                                <small>Kosongkan jika ingin mencari tanpa batas area.</small>
                             </label>
                             <button type="button" class="roulette-voice-location" @click="useCurrentLocation()" :disabled="isGettingLocation">
                                 <i class="ph-bold ph-crosshair"></i>
-                                <span x-text="isGettingLocation ? 'Mengambil lokasi...' : 'Pakai lokasi saya'"></span>
+                                <span x-text="isGettingLocation ? 'Mengambil lokasi...' : 'Gunakan lokasi GPS saya'"></span>
                             </button>
                             <label class="roulette-voice-field">
                                 <span>Batas harga menu <small>Opsional</small></span>
@@ -194,12 +208,14 @@
                             <p>Ucapan “dekat lokasi saya” akan meminta izin GPS. Jika lokasi awal diisi, alamat dikirim ke OpenStreetMap untuk mencari kafe terdekat. Pencarian dibatasi dan hasilnya disimpan sementara. Pengenalan dan pembacaan suara menggunakan fitur browser.</p>
                             <p class="roulette-voice-attribution">Peta dan hasil pencarian: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Aturan penggunaan Nominatim</a>.</p>
                         </details>
-                        <button type="submit" class="roulette-voice-submit" wire:loading.attr="disabled" wire:target="searchNearbyByVoice">
-                            <i class="ph-bold ph-magnifying-glass"></i>
-                            <span wire:loading.remove wire:target="searchNearbyByVoice">Temukan kafe</span>
-                            <span wire:loading wire:target="searchNearbyByVoice">Sedang mencari...</span>
-                            <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
-                        </button>
+                        <div class="roulette-voice-submit-row">
+                            <button type="submit" class="roulette-voice-submit" wire:loading.attr="disabled" wire:target="searchNearbyByVoice">
+                                <i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+                                <span wire:loading.remove wire:target="searchNearbyByVoice">Temukan kafe</span>
+                                <span wire:loading wire:target="searchNearbyByVoice">Sedang mencari...</span>
+                                <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </form>
                 </div>
 

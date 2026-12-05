@@ -394,7 +394,16 @@
                                     @if($hasDescription)<p class="text-xs font-bold uppercase text-amber-700">{{ $item->category ?: 'Produk' }}</p>@endif
                                     <h3 class="font-black text-[#2C1810]">{{ $item->name }}</h3>
                                     @if($hasDescription)<p class="mt-1 text-xs text-slate-600">{{ $item->description }}</p>@endif
-                                    <div class="mt-3 flex items-center justify-between gap-3"><strong>Rp{{ number_format((float)$item->price,0,',','.') }}</strong><form method="POST" action="{{ route('roastery.cart.items.add', [$roastery->slug, $item->id]) }}" data-cart-add-form data-customer-authenticated="{{ auth()->check() ? 'true' : 'false' }}">@csrf<button type="submit" class="rounded-full bg-[#2C1810] px-4 py-2 text-sm font-bold text-white">Tambah</button></form></div>
+                                    <div class="mt-3 flex items-center justify-between gap-3">
+                                        <strong>
+                                            @if($item->has_active_discount)
+                                                <span class="mr-1 text-xs text-slate-400 line-through">Rp{{ number_format((float) $item->price, 0, ',', '.') }}</span>
+                                                <span class="mr-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">-{{ number_format((float) $item->discount_percent, 0, ',', '.') }}%</span>
+                                            @endif
+                                            Rp{{ number_format((float) $item->current_price, 0, ',', '.') }}
+                                        </strong>
+                                        <form method="POST" action="{{ route('roastery.cart.items.add', [$roastery->slug, $item->id]) }}" data-cart-add-form data-customer-authenticated="{{ auth()->check() ? 'true' : 'false' }}">@csrf<button type="submit" class="rounded-full bg-[#2C1810] px-4 py-2 text-sm font-bold text-white">Tambah</button></form>
+                                    </div>
                                 </div>
                             </article>
                         @endforeach

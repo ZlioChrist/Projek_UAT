@@ -81,7 +81,9 @@
                         }
 
                         row.querySelector('[data-cart-item-name]').textContent = item.name;
-                        row.querySelector('[data-cart-item-price]').textContent = currency.format(item.unit_price);
+                        row.querySelector('[data-cart-item-price]').textContent = item.discount_percent
+                            ? `${currency.format(item.unit_price)} · Diskon ${item.discount_percent}%`
+                            : currency.format(item.unit_price);
                         row.querySelector('input[name="quantity"]').value = item.quantity;
                         row.querySelector('[data-cart-item-subtotal]').textContent = currency.format(item.line_total);
                         document.querySelector(`[data-additional-item="${item.id}"]`)?.remove();

@@ -39,6 +39,7 @@
 @import "./features/onboarding.css";
 @import "./features/pull-refresh.css";
 @import "./features/roulette.css";
+@import "./features/voice-assistant.css";
 @import "./features/splash.css";
 @import "./features/account.css";
 @import "./features/checkout.css";
@@ -46,6 +47,7 @@
 @import "./features/micro-polish.css";
 @import "./features/information.css";
 @import "./features/orders.css";
+@import "./features/map.css";
 
 /* --- 8. Micro-interactions & Page Transitions --- */
 @import "./animations/micro.css";

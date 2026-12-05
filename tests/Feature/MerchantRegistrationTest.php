@@ -12,12 +12,12 @@ class MerchantRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_homepage_links_to_merchant_registration(): void
+    public function test_public_homepage_does_not_promote_merchant_registration(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('AJUKAN USAHA')
-            ->assertSee(route('merchant-registration.create'));
+            ->assertDontSee('AJUKAN USAHA')
+            ->assertDontSee(route('merchant-registration.create'));
     }
 
     public function test_admin_cafe_registration_creates_a_pending_application_without_admin_access(): void

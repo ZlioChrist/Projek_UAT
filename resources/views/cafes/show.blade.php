@@ -416,7 +416,13 @@
                                                     @if($hasDescription)<p class="cafe-menu-item-description">{{ $item->description }}</p>@endif
                                                 </div>
                                                 <div class="cafe-menu-item-footer">
-                                                    <p class="cafe-menu-item-price">Rp{{ number_format((float) $item->price, 0, ',', '.') }}</p>
+                                                    <div class="cafe-menu-item-price">
+                                                        @if($item->has_active_discount)
+                                                            <span class="mr-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">Diskon {{ number_format((float) $item->discount_percent, 0, ',', '.') }}%</span>
+                                                            <span class="mr-1 text-sm text-slate-400 line-through">Rp{{ number_format((float) $item->price, 0, ',', '.') }}</span>
+                                                        @endif
+                                                        <span>Rp{{ number_format((float) $item->current_price, 0, ',', '.') }}</span>
+                                                    </div>
                                                     @if($item->is_active && $item->available_stock > 0)
                                                         @if($item->addons->isNotEmpty())
                                                             <button
@@ -425,7 +431,7 @@
                                                                 data-menu-addon-open
                                                                 data-add-url="{{ route('cart.items.add', [$cafe->slug, $item->id]) }}"
                                                                 data-menu-name="{{ $item->name }}"
-                                                                data-menu-addons="{{ $item->addons->map(fn ($addon) => ['id' => $addon->id, 'name' => $addon->addon_name, 'price' => (float) $addon->price])->values()->toJson() }}">
+                                                                data-menu-addons="{{ $item->addons->map(fn ($addon) => ['id' => $addon->id, 'name' => $addon->addon_name, 'price' => (float) $addon->current_price])->values()->toJson() }}">
                                                                 <i class="ph-bold ph-plus" aria-hidden="true"></i>
                                                                 <span>Pilih menu</span>
                                                             </button>

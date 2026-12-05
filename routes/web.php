@@ -31,6 +31,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['throttle:web', 'customer.site'])->group(function () {
     Route::get('/', [CafeController::class, 'index'])->name('home');
     Route::get('/explore', [ExploreController::class, 'index'])->name('explore');
+    Route::view('/map', 'map')->name('map');
+    Route::view('/download-aplikasi', 'download-app')->name('app.download');
     Route::get('/saved', [SavedController::class, 'index'])->name('saved');
     Route::get('/information', [InformationController::class, 'index'])->name('information');
     Route::get('/information/{information:slug}', [InformationController::class, 'show'])->name('information.show');

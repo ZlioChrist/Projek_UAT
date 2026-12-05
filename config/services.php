@@ -54,6 +54,10 @@ return [
         'search_model' => env('GEMINI_CAFE_SEARCH_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
+    'osrm' => [
+        'url' => env('OSRM_ROUTING_URL', 'https://router.project-osrm.org'),
+    ],
+
     'meta_whatsapp' => [
         'access_token' => env('META_WHATSAPP_ACCESS_TOKEN'),
         'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),

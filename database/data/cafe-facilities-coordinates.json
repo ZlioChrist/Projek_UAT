@@ -1,0 +1,1390 @@
+{
+  "source": "Dataset_Wadahngopi_Lengkap.xlsx",
+  "cafe_count": 73,
+  "facility_detail_rows": 434,
+  "unique_cafe_facility_count": 424,
+  "cafes": [
+    {
+      "facilities": [
+        "Outdoor",
+        "Indoor",
+        "AC",
+        "Stopkontak",
+        "Wifi"
+      ],
+      "id": 1,
+      "latitude": -0.5155515,
+      "longitude": 117.1257407,
+      "name": "212 COFFEE & SPACE",
+      "slug": "212-coffee-space",
+      "address": "Jl. Bung Tomo No.18c, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/212+COFFEE+%26+SPACE/@-0.5155515,117.1257407,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67fb7f6b56d8b:0x510280041e092110!8m2!3d-0.5155515!4d117.1257407!16s%2Fg%2F11s8tjxsqg",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "Indoor",
+        "AC",
+        "Stopkontak",
+        "Wifi",
+        "WC"
+      ],
+      "id": 2,
+      "latitude": -0.4967309,
+      "longitude": 117.1553345,
+      "name": "28 Coffee Samarinda ARH",
+      "slug": "28-coffee-samarinda-arh",
+      "address": "Jl. Aris Rahman Hakim No.14, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/28+Coffee+Samarinda+ARH/@-0.4967309,117.1553345,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f006945a27d:0xe45cb70ff695fd6b!8m2!3d-0.4967309!4d117.1553345!16s%2Fg%2F11xztw2bst",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Photobox",
+        "Playbox",
+        "Indoor",
+        "Outdoor",
+        "Premium Smoking Area",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 3,
+      "latitude": -0.5036212,
+      "longitude": 117.1507308,
+      "name": "88 Coffee",
+      "slug": "88-coffee",
+      "address": "Kawasan Citra Niaga, Jl. Aga Khan Award, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/wVGtEUnMbNTY6hyu6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Cozy"
+      ],
+      "id": 4,
+      "latitude": -0.4635661,
+      "longitude": 117.1566843,
+      "name": "Althea Coffee & Co",
+      "slug": "althea-coffee-co",
+      "address": "Jl. Perjuangan No.99, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Althea+Coffee+%26+Co/@-0.4635661,117.1566843,17z/data=!3m1!4b1!4m6!3m5!1s0x2df679006bcd97d9:0x2da97acbb9cbe56d!8m2!3d-0.4635661!4d117.1566843!16s%2Fg%2F11yk_t6j6v",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Mushola",
+        "Indoor",
+        "Outdoor",
+        "Photoroom",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 5,
+      "latitude": -0.4699538,
+      "longitude": 117.1379586,
+      "name": "Braga Samarinda",
+      "slug": "braga-samarinda",
+      "address": "Jl. A. Wahab Syahranie No.3 (Belakang Lotus Garden), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/SStpdHkkFS4GBs899",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Indoor",
+        "Outdoor",
+        "AC",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 6,
+      "latitude": -0.4915735,
+      "longitude": 117.1346544,
+      "name": "Bunga Kopi",
+      "slug": "bunga-kopi",
+      "address": "Jl. Wijaya Kusuma No. 5, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/ibFtCEMZHPHjdyBHA",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Smart TV",
+        "Stopkontak",
+        "WC",
+        "Indoor"
+      ],
+      "id": 7,
+      "latitude": -0.4852612,
+      "longitude": 117.1324871,
+      "name": "Coffee Beat",
+      "slug": "coffee-beat",
+      "address": "Jl. Juanda 2 (Persimpangan Jl. Wijaya Kusuma), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/uh6E1VgRwivuRxJB7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Stopkontak",
+        "Outdoor",
+        "Cozy",
+        "Private Room",
+        "Smoking Area"
+      ],
+      "id": 8,
+      "latitude": -0.5031129,
+      "longitude": 117.1520403,
+      "name": "Coffee & Co",
+      "slug": "coffee-co",
+      "address": "Jl. Mulawarman No.171, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Coffee+%26+Co/@-0.5031129,117.1520403,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f6f148cc535:0x525ac106c2643821!8m2!3d-0.5031129!4d117.1520403!16s%2Fg%2F11ngjysnr5",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "Indoor",
+        "AC",
+        "Family Friendly",
+        "Wifi",
+        "Stopkontak",
+        "Mushola"
+      ],
+      "id": 9,
+      "latitude": -0.5028968,
+      "longitude": 117.1525669,
+      "name": "Coffee & Co. - SOUL",
+      "slug": "coffee-co-soul",
+      "address": "City Centrum Mall, 1st Floor, Samarinda",
+      "google_maps_url": "https://maps.app.goo.gl/Vee5SoJaYEUP1oTz9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 10,
+      "latitude": -0.4858731,
+      "longitude": 117.1324999,
+      "name": "Double Dose",
+      "slug": "double-dose",
+      "address": "Jl. Wijaya Kusuma VI, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://www.google.com/maps/place/DoubleDose.OG/@-0.4858731,117.1324999,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f5f2a10789f:0x18f9d25794a9bc2c!8m2!3d-0.4858731!4d117.1324999!16s%2Fg%2F11l2glhvdk!17m2!4m1!1e3",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Stopkontak",
+        "Cozy",
+        "AC",
+        "Wifi",
+        "Car Wash",
+        "Billiard"
+      ],
+      "id": 11,
+      "latitude": -0.4902509,
+      "longitude": 117.1304499,
+      "name": "Fren.co Coffee & Eatery",
+      "slug": "frenco-coffee-eatery",
+      "address": "Jl. Siradj Salman No.6a, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Fren.co+Coffee+%26+Eatery/@-0.4902509,117.1304499,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f5f82ca0f9d:0xa5cb065301759dc1!8m2!3d-0.4902509!4d117.1304499!16s%2Fg%2F11qqqt0qwy",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Mushola",
+        "Smart TV",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 12,
+      "latitude": -0.4914781,
+      "longitude": 117.1219503,
+      "name": "Galuh Coffee",
+      "slug": "galuh-coffee",
+      "address": "Jl. Banggeris No.11, Kel. Karang Anyar, Kec. Sungai Kunjang, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/AoA67xErMszxJiY1A",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Mushola",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC",
+        "Live Music"
+      ],
+      "id": 13,
+      "latitude": -0.4914075,
+      "longitude": 117.1380346,
+      "name": "Giras Kitchen & Coffee",
+      "slug": "giras-kitchen-coffee",
+      "address": "Jl. Siradj Salman No.1A, Kel. Sidodadi, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://www.google.com/maps/place/Giras+Kitchen+%26+Coffee/@-0.4914075,117.1380346,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f1aebfe711d:0x2c588b78ef80b630!8m2!3d-0.4914075!4d117.1380346!16s%2Fg%2F11gbxgmr5s!17m2!4m1!1e3",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WFC",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 14,
+      "latitude": -0.4853734,
+      "longitude": 117.127169,
+      "name": "Gudang Kena",
+      "slug": "gudang-kena",
+      "address": "Gg. Tridaya No.29, Kel. Air Putih, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/yT7LbRZx7a7vCSHU8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 15,
+      "latitude": -0.4801972,
+      "longitude": 117.1394967,
+      "name": "Hexa Coffee Bar",
+      "slug": "hexa-coffee-bar",
+      "address": "Jl. Anggur No. 51, Kel. Sidodadi, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/kr7pxU1D7qE7hrQj8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 16,
+      "latitude": -0.4830232,
+      "longitude": 117.1312336,
+      "name": "Hitam Manis Kedai Kopi",
+      "slug": "hitam-manis-kedai-kopi",
+      "address": "Jl. Ir. H. Juanda No.25A, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/kVcPnLhKxHrHiCEX8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Barbershop",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Photobox",
+        "Mushola",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 17,
+      "latitude": -0.4823209,
+      "longitude": 117.1297932,
+      "name": "House Of Dondang",
+      "slug": "house-of-dondang",
+      "address": "Jl. Juanda 1B No. 36A Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/e2eJmByAz1GVw1Dw5",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Semi Outdoor",
+        "Stopkontak"
+      ],
+      "id": 18,
+      "latitude": -0.5028959,
+      "longitude": 117.1497107,
+      "name": "IN Coffee",
+      "slug": "in-coffee",
+      "address": "Kawasan Citra Niaga, Jl. Niaga Utara, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/sj3T6VVLqCGSmyhc9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Cozy",
+        "Free Parking",
+        "Outdoor",
+        "Indoor"
+      ],
+      "id": 19,
+      "latitude": -0.4841972,
+      "longitude": 117.105581,
+      "name": "Jack House COFFEE & EATERY",
+      "slug": "jack-house-coffee-eatery",
+      "address": "Jl. RE Martadinata No.06, Samarinda",
+      "google_maps_url": "https://maps.app.goo.gl/kmum1qJcKKv6VXf49",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "Indoor",
+        "AC"
+      ],
+      "id": 20,
+      "latitude": -0.5250405,
+      "longitude": 117.0924999,
+      "name": "Jakarta Loc. Coffe and Space",
+      "slug": "jakarta-loc-coffe-and-space",
+      "address": "Jl. Ar-Rasyidin 2, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Jakarta+Loc.+Coffee+and+Space/@-0.5250405,117.0924999,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f88bfb48f45:0x2db8399c9b83d878!8m2!3d-0.5250405!4d117.0924999!16s%2Fg%2F11wn46n2x8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "Indoor",
+        "Wifi",
+        "AC",
+        "Live Music"
+      ],
+      "id": 21,
+      "latitude": -0.498656,
+      "longitude": 117.1592013,
+      "name": "Kana Coffee",
+      "slug": "kana-coffee",
+      "address": "Jl. Muso Salim No.53, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Kana+Coffee/@-0.498656,117.1592013,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67fd5c073459b:0xf01d67967c8e272f!8m2!3d-0.498656!4d117.1592013!16s%2Fg%2F11sz155bqr",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 22,
+      "latitude": -0.490124,
+      "longitude": 117.1351162,
+      "name": "Kedai AK",
+      "slug": "kedai-ak",
+      "address": "Jl. KS Tubun Dalam No.38 b, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/nEEKu2Gm5ufhYCMe8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "Stopkontak"
+      ],
+      "id": 23,
+      "latitude": -0.491642,
+      "longitude": 117.1343534,
+      "name": "Kelana Coffee",
+      "slug": "kelana-coffee",
+      "address": "Jl. Siradj Salman (Depan Pegadaian UPC Grand Mahakam), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/ZTdgQwEyUnREve9H9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Outdoor",
+        "Indoor",
+        "Live Music"
+      ],
+      "id": 24,
+      "latitude": -0.5030144,
+      "longitude": 117.1500463,
+      "name": "Kong Djie Coffee Samarinda",
+      "slug": "kong-djie-coffee-samarinda",
+      "address": "Jl. Niaga Utara, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Kong+Djie+Coffee+Samarinda/@-0.5030144,117.1500463,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f34ebd9490b:0x4329eeec3773e7a!8m2!3d-0.5030144!4d117.1500463!16s%2Fg%2F11lm0xpjj6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Indoor",
+        "Outdoor",
+        "AC",
+        "Smart TV",
+        "Alat Musik",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 25,
+      "latitude": -0.4876896,
+      "longitude": 117.1507468,
+      "name": "Kopa Kopi Samarinda",
+      "slug": "kopa-kopi-samarinda",
+      "address": "Jl. Biola No.27, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/h5mPfoM3u25dFgXY6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Stopkontak"
+      ],
+      "id": 26,
+      "latitude": -0.4896372,
+      "longitude": 117.1324177,
+      "name": "Kopi Komak",
+      "slug": "kopi-komak",
+      "address": "Jl. Siradj Salman (Depan Toko Aribah Grosir), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/QUJChj3mrRpVjD8r6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 27,
+      "latitude": -0.4723874,
+      "longitude": 117.1460901,
+      "name": "Kopi Maiko",
+      "slug": "kopi-maiko",
+      "address": "Jl. Kuranji No.1, Kel. Gn. Kelua, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/ELSsU2k5fd81v1wN9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Semi Outdoor",
+        "Mushola",
+        "Stopkontak",
+        "Alat Musik",
+        "WC"
+      ],
+      "id": 28,
+      "latitude": -0.4876328,
+      "longitude": 117.1486793,
+      "name": "Kopikumana",
+      "slug": "kopikumana",
+      "address": "Jl. Angklung No.06A, Kel. Dadi Mulya (Area Prevab Segiri), Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/QCYhVxoBdd9dMNbp8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Rooftop",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 29,
+      "latitude": -0.4815528,
+      "longitude": 117.1406699,
+      "name": "KopiLoa Indonesia",
+      "slug": "kopiloa-indonesia",
+      "address": "Jl. Anggur No.12, Kel. Sidodadi, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/g3Fj55YAyHJX8Yys5",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Stopkontak",
+        "Indoor",
+        "Outdoor",
+        "Free Parking",
+        "AC",
+        "Live Music",
+        "Cozy"
+      ],
+      "id": 30,
+      "latitude": -0.4835853,
+      "longitude": 117.1715515,
+      "name": "Labricca Coffee",
+      "slug": "labricca-coffee",
+      "address": "Jl. Gerilya, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Labricca+Coffee/@-0.4835853,117.1715515,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f22a605303d:0xac5adcf54440a23f!8m2!3d-0.4835853!4d117.1715515!16s%2Fg%2F11t2scj5gr",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Photobox",
+        "L2",
+        "WFC",
+        "Premium Smoking Area",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 31,
+      "latitude": -0.503447,
+      "longitude": 117.1500051,
+      "name": "Laris Coffee",
+      "slug": "laris-coffee",
+      "address": "Kawasan Citra Niaga, Jl. Aga Khan Award Blok G/16, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/ts45WrnceidJhiK2A",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Semi Outdoor",
+        "Stopkontak"
+      ],
+      "id": 32,
+      "latitude": -0.4931435,
+      "longitude": 117.1440109,
+      "name": "Lemutu Coffee",
+      "slug": "lemutu-coffee",
+      "address": "Kawasan Citra Niaga (Depan Toko Aziz), Jl. Niaga Selatan, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/oQPVuP7YCyVuP7hy9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak"
+      ],
+      "id": 33,
+      "latitude": -0.5032352,
+      "longitude": 117.142632,
+      "name": "Made In Coldbrew",
+      "slug": "made-in-coldbrew-1",
+      "address": "Kawasan Citra Niaga, Jl. Aga Khan Award, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/1QpGvDzUVisf5QDv7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Wifi",
+        "Playstation",
+        "Mushola",
+        "Free Parking",
+        "Live Music"
+      ],
+      "id": 34,
+      "latitude": -0.4945189,
+      "longitude": 117.1448448,
+      "name": "MoveOnCafe",
+      "slug": "moveoncafe",
+      "address": "Jl. Mawar No.S-15, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/MoveOnCafe/@-0.4945189,117.1448448,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f10035aeae3:0x86e52e64829359d3!8m2!3d-0.4945189!4d117.1448448!16s%2Fg%2F11vzbbb_fl",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "WFC",
+        "Private Room",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 35,
+      "latitude": -0.487777,
+      "longitude": 117.1506379,
+      "name": "My Coffee Samarinda",
+      "slug": "my-coffee-samarinda",
+      "address": "Jl. Biola No.29, Kel. Dadi Mulya (Sungai Pinang Luar), Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/Mz2apSYenqYJ22SZA",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Playstation",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 36,
+      "latitude": -0.4850923,
+      "longitude": 117.1324865,
+      "name": "NgopiBoss",
+      "slug": "ngopiboss",
+      "address": "Jl. Juanda 2 (Simpang Jl. Wijaya Kusuma), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://www.google.com/maps/place/Ngopi+Boss/@-0.4850923,117.1324865,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f836a63f7e1:0x32f616931a3f5622!8m2!3d-0.4850923!4d117.1324865!16s%2Fg%2F11n3xxm_g2!17m2!4m1!1e3",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 37,
+      "latitude": -0.4911824,
+      "longitude": 117.1398264,
+      "name": "Noctis Coffee",
+      "slug": "noctis-coffee",
+      "address": "Jl. KS Tubun Dalam, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/kWU6vgVw4BSqnHsp8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak"
+      ],
+      "id": 38,
+      "latitude": -0.5034448,
+      "longitude": 117.1502034,
+      "name": "Nomadic Coffee",
+      "slug": "nomadic-coffee",
+      "address": "Kawasan Citra Niaga, Jl. Aga Khan Award No. 6, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/ZEdehyPoX4rjknkR9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 39,
+      "latitude": -0.486968,
+      "longitude": 117.1323087,
+      "name": "Noona House",
+      "slug": "noona-house",
+      "address": "Jl. Wijaya Kusuma 9A, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://www.google.com/maps/place/Noona+House+by+Noona+Judes+X+Noona+Manis/@-0.486968,117.1323087,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67fd67d154b93:0x2e6731d6e4889b9d!8m2!3d-0.486968!4d117.1323087!16s%2Fg%2F11kq13fwzr!17m2!4m1!1e3",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 40,
+      "latitude": -0.4732821,
+      "longitude": 117.1416297,
+      "name": "Opini Kopi",
+      "slug": "opini-kopi",
+      "address": "Jl. Delima, Kel. Sidodadi, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/EXmE8cLiVANSFT5GA",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Live Music",
+        "Mushola",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 41,
+      "latitude": -0.4849798,
+      "longitude": 117.135297,
+      "name": "Part Coffee",
+      "slug": "part-coffee",
+      "address": "Jl. KH. Samanhudi, Gg. 3, Kel. Temindung Permai, Kec. Sungai Pinang, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/xq3XsHpW8L91cBbK8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 42,
+      "latitude": -0.4852959,
+      "longitude": 117.1317654,
+      "name": "Penny Royal",
+      "slug": "penny-royal",
+      "address": "Jl. Wijaya Kusuma V No.49 (Belakang TK ITTIHAD), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://www.google.com/maps/place/PENNYROYAL/@-0.4852959,117.1317654,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f0bcf2ce179:0xcd24bf5ed2852b4d!8m2!3d-0.4852959!4d117.1317654!16s%2Fg%2F11sz2vxglw!17m2!4m1!1e3",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Stopkontak",
+        "Indoor",
+        "Outdoor",
+        "Mushola",
+        "Restroom Disability",
+        "Photobox",
+        "Flowerbar"
+      ],
+      "id": 43,
+      "latitude": -0.4870647,
+      "longitude": 117.1490385,
+      "name": "Pluto House And Coffee",
+      "slug": "pluto-house-and-coffee",
+      "address": "Jl. Angklung, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Pluto+House+And+Coffee/@-0.4870647,117.1490385,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67fa5432f851b:0x5c784ef23559a62f!8m2!3d-0.4870647!4d117.1490385!16s%2Fg%2F11tx1zfmhh",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Photobox",
+        "Mushola",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WFC",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 44,
+      "latitude": -0.4870821,
+      "longitude": 117.1489813,
+      "name": "Pluto House & Coffee",
+      "slug": "pluto-house-coffee",
+      "address": "Jl. Angklung, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/wkcbAr21E4SW8uNq5",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Outdoor",
+        "Indoor",
+        "Live Music",
+        "WC",
+        "Stopkontak",
+        "AC"
+      ],
+      "id": 45,
+      "latitude": -0.4827962,
+      "longitude": 117.1340171,
+      "name": "Pojok Juanda",
+      "slug": "pojok-juanda",
+      "address": "Jl. Juanda 4, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/gw7GcbHXTJr33q496",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WFC",
+        "Premium Smoking Area",
+        "Photobox",
+        "L2",
+        "Private Room",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 46,
+      "latitude": -0.4879944,
+      "longitude": 117.1486217,
+      "name": "Pot O Koffie",
+      "slug": "pot-o-koffie",
+      "address": "Jl. Angklung No.4, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/mFTWHNPqbhoKK2YK8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Game Center",
+        "Mushola",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 47,
+      "latitude": -0.4838739,
+      "longitude": 117.1322905,
+      "name": "Rapi Rapi Coffee",
+      "slug": "rapi-rapi-coffee",
+      "address": "Jl. Juanda 2 No.2, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/ibPE4V1PBw1pQPPr5",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Playstation",
+        "Smart TV",
+        "Indoor",
+        "Outdoor",
+        "AC",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 48,
+      "latitude": -0.4905348,
+      "longitude": 117.1399597,
+      "name": "Raya's Caffe",
+      "slug": "rayas-caffe",
+      "address": "Jl. KS Tubun Dalam, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/wjXbf6M5i5zGfFCYA",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Vintage Vibes",
+        "Indoor",
+        "Kipas Angin",
+        "Kursi bayi",
+        "Playstation"
+      ],
+      "id": 49,
+      "latitude": -0.4871269,
+      "longitude": 117.1317787,
+      "name": "Saqa Coffee House And Space",
+      "slug": "saqa-coffee-house-and-space",
+      "address": "Jl. Wijaya Kusuma 9A No.4, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Saqa+Coffee+House+And+Space/@-0.4871269,117.1317787,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67fb8fd6b0897:0x7efd54faa559a4d2!8m2!3d-0.4871269!4d117.1317787!16s%2Fg%2F11tccbl8bg",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Mushola",
+        "Indoor",
+        "Outdoor",
+        "AC",
+        "WC",
+        "Rooftop",
+        "Stopkontak"
+      ],
+      "id": 50,
+      "latitude": -0.4871135,
+      "longitude": 117.1292077,
+      "name": "Saqa House",
+      "slug": "saqa-house-1",
+      "address": "Jl. Wijaya Kusuma 9A No.4, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/KP9TTh7nbKRcmvUx7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Private Room",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Mushola",
+        "Playstation",
+        "Cozy",
+        "Stopkontak"
+      ],
+      "id": 51,
+      "latitude": -0.4922098,
+      "longitude": 117.1328133,
+      "name": "satukata coffee co.",
+      "slug": "satukata-coffee-co",
+      "address": "Jl. Basuki Rahmat, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/satukata+coffee+co./@-0.4922098,117.1328133,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f42f3c40d6f:0xfcb3b176d8512aa8!8m2!3d-0.4922098!4d117.1328133!16s%2Fg%2F11h1ywpkch",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Open Bar",
+        "Semi Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 52,
+      "latitude": -0.4729335,
+      "longitude": 117.1363153,
+      "name": "Sebelas Coffee & Tea",
+      "slug": "sebelas-coffee-tea",
+      "address": "Jl. Rotan Semambu No.20 Rt.11, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/qWDk5thLe2vHXmch7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 53,
+      "latitude": -0.4831026,
+      "longitude": 117.1326133,
+      "name": "Sela Coffee & Tea",
+      "slug": "sela-coffee-tea",
+      "address": "Jl. Ir. H. Juanda, Kompleks Ruko Condoshop No. 2 (Kawasan Juanda), Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/od8PqgS7Az5m7gPN6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Playbox",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 54,
+      "latitude": -0.5029276,
+      "longitude": 117.1482121,
+      "name": "SevelCrowd Social & Coffee",
+      "slug": "sevelcrowd-social-coffee",
+      "address": "Kawasan Citra Niaga, Jl. Niaga Selatan, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/yeBHLVohMNVUykz6A",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 55,
+      "latitude": -0.4838685,
+      "longitude": 117.1317453,
+      "name": "Siliwangi Coffee",
+      "slug": "siliwangi-coffee",
+      "address": "Jl. Wijaya Kusuma IV No.12, Kel. Air Putih, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/aTNhiEG9vDrytdts8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Rooftop",
+        "Live Music",
+        "Kursi bayi",
+        "Kids Menu"
+      ],
+      "id": 56,
+      "latitude": -0.4947901,
+      "longitude": 117.1168777,
+      "name": "Teras Roemah Samarinda",
+      "slug": "teras-roemah-samarinda",
+      "address": "Gg. Alam Indah, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Teras+Roemah+Samarinda/@-0.4947901,117.1168777,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67feed76b097f:0xd83b3bfdf829f192!8m2!3d-0.4947901!4d117.1168777!16s%2Fg%2F11hz_3_lx6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Stopkontak",
+        "Semi Outdoor",
+        "WC"
+      ],
+      "id": 57,
+      "latitude": -0.4849798,
+      "longitude": 117.135297,
+      "name": "TheHills Samarinda",
+      "slug": "thehills-samarinda",
+      "address": "Jl. Ir. H. Juanda No. 8 (Area Puncak), Kel. Air Putih, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/xq3XsHpW8L91cBbK8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Wifi",
+        "Mushola",
+        "Indoor",
+        "Outdoor",
+        "Smoking Area",
+        "Private Room"
+      ],
+      "id": 58,
+      "latitude": -0.4939314,
+      "longitude": 117.1270362,
+      "name": "Titik Koma Antasari Samarinda",
+      "slug": "titik-koma-antasari-samarinda",
+      "address": "Jl. P Antasari No.20 B, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Titik+Koma+Antasari+Samarinda/@-0.4939314,117.1270362,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f0ddb4ab7af:0x689112fc968571d3!8m2!3d-0.4939314!4d117.1270362!16s%2Fg%2F11l6_s5sp7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 59,
+      "latitude": -0.5033979,
+      "longitude": 117.1479447,
+      "name": "Toko Kopi Cerita",
+      "slug": "toko-kopi-cerita",
+      "address": "Kawasan Citra Niaga, Jl. Aga Khan Award, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/QLJjoLHRLqW7suxB6",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "WFC",
+        "Photobox",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 60,
+      "latitude": -0.487126,
+      "longitude": 117.1493419,
+      "name": "Tulodong Kopi",
+      "slug": "tulodong-kopi",
+      "address": "Jl. Gitar No.32, Kel. Dadi Mulya, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/Vp4BqTd6xrEY1DCu9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Indoor",
+        "Outdoor",
+        "AC",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 61,
+      "latitude": -0.4819418,
+      "longitude": 117.1309952,
+      "name": "Unico Coffee",
+      "slug": "unico-coffee",
+      "address": "Jl. Ir. H. Juanda No.80C, Sidodadi, Kec. Samarinda Ulu, Kota Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/te8ViguG1ZH7TN1H8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Live Music",
+        "Live Viewing",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 62,
+      "latitude": -0.4849798,
+      "longitude": 117.135297,
+      "name": "Vlorry Coffee",
+      "slug": "vlorry-coffee",
+      "address": "Jl. Anggur No. 62, Kel. Sidodadi, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/BZ3yxVb5JEEC19K9A",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 63,
+      "latitude": -0.4742063,
+      "longitude": 117.1450008,
+      "name": "Voorvo Food & Drink",
+      "slug": "voorvo-food-drink",
+      "address": "Jl. Durian, Kel. Gn. Kelua, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/LUo8f4gAdtxwTGmq9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Indoor",
+        "Stopkontak",
+        "Outdoor",
+        "WC",
+        "Rooftop",
+        "AC"
+      ],
+      "id": 64,
+      "latitude": -0.4829484,
+      "longitude": 117.1318753,
+      "name": "WakeUp Social",
+      "slug": "wakeup-social",
+      "address": "Jl. Ir. H. Juanda No.2, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/h37RBu9qYL67NdmV7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Outdoor",
+        "Stopkontak"
+      ],
+      "id": 65,
+      "latitude": -0.5011371,
+      "longitude": 117.1480427,
+      "name": "Wedhang Suguhan",
+      "slug": "wedhang-suguhan",
+      "address": "Kawasan Citra Niaga, Jl. Niaga Selatan, Blok D, Kios No. 4, Kel. Pelabuhan, Kec. Samarinda Kota, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/SWRBMZE9k9PWKvDc7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "AC",
+        "Indoor",
+        "Premium Smoking Area",
+        "Rooftop",
+        "Photobox",
+        "WC",
+        "Stopkontak"
+      ],
+      "id": 66,
+      "latitude": -0.4828504,
+      "longitude": 117.1336663,
+      "name": "Widi Coffee",
+      "slug": "widi-coffee",
+      "address": "Jl. Juanda 4 No. 99, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/7bVjFZPCa68iVNYz7",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "AC",
+        "Indoor",
+        "Outdoor",
+        "Stopkontak",
+        "WC"
+      ],
+      "id": 67,
+      "latitude": -0.4766704,
+      "longitude": 117.1138609,
+      "name": "Witness",
+      "slug": "witness",
+      "address": "Jl. Juanda 7, Kel. Air Hitam, Kec. Samarinda Ulu, Samarinda.",
+      "google_maps_url": "https://maps.app.goo.gl/nfZj8y2okZtL3ksi9",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Indoor",
+        "Cozy",
+        "Mushola",
+        "Kids Menu",
+        "Outdoor"
+      ],
+      "id": 68,
+      "latitude": -0.4857808,
+      "longitude": 117.1483926,
+      "name": "YOU Coffee and Brunch",
+      "slug": "you-coffee-and-brunch",
+      "address": "Jl. Gamelan No.2, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/YOU+Coffee+%26+Brunch+%7C+YOU+Space/@-0.4857808,117.1483926,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f38a37d8527:0x4291ca857ca785ef!8m2!3d-0.4857808!4d117.1483926!16s%2Fg%2F11rs2qz1zj",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Cozy",
+        "Outdoor",
+        "Kursi bayi",
+        "Kids Menu"
+      ],
+      "id": 87,
+      "latitude": -0.4876328,
+      "longitude": 117.1486793,
+      "name": "KOPIKUMANA",
+      "slug": "kopikumana-1",
+      "address": "Jl. Angklung No.06A, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/KOPIKUMANA/@-0.4876328,117.1486793,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67fa28fa59125:0x6569b87971677806!8m2!3d-0.4876328!4d117.1486793!16s%2Fg%2F11rfc3n31l",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Wifi",
+        "Stopkontak",
+        "Photobox",
+        "Mushola",
+        "Premium Smoking Area",
+        "Private Room",
+        "Playstation",
+        "Kids Menu"
+      ],
+      "id": 88,
+      "latitude": -0.4879701,
+      "longitude": 117.1487584,
+      "name": "Pot O Koffie",
+      "slug": "pot-o-koffie-1",
+      "address": "Jl. Angklung No.4, Samarinda",
+      "google_maps_url": "https://www.google.com/maps/place/Pot+O+Koffie/@-0.4879701,117.1487584,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f91b1ad0833:0xf7d2f382a7d07a4d!8m2!3d-0.4879701!4d117.1487584!16s%2Fg%2F11j_8lljm3",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Mushola",
+        "Live Music",
+        "Free Parking",
+        "Outdoor",
+        "Playstation",
+        "Car Wash"
+      ],
+      "id": 89,
+      "latitude": -0.5206059,
+      "longitude": 117.0923264,
+      "name": "ATL KOFFIE",
+      "slug": "atl-koffie",
+      "address": "Jl. Jakarta No.6, Loa Bakung, Kec. Sungai Kunjang, Kota Samarinda, Kalimantan Timur 75243",
+      "google_maps_url": "https://www.google.com/maps/place/ATL+KOFFIE/@-0.520678,117.0913936,16z/data=!4m16!1m9!3m8!1s0x2df67f00372991e5:0x262d076d8e51f0c5!2sATL+KOFFIE!8m2!3d-0.5206059!4d117.0923264!9m1!1b1!16s%2Fg%2F11z5f7kkxh!3m5!1s0x2df67f00372991e5:0x262d076d8e51f0c5!8m2!3d-0.5206059!4d117.0923264!16s%2Fg%2F11z5f7kkxh",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [
+        "Rooftop",
+        "Mushola"
+      ],
+      "id": 90,
+      "latitude": -0.4938078,
+      "longitude": 117.1552164,
+      "name": "Kopi Must",
+      "slug": "kopi-must",
+      "address": "Jl Ahmad Dahlan (Gedung Labkes)",
+      "google_maps_url": "https://maps.app.goo.gl/WrsKT71GbJ7bRZ6D8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "published"
+    },
+    {
+      "facilities": [],
+      "id": 92,
+      "latitude": -0.49014053,
+      "longitude": 117.13986869,
+      "name": "Sahabat A",
+      "slug": "sahabat-a",
+      "address": "Jl KS Tubun",
+      "google_maps_url": "https://maps.app.goo.gl/GZmZFfnmWhshErKb8",
+      "coordinate_status": "Lengkap",
+      "cafe_status": "review"
+    }
+  ],
+  "additional_map_locations": [
+    {
+      "name": "AK Kreatif",
+      "slug": "ak-kreatif",
+      "address": "Jl. KS Tubun Dalam No.38B, Dadi Mulya, Kec. Samarinda Ulu, Kota Samarinda, Kalimantan Timur 75123",
+      "latitude": -0.490124,
+      "longitude": 117.1399871,
+      "google_maps_url": "https://www.google.com/maps/dir/?api=1&destination=-0.490124%2C117.1399871"
+    }
+  ]
+}

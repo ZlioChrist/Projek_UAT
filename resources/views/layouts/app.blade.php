@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
-    class="{{ request()->routeIs('explore', 'roastery', 'information', 'information.*') ? 'page-canvas-white' : (request()->routeIs('roastery.show', 'cafes.show') ? 'page-canvas-detail' : '') }}"
-    style="{{ request()->routeIs('explore', 'roastery', 'information', 'information.*') ? 'min-height:100%;background:#fff;background-image:none;' : (request()->routeIs('roastery.show', 'cafes.show') ? 'min-height:100%;background:#fcfaf7;background-image:none;' : '') }}">
+    class="{{ request()->routeIs('explore', 'map', 'roastery', 'information', 'information.*') ? 'page-canvas-white' : (request()->routeIs('roastery.show', 'cafes.show') ? 'page-canvas-detail' : '') }}"
+    style="{{ request()->routeIs('explore', 'map', 'roastery', 'information', 'information.*') ? 'min-height:100%;background:#fff;background-image:none;' : (request()->routeIs('roastery.show', 'cafes.show') ? 'min-height:100%;background:#fcfaf7;background-image:none;' : '') }}">
 
 <head>
     <script>document.documentElement.classList.add('js-active')</script>
@@ -27,10 +27,13 @@
 
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/app.jsx'])
+    @if(request()->routeIs('map', 'explore'))
+        @vite('resources/js/cafe-map.js')
+    @endif
 </head>
 
-<body class="{{ request()->routeIs('explore', 'roastery', 'information', 'information.*') ? 'page-canvas-white' : (request()->routeIs('roastery.show', 'cafes.show') ? 'page-canvas-detail' : '') }}"
-    style="{{ request()->routeIs('explore', 'roastery', 'information', 'information.*') ? 'min-height:100vh;background:#fff;background-image:none;' : (request()->routeIs('roastery.show', 'cafes.show') ? 'min-height:100vh;background:#fcfaf7;background-image:none;' : '') }}">
+<body class="{{ request()->routeIs('explore', 'map', 'roastery', 'information', 'information.*') ? 'page-canvas-white' : (request()->routeIs('roastery.show', 'cafes.show') ? 'page-canvas-detail' : '') }}"
+    style="{{ request()->routeIs('explore', 'map', 'roastery', 'information', 'information.*') ? 'min-height:100vh;background:#fff;background-image:none;' : (request()->routeIs('roastery.show', 'cafes.show') ? 'min-height:100vh;background:#fcfaf7;background-image:none;' : '') }}">
 
     {{-- Splash Screen Manual --}}
     <div id="splash-screen" class="splash-screen"
@@ -98,8 +101,8 @@
 
     <x-onboarding />
 
-    <div class="main-container {{ request()->routeIs('explore', 'roastery', 'information', 'information.*') ? 'page-canvas-white' : (request()->routeIs('roastery.show', 'cafes.show') ? 'page-canvas-detail' : '') }} {{ request()->routeIs('owner.orders.*') ? 'main-container-owner-orders' : '' }}" id="main-container"
-        style="{{ request()->routeIs('explore', 'roastery', 'information', 'information.*') ? 'min-height:100vh;background:#fff;' : (request()->routeIs('roastery.show', 'cafes.show') ? 'min-height:100vh;background:#fcfaf7;' : '') }}">
+    <div class="main-container {{ request()->routeIs('explore', 'map', 'roastery', 'information', 'information.*') ? 'page-canvas-white' : (request()->routeIs('roastery.show', 'cafes.show') ? 'page-canvas-detail' : '') }} {{ request()->routeIs('owner.orders.*') ? 'main-container-owner-orders' : '' }}" id="main-container"
+        style="{{ request()->routeIs('explore', 'map', 'roastery', 'information', 'information.*') ? 'min-height:100vh;background:#fff;' : (request()->routeIs('roastery.show', 'cafes.show') ? 'min-height:100vh;background:#fcfaf7;' : '') }}">
         @auth
             @if(in_array(\App\Support\AuthenticatedUser::require()->role, ['developer', 'admin', 'roastery'], true))
                 <nav class="relative z-40 flex justify-end gap-2 px-4 py-2 text-xs font-bold" aria-label="Navigasi pengelola">
