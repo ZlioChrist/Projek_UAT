@@ -8,10 +8,13 @@ class AppDownloadPageTest extends TestCase
 {
     public function test_android_app_download_page_links_to_the_release_apk(): void
     {
+        $apkPath = public_path('downloads/wadahngopi.apk');
+        $this->assertFileExists($apkPath);
+
         $this->get(route('app.download'))
             ->assertOk()
             ->assertSee('Temukan tempat ngopi favoritmu')
-            ->assertSee('/downloads/wadahngopi.apk', false)
+            ->assertSee('/downloads/wadahngopi.apk?v=' . filemtime($apkPath), false)
             ->assertSee('Cara memasang');
 
         $this->get(route('home'))
@@ -19,6 +22,5 @@ class AppDownloadPageTest extends TestCase
             ->assertSee(route('app.download'))
             ->assertSee('APLIKASI ANDROID');
 
-        $this->assertFileExists(public_path('downloads/wadahngopi.apk'));
     }
 }

@@ -47,9 +47,16 @@ flutter build apk --release
 ```
 
 Hasilnya: `build\app\outputs\flutter-apk\app-release.apk`. Salin ke ponsel lalu pasang
-(izinkan "instal dari sumber ini" saat diminta).
-Build rilis selalu membuka `https://wadahngopi.com`; `BASE_URL` hanya dapat diubah pada
-build debug agar APK rilis tidak memakai alamat tunnel sementara.
+(izinkan "instal dari sumber ini" saat diminta). Secara default aplikasi membuka
+`https://wadahngopi.com`. Untuk APK UAT yang sementara memakai tunnel HTTPS, berikan
+alamat tunnel saat build:
+
+```powershell
+flutter build apk --release --dart-define=BASE_URL=https://alamat-tunnel-anda
+```
+
+Alamat tunnel akan tertanam di APK; jika alamat tunnel berubah atau tunnel berhenti,
+APK tidak dapat mengakses server sampai dibuild ulang dengan alamat yang aktif.
 
 Tanpa `android/key.properties`, APK rilis ditandatangani kunci debug — cukup untuk UAT/sideload.
 Untuk Play Store, buat keystore dan `android/key.properties`:
@@ -71,7 +78,8 @@ php artisan serve --host=0.0.0.0 --port=8000
 flutter run --dart-define=BASE_URL=http://192.168.1.10:8000
 ```
 
-Build **debug** mengizinkan `http://`; build **release** hanya `https://`.
+Build **debug** untuk pengujian lokal dapat memakai `http://`; build **release** gunakan
+alamat HTTPS (misalnya URL tunnel sementara atau domain hosting).
 Push di APK (FCM) tetap jalan walau server lokal, selama server bisa menghubungi internet.
 
 ## 5. Alur notifikasi di APK

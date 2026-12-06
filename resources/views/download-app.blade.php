@@ -15,7 +15,7 @@
                 Aplikasi memerlukan koneksi internet untuk digunakan.
             </p>
 
-            <a class="wn-app-download-button" href="{{ asset('downloads/wadahngopi.apk') }}" download="WadahNgopi.apk">
+            <a class="wn-app-download-button" href="{{ asset('downloads/wadahngopi.apk') }}?v={{ filemtime(public_path('downloads/wadahngopi.apk')) }}" download="WadahNgopi.apk">
                 <i class="ph-bold ph-download-simple" aria-hidden="true"></i>
                 Unduh aplikasi Android
             </a>

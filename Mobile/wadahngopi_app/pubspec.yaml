@@ -3,7 +3,7 @@ description: "Aplikasi Android WadahNgopi — membungkus wadahngopi.com (PWA) da
 publish_to: 'none'
 
 # versionName+versionCode. Naikkan angka setelah tanda + setiap merilis APK baru.
-version: 1.0.0+1
+version: 1.0.0+3
 
 environment:
   sdk: ^3.5.0
