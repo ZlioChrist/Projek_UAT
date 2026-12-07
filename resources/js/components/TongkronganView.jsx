@@ -22,6 +22,7 @@ const TongkronganView = ({ tongkrongan }) => {
         tongkrongan.items.forEach(item => {
             initial[item.id] = item.votes.length;
         });
+        const [voteMessage, setVoteMessage] = useState(null);
         return initial;
     });
 
@@ -83,13 +84,23 @@ const TongkronganView = ({ tongkrongan }) => {
                     ...prev,
                     [itemId]: data.vote_count
                 }));
+                setVoteMessage({ type: 'success', text: 'Pilihan kamu berhasil dicatat.' });
 
                 if (window.hapticFeedback) window.hapticFeedback('light');
             } else {
-                window.dispatchEvent(new CustomEvent('toast', { detail: { message: data.message, type: 'error' } }));
+                if (data.action === 'duplicate') {
+                    const newVotedItems = [...new Set([...votedItems, itemId])];
+                    setVotedItems(newVotedItems);
+                    localStorage.setItem(`tongkrongan-votes-${tongkrongan.uuid}`, JSON.stringify(newVotedItems));
+                    if (typeof data.vote_count === 'number') {
+                        setVoteCounts(prev => ({ ...prev, [itemId]: data.vote_count }));
+                    }
+                }
+                setVoteMessage({ type: 'error', text: data.message || 'Pilihan belum berhasil disimpan. Silakan coba lagi.' });
             }
         } catch (e) {
             console.error('[Vote]', e);
+            setVoteMessage({ type: 'error', text: 'Pilihan belum berhasil disimpan. Periksa koneksi lalu coba lagi.' });
         }
     };
 
@@ -108,13 +119,26 @@ const TongkronganView = ({ tongkrongan }) => {
                     <span className="text-[0.65rem] font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
                         <i className="ph-fill ph-timer"></i>
                         {/* We use a simple message since the exact countdown was passed via blade in livewire. In a real app we'd calculate this properly. */}
-                        Live Voting
+                        Pemungutan suara aktif
                     </span>
                     <span className="text-[0.65rem] font-bold text-slate-400">
-                        {Object.values(voteCounts).reduce((a, b) => a + b, 0)} votes total
+                        {Object.values(voteCounts).reduce((a, b) => a + b, 0)} suara
                     </span>
                 </div>
             </div>
+
+            {voteMessage && (
+                <p
+                    role={voteMessage.type === 'error' ? 'alert' : 'status'}
+                    className={`mb-4 rounded-xl border px-4 py-3 text-sm font-semibold ${
+                        voteMessage.type === 'error'
+                            ? 'border-rose-200 bg-rose-50 text-rose-800'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    }`}
+                >
+                    {voteMessage.text}
+                </p>
+            )}
 
             {/* Cafe Cards with Vote */}
             <div className="space-y-3">
@@ -165,7 +189,7 @@ const TongkronganView = ({ tongkrongan }) => {
                                 {/* Vote Button */}
                                 <button
                                     onClick={() => handleVote(item.id)}
-                                    aria-label={`Vote untuk ${cafe?.name || 'Cafe'}`} /* tambah aria-label buat aksesibilitas ngab */
+                                    aria-label={`Pilih ${cafe?.name || 'kafe'}`}
                                     className={`flex flex-col items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all active:scale-90 flex-shrink-0 ${hasVoted ? 'bg-amber-500 text-white border-amber-400' : 'bg-white text-[#2C1810] border-slate-200 hover:border-amber-300'}`}
                                 >
                                     <i className={`${hasVoted ? 'ph-fill ph-heart' : 'ph ph-heart'} text-lg`}></i>
@@ -179,13 +203,13 @@ const TongkronganView = ({ tongkrongan }) => {
 
             {/* Share Section */}
             <div className="mt-8 bg-gradient-to-br from-[#1A0F0A] to-[#2D1B12] rounded-[28px] p-6 text-white text-center">
-                <p className="text-white/60 text-xs font-medium mb-3">Share biar temen lo ikut vote!</p>
+                <p className="text-white/60 text-xs font-medium mb-3">Bagikan tautan agar teman ikut memilih.</p>
                 <div className="flex gap-2">
                     <button
                         onClick={() => copyLink(tongkrongan.share_url)}
                         className="flex-1 py-3 bg-white/10 border border-white/10 rounded-xl text-xs font-bold text-white active:scale-95 transition-all"
                     >
-                        <i className="ph-bold ph-copy"></i> Salin Link
+                        <i className="ph-bold ph-copy"></i> Salin tautan
                     </button>
                     <a
                         href={`https://wa.me/?text=${encodeURIComponent('Vote cafe buat tongkrongan! ' + tongkrongan.share_url)}`}
@@ -193,7 +217,7 @@ const TongkronganView = ({ tongkrongan }) => {
                         rel="noreferrer"
                         className="flex-1 flex items-center justify-center gap-1 py-3 bg-emerald-500 rounded-xl text-xs font-bold text-white active:scale-95 transition-all no-underline text-center"
                     >
-                        <i className="ph-fill ph-whatsapp-logo"></i> Share WA
+                        <i className="ph-fill ph-whatsapp-logo"></i> Bagikan via WhatsApp
                     </a>
                 </div>
             </div>

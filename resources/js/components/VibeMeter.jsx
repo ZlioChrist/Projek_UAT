@@ -15,6 +15,7 @@ const VibeMeter = ({ cafeId, cafeLat, cafeLng }) => {
     const [selectedLevel, setSelectedLevel] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
+    const [voteError, setVoteError] = useState('');
 
     const getFingerprint = () => {
         let fp = localStorage.getItem('wadah-visitor-id');
@@ -75,14 +76,17 @@ const VibeMeter = ({ cafeId, cafeLat, cafeLng }) => {
             if (res.ok) {
                 setAggregate(data.aggregate);
                 setHasVoted(true);
+                setVoteError('');
                 setShowSuccess(true);
                 if (window.hapticFeedback) window.hapticFeedback('medium');
                 setTimeout(() => setShowSuccess(false), 3000);
             } else {
-                setHasVoted(true); // Already voted
+                setVoteError(data.message || 'Suasana belum berhasil dikirim. Silakan coba lagi.');
+                if ([409, 422, 429].includes(res.status)) setHasVoted(true);
             }
         } catch (e) {
             console.error('[VibeMeter] Error:', e);
+            setVoteError('Suasana belum berhasil dikirim. Periksa koneksi lalu coba lagi.');
         } finally {
             setIsSubmitting(false);
         }
@@ -97,7 +101,7 @@ const VibeMeter = ({ cafeId, cafeLat, cafeLng }) => {
             <div className="flex items-center justify-between mb-5 px-1">
                 <h2 className="cafe-detail-section-title">
                     <i className="ph-fill ph-pulse text-amber-600 text-lg"></i>
-                    Live Vibe
+                    Suasana saat ini
                 </h2>
                 {aggregate?.last_updated && (
                     <span className="text-[0.6rem] font-bold text-slate-400 uppercase tracking-wider">
@@ -126,12 +130,12 @@ const VibeMeter = ({ cafeId, cafeLat, cafeLng }) => {
                             <p className="text-xl font-black" style={{ color: dominantInfo.color }}>
                                 {dominantInfo.label}
                             </p>
-                            <p className="text-[0.7rem] text-white/50 font-medium">{total} warga update</p>
+                            <p className="text-[0.7rem] text-white/50 font-medium">{total} laporan pengunjung</p>
                         </div>
                     </div>
                 ) : (
                     <div className="relative z-10 mb-5">
-                        <p className="text-white/60 text-sm font-medium">Belum ada yang lapor vibe hari ini.</p>
+                        <p className="text-white/60 text-sm font-medium">Belum ada laporan suasana hari ini.</p>
                         <p className="text-white/40 text-[0.7rem]">Jadilah yang pertama untuk memberi tahu pengunjung lain.</p>
                     </div>
                 )}
@@ -169,6 +173,13 @@ const VibeMeter = ({ cafeId, cafeLat, cafeLng }) => {
                     </div>
                 )}
 
+                {voteError && (
+                    <div role="alert" aria-live="assertive" className="relative z-10 mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-100">
+                        <i className="ph-fill ph-warning-circle mr-2" aria-hidden="true"></i>
+                        {voteError}
+                    </div>
+                )}
+
                 {/* Vote Buttons */}
                 {!hasVoted ? (
                     <div className="relative z-10 grid grid-cols-4 gap-2" role="group" aria-label="Pilihan lapor vibe">
@@ -202,7 +213,7 @@ const VibeMeter = ({ cafeId, cafeLat, cafeLng }) => {
                                 className="relative z-10 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3"
                             >
                                 <i className="ph-fill ph-check-circle text-emerald-400 text-xl"></i>
-                                <span className="text-emerald-400 text-xs font-bold">Vibe tercatat! Data update otomatis tiap 2 menit.</span>
+                                <span className="text-emerald-400 text-xs font-bold">Laporan suasana tersimpan. Data diperbarui setiap 2 menit.</span>
                             </motion.div>
                         )}
                     </AnimatePresence>

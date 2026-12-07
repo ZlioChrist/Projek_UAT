@@ -7,13 +7,14 @@ const CheckInButton = ({ cafeId, cafeName, cafeLat, cafeLng, isAuthenticated }) 
     const [isVerified, setIsVerified] = useState(false);
     const [newBadges, setNewBadges] = useState([]);
     const [showBadgePopup, setShowBadgePopup] = useState(false);
+    const needsLogin = !isAuthenticated || isAuthenticated === 'false';
 
     const handleCheckIn = async () => {
         if (isCheckedIn || isLoading) return;
 
-        if (!isAuthenticated || isAuthenticated === 'false') {
+        if (needsLogin) {
             window.dispatchEvent(new CustomEvent('toast', {
-                detail: { message: 'Login dulu untuk check-in!', type: 'warning' }
+                detail: { message: 'Masuk ke akun untuk melakukan check-in.', type: 'warning' }
             }));
             return;
         }
@@ -54,32 +55,37 @@ const CheckInButton = ({ cafeId, cafeName, cafeLat, cafeLng, isAuthenticated }) 
                     setTimeout(() => setShowBadgePopup(true), 800);
                 }
 
-                let toastMessage = 'Check-in berhasil.';
-                if (data.is_verified) {
+                let toastMessage = data.is_new ? 'Check-in berhasil.' : (data.message || 'Anda sudah check-in di kafe ini hari ini.');
+                if (data.is_new && data.is_verified) {
                     toastMessage = 'Lokasi GPS berhasil diverifikasi.';
-                } else if (data.verification_reason === 'too_far') {
+                } else if (data.is_new && data.verification_reason === 'too_far') {
                     toastMessage = 'Jarak GPS cukup jauh, tetapi check-in tetap tercatat.';
-                } else if (data.verification_reason === 'no_gps') {
+                } else if (data.is_new && data.verification_reason === 'no_gps') {
                     toastMessage = 'Check-in manual tanpa GPS berhasil.';
                 }
 
                 window.dispatchEvent(new CustomEvent('toast', {
                     detail: {
                         message: toastMessage,
-                        type: 'success'
+                        type: data.is_new ? 'success' : 'warning'
                     }
                 }));
             } else {
                 if (res.status === 401) {
                     window.dispatchEvent(new CustomEvent('toast', {
-                        detail: { message: 'Login dulu untuk check-in!', type: 'warning' }
+                        detail: { message: 'Masuk ke akun untuk melakukan check-in.', type: 'warning' }
                     }));
                 } else {
-                    setIsCheckedIn(true); // Already checked in today
+                    window.dispatchEvent(new CustomEvent('toast', {
+                        detail: { message: data.message || 'Check-in belum berhasil. Silakan coba lagi.', type: 'error' }
+                    }));
                 }
             }
         } catch (e) {
             console.error('[CheckIn] Error:', e);
+            window.dispatchEvent(new CustomEvent('toast', {
+                detail: { message: 'Check-in belum berhasil. Periksa koneksi lalu coba lagi.', type: 'error' }
+            }));
         } finally {
             setIsLoading(false);
         }
@@ -121,6 +127,11 @@ const CheckInButton = ({ cafeId, cafeName, cafeLat, cafeLng, isAuthenticated }) 
                         </>
                     )}
                 </motion.button>
+                {needsLogin && (
+                    <p className="mt-3 text-center text-xs text-slate-500">
+                        Check-in memerlukan akun. <a href="/login" className="font-bold text-amber-700 underline underline-offset-2">Masuk di sini</a>.
+                    </p>
+                )}
             </section>
 
             {/* New Badge Popup */}
@@ -156,7 +167,7 @@ const CheckInButton = ({ cafeId, cafeName, cafeLat, cafeLng, isAuthenticated }) 
                                 transition={{ delay: 0.1 }}
                                 className="text-2xl font-black text-[#2C1810] mb-2"
                             >
-                                Badge Baru!
+                                Lencana baru!
                             </motion.h3>
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
@@ -164,7 +175,7 @@ const CheckInButton = ({ cafeId, cafeName, cafeLat, cafeLng, isAuthenticated }) 
                                 transition={{ delay: 0.2 }}
                                 className="text-slate-500 text-sm mb-6"
                             >
-                                Lo baru aja unlock achievement baru!
+                                Kamu baru saja mendapatkan lencana.
                             </motion.p>
                             <div className="space-y-3">
                                 {newBadges.map((slug, i) => (

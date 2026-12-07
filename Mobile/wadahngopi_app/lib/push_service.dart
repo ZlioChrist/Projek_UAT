@@ -138,7 +138,8 @@ class PushService {
         'available': _available,
         'granted': granted,
         'token': granted ? _token : null,
-        'platform': 'android',
+        'platform':
+            defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
       };
 
   Future<void> _showForegroundNotification(RemoteMessage message) async {

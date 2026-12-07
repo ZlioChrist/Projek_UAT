@@ -93,6 +93,8 @@
                         <span data-cart-count-badge class="detail-cart-count">{{ $cartItemCount }}</span>
                     </a>
                     <button
+                        :disabled="isBookmarkLoading || isBookmarking"
+                        :aria-label="isBookmarked ? 'Hapus dari favorit' : 'Simpan ke favorit'"
                         class="w-11 h-11 rounded-full bg-black/20 backdrop-blur-xl border border-white/10 flex items-center justify-center text-white shadow-2xl transition-all active:scale-90 hover:bg-black/40 shrink-0"
                         @click="toggleBookmark">
                         <i :class="isBookmarked ? 'ph-fill ph-bookmark-simple' : 'ph ph-bookmark-simple'"
@@ -633,6 +635,8 @@
                 images: [],
                 menuImages: [],
                 isBookmarked: false,
+                isBookmarkLoading: {{ auth()->check() ? 'true' : 'false' }},
+                isBookmarking: false,
                 visitorId: '',
 
                 // LIGHTBOX STATE
@@ -667,10 +671,28 @@
                             localStorage.setItem('wadah-visitor-id', vid);
                         }
                         this.visitorId = vid;
-                        const saved = JSON.parse(localStorage.getItem('wadah-bookmarks') || '[]');
-                        this.isBookmarked = saved.includes(props.id);
+                        if (!{{ auth()->check() ? 'true' : 'false' }}) {
+                            const saved = JSON.parse(localStorage.getItem('wadah-bookmarks') || '[]');
+                            this.isBookmarked = Array.isArray(saved)
+                                && saved.some(id => Number(id) === Number(props.id));
+                        }
                     } catch (e) { console.error('[Cafe Detail] LocalStorage error:', e); }
 
+                    if ({{ auth()->check() ? 'true' : 'false' }}) {
+                        fetch('/api/bookmarks', { headers: { 'Accept': 'application/json' } })
+                            .then(async response => {
+                                const data = await response.json();
+                                if (!response.ok) throw new Error(data.message || 'Status favorit tidak dapat dimuat.');
+                                this.isBookmarked = (data.cafes || []).some(id => Number(id) === Number(props.id));
+                            })
+                            .catch(error => {
+                                console.error('[Cafe Detail] Bookmark status error:', error);
+                                window.dispatchEvent(new CustomEvent('toast', {
+                                    detail: { message: 'Status favorit belum dapat dimuat. Coba muat ulang halaman.', type: 'error' }
+                                }));
+                            })
+                            .finally(() => { this.isBookmarkLoading = false; });
+                    }
 
                     // Auto Slide Hero
                     setInterval(() => {
@@ -823,15 +845,14 @@
 
                 // ------------------ UTILS ------------------
                 async toggleBookmark() {
-                    try {
-                        let b = JSON.parse(localStorage.getItem('wadah-bookmarks') || '[]');
-                        this.isBookmarked ? b = b.filter(id => id !== props.id) : b.push(props.id);
-                        localStorage.setItem('wadah-bookmarks', JSON.stringify(b));
-                        this.isBookmarked = !this.isBookmarked;
+                    if (this.isBookmarkLoading || this.isBookmarking) return;
 
-                        // Hybrid DB Sync for authenticated users
+                    this.isBookmarking = true;
+                    try {
+                        const nextState = !this.isBookmarked;
+                        let responseData = null;
                         if ({{ auth()->check() ? 'true' : 'false' }}) {
-                            await fetch('/api/bookmarks/toggle', {
+                            const response = await fetch('/api/bookmarks/toggle', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
@@ -840,10 +861,31 @@
                                 },
                                 body: JSON.stringify({ bookmarkable_id: props.id, bookmarkable_type: 'cafe' })
                             });
+                            responseData = await response.json();
+                            if (!response.ok) throw new Error(responseData.message || 'Favorit belum berhasil diperbarui.');
                         }
 
-                        window.dispatchEvent(new CustomEvent('toast', { detail: { message: this.isBookmarked ? 'Disimpan ke favorit' : 'Dihapus dari favorit', type: 'success' } }));
-                    } catch (e) { console.error(e); }
+                        const stored = JSON.parse(localStorage.getItem('wadah-bookmarks') || '[]');
+                        const saved = (Array.isArray(stored) ? stored : [])
+                            .filter(id => Number(id) !== Number(props.id));
+                        if (nextState) saved.push(Number(props.id));
+                        localStorage.setItem('wadah-bookmarks', JSON.stringify(saved));
+                        this.isBookmarked = nextState;
+
+                        window.dispatchEvent(new CustomEvent('toast', {
+                            detail: {
+                                message: responseData?.message || (nextState ? 'Kafe disimpan ke favorit.' : 'Kafe dihapus dari favorit.'),
+                                type: 'success'
+                            }
+                        }));
+                    } catch (error) {
+                        console.error('[Cafe Detail] Bookmark update error:', error);
+                        window.dispatchEvent(new CustomEvent('toast', {
+                            detail: { message: error.message || 'Favorit belum berhasil diperbarui. Coba lagi.', type: 'error' }
+                        }));
+                    } finally {
+                        this.isBookmarking = false;
+                    }
                 },
                 shareCafe() {
                     const shareData = {

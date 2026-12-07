@@ -2,12 +2,15 @@
 
 namespace App\Livewire;
 
+use App\Enums\UserRole;
 use App\Models\Cafe;
 use App\Models\CafeLocationPoint;
 use App\Services\CafeAddressService;
+use App\Services\CafeMapAnalysisService;
 use App\Services\CafeSearchService;
 use App\Services\CafeVoiceSearchService;
 use App\Services\OsrmRoutingService;
+use App\Support\AuthenticatedUser;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -44,6 +47,8 @@ class CafeMap extends Component
 
     public ?string $randomCafeMessage = null;
 
+    public ?array $analysisResult = null;
+
     public function mount(bool $embedded = false): void
     {
         $this->embedded = $embedded;
@@ -62,6 +67,7 @@ class CafeMap extends Component
         $this->filterError = null;
         $this->routeMessage = null;
         $this->routeError = null;
+        $this->analysisResult = null;
         $this->dispatch('cafe-map-route-cleared');
 
         if ($mode === 'random') {
@@ -82,6 +88,7 @@ class CafeMap extends Component
         $this->validate([
             'voiceCommand' => ['required', 'string', 'min:3', 'max:500'],
         ]);
+        $this->analysisResult = null;
         $this->activeMode = 'search';
 
         $voiceSearch = app(CafeVoiceSearchService::class);
@@ -154,6 +161,7 @@ class CafeMap extends Component
 
         $this->voiceCommand = 'Cari kafe di '.$street;
         $this->activeMode = 'search';
+        $this->analysisResult = null;
         $this->activeStreet = $street;
         $this->activeCafeName = null;
         $this->activeFeatureKeys = [];
@@ -169,6 +177,7 @@ class CafeMap extends Component
     public function pickRandomCafe(): void
     {
         $this->activeMode = 'random';
+        $this->analysisResult = null;
         $this->voiceCommand = '';
         $this->activeFeatureKeys = [];
         $this->activeStreet = null;
@@ -222,6 +231,7 @@ class CafeMap extends Component
 
     public function clearVoiceFilters(): void
     {
+        $this->analysisResult = null;
         $this->voiceCommand = '';
         $this->activeFeatureKeys = [];
         $this->activeStreet = null;
@@ -252,6 +262,7 @@ class CafeMap extends Component
 
         $this->userLatitude = $latitude;
         $this->userLongitude = $longitude;
+        $this->analysisResult = null;
         $this->routeMessage = null;
         $this->routeError = null;
         $this->dispatch('cafe-map-route-cleared');
@@ -317,14 +328,90 @@ class CafeMap extends Component
         $this->dispatch('cafe-map-route-updated', route: $route, cafeName: $cafe->name);
     }
 
+    public function analyzeMapData(): void
+    {
+        $matchingCafes = $this->mapCafePayload();
+        $referenceCafes = $this->mapCafePayload(false);
+        $activeFeatures = app(CafeVoiceSearchService::class)->featuresForKeys($this->activeFeatureKeys);
+        $criteria = array_column($activeFeatures, 'label');
+        if ($this->activeStreet !== null) {
+            $criteria[] = $this->activeStreet;
+        }
+        if ($this->activeCafeName !== null) {
+            $criteria[] = 'kafe bernama '.$this->activeCafeName;
+        }
+        $userLocationSet = $this->userLatitude !== null && $this->userLongitude !== null;
+        $locationOnly = $userLocationSet && $criteria === [] && trim($this->voiceCommand) === '';
+        if ($locationOnly) {
+            $criteria[] = 'Lokasi saya';
+        }
+        $requestRecognized = $this->filterError === null;
+        $requestFiltered = $criteria !== [] || trim($this->voiceCommand) !== '';
+        $requestResultCount = $requestRecognized ? count($matchingCafes) : 0;
+        $usedComparisonData = $requestFiltered && $requestResultCount === 0;
+        $analysisCafes = $requestFiltered && ($requestResultCount === 0)
+            ? $referenceCafes
+            : $matchingCafes;
+        $requestMatches = $requestRecognized ? $matchingCafes : [];
+        $recommendationCandidates = $requestMatches;
+        if ($usedComparisonData && $requestRecognized && $activeFeatures !== []) {
+            $recommendationCandidates = collect($referenceCafes)
+                ->filter(fn (array $cafe): bool => $cafe['matched_features'] !== [])
+                ->values()
+                ->all();
+        }
+
+        $this->analysisResult = app(CafeMapAnalysisService::class)->analyze(
+            $analysisCafes,
+            [
+                'request' => trim($this->voiceCommand),
+                'criteria' => $criteria,
+                'request_recognized' => $requestRecognized,
+                'filtered' => $requestFiltered,
+                'result_count' => $requestResultCount,
+                'available_cafe_count' => count($referenceCafes),
+                'used_comparison_data' => $usedComparisonData,
+                'matching_cafes' => $requestMatches,
+                'recommendation_candidates' => $recommendationCandidates,
+                'requested_features' => array_column($activeFeatures, 'label'),
+                'street' => $this->activeStreet,
+                'cafe_name' => $this->activeCafeName,
+                'location_only' => $locationOnly,
+                'user_location_set' => $userLocationSet,
+            ],
+        );
+    }
+
     /**
      * @return list<array<string, mixed>>
      */
-    private function mapCafePayload(): array
+    private function mapCafePayload(bool $applyFilters = true): array
     {
         $voiceSearch = app(CafeVoiceSearchService::class);
         $addressSearch = app(CafeAddressService::class);
         $requestedFeatures = $voiceSearch->featuresForKeys($this->activeFeatureKeys);
+        $canSeeQgisData = UserRole::fromUserValue(AuthenticatedUser::get()?->role) === UserRole::Developer;
+        $columns = [
+            'id',
+            'name',
+            'slug',
+            'city_id',
+            'address',
+            'description',
+            'latitude',
+            'longitude',
+            'has_wifi',
+            'is_24_hours',
+            'wfc_avg_score',
+            'wfc_review_count',
+            'image_path',
+            'images',
+        ];
+
+        if ($canSeeQgisData) {
+            $columns[] = 'qgis_nearest_road_name';
+            $columns[] = 'qgis_nearest_road_distance_meters';
+        }
 
         return Cafe::query()
             ->where('status', 'published')
@@ -333,34 +420,26 @@ class CafeMap extends Component
             ->whereBetween('latitude', [-90, 90])
             ->whereBetween('longitude', [-180, 180])
             ->with(['facilities:id,cafe_id,name', 'city:id,name'])
-            ->get([
-                'id',
-                'name',
-                'slug',
-                'city_id',
-                'address',
-                'description',
-                'latitude',
-                'longitude',
-                'qgis_nearest_road_name',
-                'qgis_nearest_road_distance_meters',
-                'has_wifi',
-                'is_24_hours',
-                'image_path',
-                'images',
-            ])
-            ->map(function (Cafe $cafe) use ($requestedFeatures, $addressSearch, $voiceSearch): ?array {
+            ->get($columns)
+            ->map(function (Cafe $cafe) use ($requestedFeatures, $addressSearch, $voiceSearch, $canSeeQgisData, $applyFilters): ?array {
                 $matches = $requestedFeatures === []
                     ? ['matched' => [], 'missing' => []]
                     : $voiceSearch->matchFeatures($cafe, $requestedFeatures);
 
-                if ($requestedFeatures !== [] && $matches['matched'] === []) {
+                if ($applyFilters && $requestedFeatures !== [] && $matches['matched'] === []) {
                     return null;
                 }
 
                 $score = $requestedFeatures === []
                     ? null
                     : (int) round(count($matches['matched']) / count($requestedFeatures) * 100);
+                $analysisFeatures = $cafe->facilities->pluck('name')->all();
+                if ($cafe->has_wifi) {
+                    $analysisFeatures[] = 'Wi-Fi';
+                }
+                if ($cafe->is_24_hours) {
+                    $analysisFeatures[] = 'Buka 24 jam';
+                }
 
                 return [
                     'id' => (int) $cafe->id,
@@ -371,29 +450,60 @@ class CafeMap extends Component
                     'city' => $cafe->city?->name ?? 'Kedai Kopi',
                     'latitude' => (float) $cafe->latitude,
                     'longitude' => (float) $cafe->longitude,
-                    'qgis_nearest_road_name' => $cafe->qgis_nearest_road_name,
-                    'qgis_nearest_road_distance_meters' => $cafe->qgis_nearest_road_distance_meters === null
+                    'distance_km' => $this->userLatitude === null || $this->userLongitude === null
+                        ? null
+                        : $this->distanceInKilometers(
+                            $this->userLatitude,
+                            $this->userLongitude,
+                            (float) $cafe->latitude,
+                            (float) $cafe->longitude,
+                        ),
+                    'qgis_nearest_road_name' => $canSeeQgisData ? $cafe->qgis_nearest_road_name : null,
+                    'qgis_nearest_road_distance_meters' => ! $canSeeQgisData || $cafe->qgis_nearest_road_distance_meters === null
                         ? null
                         : (float) $cafe->qgis_nearest_road_distance_meters,
                     'image' => $cafe->processed_images[0] ?? asset('wadahngopi.png'),
                     'facilities' => $cafe->facilities->pluck('name')->values()->all(),
+                    'analysis_features' => $analysisFeatures,
                     'matched_features' => $matches['matched'],
+                    'missing_features' => $matches['missing'],
                     'match_score' => $score,
+                    'wfc_avg_score' => (float) $cafe->wfc_avg_score,
+                    'wfc_review_count' => (int) $cafe->wfc_review_count,
                 ];
             })
             ->filter()
-            ->when($this->activeStreet !== null, fn ($cafes) => $cafes->filter(
+            ->when($applyFilters && $this->activeStreet !== null, fn ($cafes) => $cafes->filter(
                 fn (array $cafe): bool => $cafe['street'] !== null
                     && $addressSearch->normalizeStreet($cafe['street'])
                         === $addressSearch->normalizeStreet($this->activeStreet)
             ))
-            ->when($this->activeCafeName !== null, fn ($cafes) => $cafes->filter(
+            ->when($applyFilters && $this->activeCafeName !== null, fn ($cafes) => $cafes->filter(
                 fn (array $cafe): bool => $addressSearch->normalizeStreet($cafe['name'])
                     === $addressSearch->normalizeStreet($this->activeCafeName)
             ))
             ->sortByDesc('match_score')
             ->values()
             ->all();
+    }
+
+    private function distanceInKilometers(
+        float $originLatitude,
+        float $originLongitude,
+        float $destinationLatitude,
+        float $destinationLongitude,
+    ): float {
+        $latitudeDelta = deg2rad($destinationLatitude - $originLatitude);
+        $longitudeDelta = deg2rad($destinationLongitude - $originLongitude);
+        $originLatitudeRadians = deg2rad($originLatitude);
+        $destinationLatitudeRadians = deg2rad($destinationLatitude);
+        $a = sin($latitudeDelta / 2) ** 2
+            + cos($originLatitudeRadians)
+            * cos($destinationLatitudeRadians)
+            * sin($longitudeDelta / 2) ** 2;
+        $centralAngle = 2 * atan2(sqrt($a), sqrt(max(0, 1 - $a)));
+
+        return 6371 * $centralAngle;
     }
 
     /**
@@ -443,16 +553,6 @@ class CafeMap extends Component
     {
         $mapCafes = $this->mapCafePayload();
         $mapLocations = $this->additionalMapLocationsPayload();
-        $analysisCafes = Cafe::query()
-            ->whereIn('id', array_column($mapCafes, 'id'))
-            ->orderBy('name')
-            ->get(['id', 'name', 'address']);
-        $roadAnalysis = app(CafeAddressService::class)->groupByStreet($analysisCafes);
-        $knownRoadGroups = collect($roadAnalysis)
-            ->reject(fn (array $road): bool => $road['name'] === 'Nama jalan belum tercantum');
-        $cafesWithStreet = $knownRoadGroups->sum('count');
-        $cafesWithoutStreet = collect($roadAnalysis)
-            ->firstWhere('name', 'Nama jalan belum tercantum')['count'] ?? 0;
         $activeFeatures = $this->activeFeatureKeys === []
             ? []
             : app(CafeVoiceSearchService::class)->featuresForKeys($this->activeFeatureKeys);
@@ -466,40 +566,16 @@ class CafeMap extends Component
         $hasActiveCriteria = $activeFeatures !== []
             || $this->activeStreet !== null
             || $this->activeCafeName !== null;
-        $featureCoverage = collect($activeFeatures)
-            ->map(fn (array $feature): array => [
-                'label' => $feature['label'],
-                'count' => collect($mapCafes)
-                    ->filter(fn (array $cafe): bool => in_array($feature['label'], $cafe['matched_features'], true))
-                    ->count(),
-            ])
-            ->all();
-        $fullyMatchingCafeCount = collect($mapCafes)
-            ->filter(fn (array $cafe): bool => $cafe['match_score'] === 100)
-            ->count();
-        $partiallyMatchingCafeCount = collect($mapCafes)
-            ->filter(fn (array $cafe): bool => $cafe['match_score'] !== null && $cafe['match_score'] < 100)
-            ->count();
-        $hasUnrecognizedCommand = $this->filterError !== null
-            && trim($this->voiceCommand) !== ''
-            && ! $hasActiveCriteria;
         $this->dispatch('cafe-map-cafes-updated', cafes: $mapCafes, locations: $mapLocations);
 
         return view('livewire.cafe-map', [
             'mapCafes' => $mapCafes,
             'mapLocations' => $mapLocations,
-            'roadAnalysis' => $roadAnalysis,
-            'roadGroupCount' => $knownRoadGroups->count(),
-            'cafesWithStreet' => $cafesWithStreet,
-            'cafesWithoutStreet' => $cafesWithoutStreet,
             'publishedCafeCount' => $this->publicCafeCount(),
             'activeFeatures' => $activeFeatures,
             'analysisCriteria' => $analysisCriteria,
             'hasActiveCriteria' => $hasActiveCriteria,
-            'hasUnrecognizedCommand' => $hasUnrecognizedCommand,
-            'featureCoverage' => $featureCoverage,
-            'fullyMatchingCafeCount' => $fullyMatchingCafeCount,
-            'partiallyMatchingCafeCount' => $partiallyMatchingCafeCount,
+            'analysisResult' => $this->analysisResult,
         ]);
     }
 }

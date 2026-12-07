@@ -26,7 +26,7 @@ class NearestCafeTest extends TestCase
         }
     }
 
-    public function test_it_sorts_cafes_by_distance_when_nearest_filter_is_active()
+    public function test_it_sorts_all_mapped_cafes_by_distance_when_nearest_filter_is_active()
     {
         // 1. Create Cafes at known locations
         // User Location: 0, 0 for simplicity
@@ -47,8 +47,8 @@ class NearestCafeTest extends TestCase
             'status' => 'published',
         ]);
 
-        Cafe::factory()->create([
-            'name' => 'Outside Search Radius Cafe',
+        $cafeFartherThanTwentyKilometers = Cafe::factory()->create([
+            'name' => 'Cafe Jauh',
             'latitude' => 0.25,
             'longitude' => 0.0,
             'status' => 'published',
@@ -59,14 +59,16 @@ class NearestCafeTest extends TestCase
             ->set('userLat', 0.0)
             ->set('userLng', 0.0)
             ->set('filter', 'terdekat')
-            ->assertViewHas('cafes', function ($cafes) use ($cafeNear, $cafeFar) {
+            ->assertViewHas('cafes', function ($cafes) use ($cafeNear, $cafeFar, $cafeFartherThanTwentyKilometers) {
                 $items = $cafes->items();
 
-                // Assert Sort Order: Near First
-                return count($items) === 2
+                return count($items) === 3
                     && $items[0]->id === $cafeNear->id
-                    && $items[1]->id === $cafeFar->id;
-            });
+                    && $items[1]->id === $cafeFar->id
+                    && $items[2]->id === $cafeFartherThanTwentyKilometers->id
+                    && $items[2]->distance > 20;
+            })
+            ->assertSee('27,8 km');
     }
 
     public function test_it_calculates_distance_correctly()
@@ -87,7 +89,8 @@ class NearestCafeTest extends TestCase
                 // 1 degree lat is approx 111km. 0.1 is ~11.1km.
                 // Allow some margin for float math
                 return $distance > 11.0 && $distance < 11.2;
-            });
+            })
+            ->assertSee('11,1 km');
     }
 
     public function test_it_marks_the_cafe_at_the_current_location_and_orders_other_cafes_after_it(): void
@@ -119,11 +122,11 @@ class NearestCafeTest extends TestCase
                 fn ($cafe) => $cafe->id,
                 $cafes->items()
             ) === [$currentCafe->id, $nearbyCafe->id, $fartherCafe->id])
-            ->assertSee('Lokasi Anda terdeteksi di sekitar')
+            ->assertDontSee('Titik lokasi perangkat Anda')
             ->assertSee('Lokasi Anda');
     }
 
-    public function test_it_identifies_the_registered_location_point_and_shows_gps_coordinates(): void
+    public function test_it_shows_the_registered_location_point_without_a_duplicate_gps_summary(): void
     {
         $locationPoint = CafeLocationPoint::create([
             'name' => 'AK Kreatif',
@@ -146,14 +149,16 @@ class NearestCafeTest extends TestCase
             ->assertViewHas('nearestCafe', fn ($cafe) => $cafe->is($nearbyCafe))
             ->assertViewHas('isAtCafe', true)
             ->assertSee('data-location-point="ak-kreatif"', false)
-            ->assertSee('Titik lokasi perangkat Anda')
-            ->assertSee('Koordinat: -0.490124, 117.139987')
+            ->assertDontSee('Titik lokasi perangkat Anda')
+            ->assertDontSee('Koordinat: -0.490124, 117.139987')
+            ->assertDontSee('Ingin melihat estimasi jarak melalui jalan?')
+            ->assertDontSee('Garis lurus')
             ->assertSee('AK Kreatif')
             ->assertSee('Jl. KS Tubun Dalam No.38B')
             ->assertSee('Koordinat pin: -0.4901240, 117.1399871')
             ->assertSee('Pin lokasi terdaftar')
             ->assertSee('Kafe berikutnya')
-            ->assertSee('Buka titik GPS di Google Maps');
+            ->assertDontSee('Hitung jarak rute');
     }
 
     public function test_it_does_not_claim_a_cafe_match_when_gps_accuracy_is_low(): void
@@ -175,8 +180,7 @@ class NearestCafeTest extends TestCase
         Livewire::test(ExploreSearch::class)
             ->call('setUserLocation', -0.490124, 117.1399871, 120.0)
             ->assertViewHas('isAtCafe', false)
-            ->assertSee('Lokasi perangkat belum cukup presisi untuk memastikan kafe tempat Anda berada')
-            ->assertSee('Titik terdaftar terdekat:')
+            ->assertDontSee('Lokasi perangkat belum cukup presisi untuk memastikan kafe tempat Anda berada')
             ->assertSee('AK Kreatif')
             ->assertSee('data-location-point="ak-kreatif"', false)
             ->assertDontSee('Lokasi Anda terdeteksi di sekitar');
@@ -198,4 +202,5 @@ class NearestCafeTest extends TestCase
             ->assertSee('Titik kafe terdekat dari lokasi Anda adalah')
             ->assertSee('Kafe terdekat');
     }
+
 }

@@ -250,12 +250,11 @@ class ExploreSearch extends Component
         if ($this->filter === 'buka') {
             $query->openNow();
         } elseif ($this->filter === 'terdekat' && $this->userLat !== null && $this->userLng !== null) {
-            $query->nearest($this->userLat, $this->userLng);
+            app(CafeSearchService::class)->scopeNearest($query, $this->userLat, $this->userLng, null);
         }
 
         // 4. Optimized Sort & Randomization for 50k Rows
         $isHomeRandom = ($this->sort === 'relevance' && !$this->search && !$this->activeLetter && $this->filter === 'semua');
-
         if ($isHomeRandom) {
             // HIGH-SPEED ID SAMPLING STRATEGY
             // Instead of ORDER BY RAND() which is O(N) sorting, we use a cached pool of IDs.
@@ -340,7 +339,7 @@ class ExploreSearch extends Component
         $nearestLocationPoint = null;
         if ($this->filter === 'terdekat' && $this->userLat !== null && $this->userLng !== null) {
             $nearestLocationPoint = app(CafeSearchService::class)
-                ->scopeNearest(CafeLocationPoint::query(), $this->userLat, $this->userLng)
+                ->scopeNearest(CafeLocationPoint::query(), $this->userLat, $this->userLng, null)
                 ->first();
         }
 
@@ -358,7 +357,9 @@ class ExploreSearch extends Component
             $locatedCafes = Cafe::query()
                 ->where('status', 'published')
                 ->whereNotNull('latitude')
-                ->whereNotNull('longitude');
+                ->whereNotNull('longitude')
+                ->whereBetween('latitude', [-90, 90])
+                ->whereBetween('longitude', [-180, 180]);
 
             if ($this->cityId) {
                 $locatedCafes->where('city_id', $this->cityId);

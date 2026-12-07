@@ -79,12 +79,18 @@
                 </nav>
             </div>
             <div class="wn-account-menu-panel">
-                <p class="wn-account-menu-label">Favorit &amp; bantuan</p>
+                <p class="wn-account-menu-label">Favorit, lencana &amp; bantuan</p>
                 <nav class="wn-account-shortcuts" aria-label="Menu favorit dan bantuan">
                     <a href="{{ route('saved') }}" class="wn-account-shortcut">
                         <span class="wn-account-shortcut-icon"><i class="ph ph-heart" aria-hidden="true"></i></span>
                         <span class="wn-account-shortcut-copy"><strong>Favorit</strong><span class="wn-account-shortcut-description">Kafe dan roastery pilihanmu.</span></span>
                         <span class="wn-account-shortcut-meta">{{ $savedCount }}</span>
+                        <span class="wn-account-shortcut-arrow" aria-hidden="true"><i class="ph ph-caret-right"></i></span>
+                    </a>
+                    <a href="{{ route('profile.badges') }}" class="wn-account-shortcut">
+                        <span class="wn-account-shortcut-icon"><i class="ph ph-medal" aria-hidden="true"></i></span>
+                        <span class="wn-account-shortcut-copy"><strong>Lencana</strong><span class="wn-account-shortcut-description">Lihat pencapaian dari check-in kafe.</span></span>
+                        <span class="wn-account-shortcut-meta">Lihat</span>
                         <span class="wn-account-shortcut-arrow" aria-hidden="true"><i class="ph ph-caret-right"></i></span>
                     </a>
                     <a href="{{ route('account.feedback.index') }}" class="wn-account-shortcut">

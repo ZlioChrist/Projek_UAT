@@ -34,7 +34,7 @@ class CheckInController extends Controller
         $newBadges = $this->badgeService->evaluateBadges($request->user());
 
         return response()->json([
-            'message' => $checkIn->wasRecentlyCreated ? 'Check-in berhasil!' : 'Udah check-in hari ini!',
+            'message' => $checkIn->wasRecentlyCreated ? 'Check-in berhasil.' : 'Anda sudah check-in di kafe ini hari ini.',
             'check_in' => $checkIn,
             'is_verified' => $checkIn->is_verified,
             'verification_reason' => $checkIn->verification_reason ?? 'no_gps',

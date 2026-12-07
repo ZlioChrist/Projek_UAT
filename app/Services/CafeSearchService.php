@@ -135,18 +135,10 @@ class CafeSearchService
     }
 
     /**
-     * Scope query to order by nearest location using a database-portable distance formula.
+     * Scope query to order by nearest location. A null radius includes every valid mapped coordinate.
      */
-    public function scopeNearest(Builder $query, float $lat, float $lng, int $radiusKm = 20): Builder
+    public function scopeNearest(Builder $query, float $lat, float $lng, ?int $radiusKm = 20): Builder
     {
-        $latitudeDelta = $radiusKm / 111.045;
-        $longitudeScale = cos(deg2rad($lat));
-        $longitudeDelta = abs($longitudeScale) < 0.000001
-            ? 180
-            : min(180, $radiusKm / (111.045 * abs($longitudeScale)));
-        $minLongitude = $lng - $longitudeDelta;
-        $maxLongitude = $lng + $longitudeDelta;
-
         $haversine = '(
             6371 * ACOS(
                 LEAST(1, GREATEST(-1, COS(RADIANS(?)) * COS(RADIANS(latitude)) *
@@ -159,31 +151,47 @@ class CafeSearchService
             $query->select($query->getModel()->qualifyColumn('*'));
         }
 
-        return $query
+        $query
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
-            ->whereBetween('latitude', [
-                max(-90, $lat - $latitudeDelta),
-                min(90, $lat + $latitudeDelta),
-            ])
-            ->where(function (Builder $longitude) use ($minLongitude, $maxLongitude): void {
-                if ($minLongitude < -180) {
-                    $longitude->whereBetween('longitude', [-180, $maxLongitude])
-                        ->orWhereBetween('longitude', [$minLongitude + 360, 180]);
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180]);
 
-                    return;
-                }
+        if ($radiusKm !== null) {
+            $latitudeDelta = $radiusKm / 111.045;
+            $longitudeScale = cos(deg2rad($lat));
+            $longitudeDelta = abs($longitudeScale) < 0.000001
+                ? 180
+                : min(180, $radiusKm / (111.045 * abs($longitudeScale)));
+            $minLongitude = $lng - $longitudeDelta;
+            $maxLongitude = $lng + $longitudeDelta;
 
-                if ($maxLongitude > 180) {
-                    $longitude->whereBetween('longitude', [$minLongitude, 180])
-                        ->orWhereBetween('longitude', [-180, $maxLongitude - 360]);
+            $query
+                ->whereBetween('latitude', [
+                    max(-90, $lat - $latitudeDelta),
+                    min(90, $lat + $latitudeDelta),
+                ])
+                ->where(function (Builder $longitude) use ($minLongitude, $maxLongitude): void {
+                    if ($minLongitude < -180) {
+                        $longitude->whereBetween('longitude', [-180, $maxLongitude])
+                            ->orWhereBetween('longitude', [$minLongitude + 360, 180]);
 
-                    return;
-                }
+                        return;
+                    }
 
-                $longitude->whereBetween('longitude', [$minLongitude, $maxLongitude]);
-            })
-            ->whereRaw("{$haversine} <= ?", [$lat, $lng, $lat, $radiusKm])
+                    if ($maxLongitude > 180) {
+                        $longitude->whereBetween('longitude', [$minLongitude, 180])
+                            ->orWhereBetween('longitude', [-180, $maxLongitude - 360]);
+
+                        return;
+                    }
+
+                    $longitude->whereBetween('longitude', [$minLongitude, $maxLongitude]);
+                })
+                ->whereRaw("{$haversine} <= ?", [$lat, $lng, $lat, $radiusKm]);
+        }
+
+        return $query
             ->selectRaw("{$haversine} AS distance", [$lat, $lng, $lat])
             ->orderBy('distance');
     }

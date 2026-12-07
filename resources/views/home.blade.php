@@ -76,14 +76,16 @@
                         <span class="wn-action-arrow"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
                     </a>
 
-                    <a class="wn-action-link wn-action-muted" href="{{ route('app.download') }}">
-                        <span class="wn-action-icon"><i class="ph-bold ph-download-simple" aria-hidden="true"></i></span>
-                        <span class="wn-action-copy">
-                            <strong>APLIKASI ANDROID</strong>
-                            <small>Unduh WadahNgopi untuk ponselmu</small>
-                        </span>
-                        <span class="wn-action-arrow"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
-                    </a>
+                    @unless (str_contains((string) request()->userAgent(), 'WadahNgopiApp/'))
+                        <a class="wn-action-link wn-action-muted" href="{{ route('app.download') }}">
+                            <span class="wn-action-icon"><i class="ph-bold ph-download-simple" aria-hidden="true"></i></span>
+                            <span class="wn-action-copy">
+                                <strong>UNDUH APLIKASI</strong>
+                                <small>Android APK · iPhone: pasang dari Safari</small>
+                            </span>
+                            <span class="wn-action-arrow"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+                        </a>
+                    @endunless
 
                 </nav>
 

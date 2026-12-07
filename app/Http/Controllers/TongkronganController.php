@@ -125,31 +125,34 @@ class TongkronganController extends Controller
     public function vote(Request $request, Tongkrongan $tongkrongan, TongkronganItem $item)
     {
         if ($tongkrongan->is_expired) {
-            return response()->json(['message' => 'List ini sudah expired.'], 422);
+            return response()->json([
+                'action' => 'expired',
+                'message' => 'Tongkrongan ini sudah berakhir. Buat daftar baru untuk mulai lagi.',
+            ], 410);
+        }
+
+        if ((int) $item->tongkrongan_id !== (int) $tongkrongan->id) {
+            abort(404);
         }
 
         // Secure fingerprint pake session ID bawaan Laravel biar ga bisa di-spoof
         $fingerprint = $request->session()->getId();
 
-        // Check if already voted for this item
-        $existing = TongkronganVote::where('tongkrongan_item_id', $item->id)
-            ->where('voter_fingerprint', $fingerprint)
-            ->first();
+        $vote = TongkronganVote::firstOrCreate(
+            [
+                'tongkrongan_item_id' => $item->id,
+                'voter_fingerprint' => $fingerprint,
+            ],
+            ['voter_user_id' => AuthenticatedUser::id()]
+        );
 
-        if ($existing) {
-            // Toggle: remove vote
-            $existing->delete();
+        if (! $vote->wasRecentlyCreated) {
             return response()->json([
-                'action' => 'removed',
+                'action' => 'duplicate',
+                'message' => 'Kamu sudah memilih kafe ini. Pilihan pertama tetap tersimpan.',
                 'vote_count' => $item->votes()->count(),
-            ]);
+            ], 409);
         }
-
-        TongkronganVote::create([
-            'tongkrongan_item_id' => $item->id,
-            'voter_fingerprint' => $fingerprint,
-            'voter_user_id' => AuthenticatedUser::id(),
-        ]);
 
         return response()->json([
             'action' => 'added',

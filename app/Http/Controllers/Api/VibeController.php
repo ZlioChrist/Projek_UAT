@@ -41,14 +41,14 @@ class VibeController extends Controller
         $rateLimitKey = "vibe:{$cafe->id}:{$fingerprint}";
         if (RateLimiter::tooManyAttempts($rateLimitKey, 1)) {
             return response()->json([
-                'message' => 'Lu udah vote buat cafe ini. Tunggu beberapa jam lagi ya!',
+                'message' => 'Anda sudah melaporkan suasana kafe ini. Coba lagi setelah 4 jam.',
             ], 429);
         }
 
         // Check for recent duplicate
         if ($this->vibeService->hasRecentVote($cafe->id, $fingerprint)) {
             return response()->json([
-                'message' => 'Lu udah vote buat cafe ini dalam 4 jam terakhir.',
+                'message' => 'Anda sudah melaporkan suasana kafe ini dalam 4 jam terakhir.',
             ], 422);
         }
 

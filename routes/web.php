@@ -10,6 +10,7 @@ use App\Http\Controllers\CafeController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerFeedbackController;
 use App\Http\Controllers\CustomerProfileController;
+use App\Http\Controllers\DeveloperQgisDownloadController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\AiPromptPreviewController;
 use App\Http\Controllers\GeminiChatImageController;
@@ -32,7 +33,13 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
     Route::get('/', [CafeController::class, 'index'])->name('home');
     Route::get('/explore', [ExploreController::class, 'index'])->name('explore');
     Route::view('/map', 'map')->name('map');
-    Route::view('/download-aplikasi', 'download-app')->name('app.download');
+    Route::get('/download-aplikasi', function (Request $request) {
+        if (str_contains((string) $request->userAgent(), 'WadahNgopiApp/')) {
+            return redirect()->route('home');
+        }
+
+        return view('download-app');
+    })->name('app.download');
     Route::get('/saved', [SavedController::class, 'index'])->name('saved');
     Route::get('/information', [InformationController::class, 'index'])->name('information');
     Route::get('/information/{information:slug}', [InformationController::class, 'show'])->name('information.show');
@@ -234,3 +241,7 @@ Route::middleware(['auth', 'throttle:web'])
 Route::middleware(['auth', 'throttle:web'])
     ->patch('/admin/profile-photo', [AdminProfilePhotoController::class, 'update'])
     ->name('admin.profile-photo.update');
+
+Route::middleware(['auth', 'throttle:web'])
+    ->get('/admin/qgis-downloads/{file}', DeveloperQgisDownloadController::class)
+    ->name('admin.qgis-downloads.download');

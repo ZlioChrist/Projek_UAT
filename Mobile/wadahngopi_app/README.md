@@ -1,9 +1,9 @@
-# WadahNgopi — Aplikasi Android (Flutter WebView)
+# WadahNgopi — Aplikasi Android & iOS (Flutter WebView)
 
-Modul 3 UAT: wadahngopi.com dikemas menjadi APK. Aplikasi membuka situs layar penuh
+Modul 3 UAT: wadahngopi.com dikemas menjadi aplikasi seluler. Aplikasi membuka situs layar penuh
 tanpa address bar, mendukung unggah bukti bayar, GPS (check-in/kafe terdekat),
 mikrofon (pencarian suara), tarik-untuk-muat-ulang, tombol kembali Android, layar
-offline, dan **push notification lewat Firebase Cloud Messaging (FCM)**.
+offline, dan **push notification lewat Firebase Cloud Messaging (FCM) di Android**.
 
 > Android WebView tidak mendukung Web Push milik PWA, jadi notifikasi di APK
 > memakai FCM. Server Laravel mengirim ke dua kanal sekaligus: Web Push (browser/PWA)
@@ -68,7 +68,30 @@ keyAlias=wadahngopi
 storeFile=C:/path/ke/wadahngopi-release.jks
 ```
 
-## 4. Uji dengan server lokal (opsional)
+## 4. Build iOS
+
+Proyek iOS sudah disiapkan, tetapi build dan penandatanganan iOS hanya dapat dilakukan di macOS
+dengan Xcode. Untuk membagikan aplikasi, diperlukan Apple Developer account dan distribusi melalui
+App Store atau TestFlight; pemasangan publik langsung dari website seperti APK Android tidak didukung.
+
+Pengguna iPhone/iPad sudah dapat menambahkan versi web WadahNgopi dari Safari: buka `wadahngopi.com`,
+ketuk **Bagikan → Tambahkan ke Layar Utama**. Ini adalah web app, bukan aplikasi native iOS.
+
+1. Di Mac, buka `ios/Runner.xcworkspace` di Xcode.
+2. Pada target **Runner → Signing & Capabilities**, pilih Apple Developer team dan pastikan bundle ID
+   `com.akkreatif.wadahngopi`.
+3. Jalankan:
+
+   ```sh
+   flutter pub get
+   flutter build ipa --release --dart-define=BASE_URL=https://wadahngopi.com
+   ```
+
+4. Unggah hasil IPA ke App Store Connect melalui Xcode/Transporter, lalu rilis lewat App Store atau
+   bagikan tautan undangan TestFlight. Setelah tautannya tersedia, ganti petunjuk web app di halaman unduh
+   dengan tautan distribusi native iOS yang sebenarnya.
+
+## 5. Uji dengan server lokal (opsional)
 
 ```powershell
 # Di folder Laravel
@@ -82,7 +105,7 @@ Build **debug** untuk pengujian lokal dapat memakai `http://`; build **release**
 alamat HTTPS (misalnya URL tunnel sementara atau domain hosting).
 Push di APK (FCM) tetap jalan walau server lokal, selama server bisa menghubungi internet.
 
-## 5. Alur notifikasi di APK
+## 6. Alur notifikasi di APK
 
 1. Saat pertama dibuka, aplikasi meminta izin notifikasi (Android 13+).
 2. Token FCM diserahkan ke halaman web lewat jembatan JavaScript
@@ -90,13 +113,13 @@ Push di APK (FCM) tetap jalan walau server lokal, selama server bisa menghubungi
 3. Saat status pesanan berubah atau admin mengirim promo, server mengirim ke token tersebut.
 4. Notifikasi diketuk → aplikasi membuka halaman terkait (mis. `/orders/KODE`).
 
-## 6. Keterbatasan yang perlu diketahui
+## 7. Keterbatasan yang perlu diketahui
 
 - **Login Google** diblokir Google di dalam WebView; aplikasi membukanya di browser luar.
   Di dalam aplikasi gunakan login WhatsApp atau email/password.
 - Tautan ke situs lain (WhatsApp, Google Maps, Instagram) dibuka di aplikasinya masing-masing.
 
-## 7. Pemecahan masalah
+## 8. Pemecahan masalah
 
 | Gejala | Solusi |
 |---|---|

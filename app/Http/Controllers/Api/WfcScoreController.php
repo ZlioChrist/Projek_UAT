@@ -35,14 +35,14 @@ class WfcScoreController extends Controller
 
         if ($existing) {
             return response()->json([
-                'message' => 'Lu udah kasih rating buat cafe ini sebelumnya.',
+                'message' => 'Anda sudah memberikan skor WFC untuk kafe ini.',
             ], 422);
         }
 
         $score = $this->wfcService->submitScore($cafe, $validated);
 
         return response()->json([
-            'message' => 'Score submitted successfully!',
+            'message' => 'Skor WFC berhasil disimpan.',
             'score' => $score,
             'is_verified' => $score->is_verified,
             'verification_reason' => $score->verification_reason ?? 'no_gps',

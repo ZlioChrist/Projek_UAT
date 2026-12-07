@@ -60,12 +60,12 @@ const BadgeShowcase = () => {
             {/* Header */}
             <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-100 px-6 py-4">
                 <div className="flex items-center gap-3">
-                    <a href="/information" aria-label="Kembali ke profil" className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-all active:scale-90"> {/* tambah aria-label buat aksesibilitas ngab */}
+                    <a href="/account" aria-label="Kembali ke akun" className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-all active:scale-90">
                         <i className="ph-bold ph-arrow-left text-lg"></i>
                     </a>
                     <div>
-                        <h1 className="text-lg font-black text-[#2C1810]">Badge Collection</h1>
-                        <p className="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Cafe Hopping Achievements</p>
+                        <h1 className="text-lg font-black text-[#2C1810]">Lencana Saya</h1>
+                        <p className="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Pencapaian kunjungan kafe</p>
                     </div>
                 </div>
             </header>
@@ -77,17 +77,17 @@ const BadgeShowcase = () => {
                     <div className="relative z-10 flex items-center justify-between gap-2">
                         <div className="text-center flex-1">
                             <p className="text-3xl font-black text-amber-500">{stats.uniqueCafes}</p>
-                            <p className="text-[0.55rem] font-bold text-white/60 uppercase tracking-widest mt-1">Cafe Dikunjungi</p> {/* naikin kontras dikit biar tetep kebaca */}
+                            <p className="text-[0.55rem] font-bold text-white/60 uppercase tracking-widest mt-1">Kafe dikunjungi</p>
                         </div>
                         <div className="w-px h-12 bg-white/10"></div>
                         <div className="text-center flex-1">
                             <p className="text-3xl font-black text-white">{stats.totalCheckIns}</p>
-                            <p className="text-[0.55rem] font-bold text-white/60 uppercase tracking-widest mt-1">Total Check-in</p> {/* naikin kontras dikit biar tetep kebaca */}
+                            <p className="text-[0.55rem] font-bold text-white/60 uppercase tracking-widest mt-1">Total check-in</p>
                         </div>
                         <div className="w-px h-12 bg-white/10"></div>
                         <div className="text-center flex-1">
                             <p className="text-3xl font-black text-emerald-400">{earned.length}</p>
-                            <p className="text-[0.55rem] font-bold text-white/60 uppercase tracking-widest mt-1">Badge Earned</p> {/* naikin kontras dikit biar tetep kebaca */}
+                            <p className="text-[0.55rem] font-bold text-white/60 uppercase tracking-widest mt-1">Lencana didapat</p>
                         </div>
                     </div>
                 </Card>
@@ -98,7 +98,7 @@ const BadgeShowcase = () => {
                 <div className="px-6 mb-6">
                     <h2 className="text-sm font-bold text-[#2C1810] uppercase tracking-widest mb-4 flex items-center gap-2">
                         <i className="ph-fill ph-trophy text-amber-600"></i>
-                        Unlocked
+                        Sudah didapat
                     </h2>
                     <div className="grid grid-cols-2 gap-3">
                         {earned.map((badge, i) => (
@@ -124,7 +124,7 @@ const BadgeShowcase = () => {
                 <div className="px-6 pb-32">
                     <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
                         <i className="ph-fill ph-lock-simple text-slate-300"></i>
-                        Locked
+                        Belum didapat
                     </h2>
                     <div className="grid grid-cols-2 gap-3">
                         {locked.map((badge, i) => (
@@ -161,8 +161,8 @@ const BadgeShowcase = () => {
             {badges.length === 0 && (
                 <div className="px-6 py-20 text-center">
                     <i className="ph-fill ph-target text-5xl block mb-4 text-amber-600" aria-hidden="true"></i>
-                    <h3 className="text-lg font-black text-[#2C1810] mb-2">Belum Ada Badge</h3>
-                    <p className="text-sm text-slate-400 mb-6">Check-in di cafe untuk mulai kumpulkan badge!</p>
+                    <h3 className="text-lg font-black text-[#2C1810] mb-2">Belum ada lencana</h3>
+                    <p className="text-sm text-slate-400 mb-6">Check-in di kafe untuk mulai mengumpulkan lencana.</p>
                     <Button
                         onClick={() => window.location.href='/explore'}
                         icon="ph-fill ph-compass"

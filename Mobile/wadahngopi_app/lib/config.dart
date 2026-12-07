@@ -11,9 +11,8 @@ class AppConfig {
     defaultValue: 'https://wadahngopi.com',
   );
 
-  /// Ditambahkan ke User-Agent WebView agar web tahu sedang dibuka dari APK.
-  /// Harus cocok dengan deteksi di resources/js/pwa.js (WadahNgopiApp/).
-  static const String userAgentSuffix = 'WadahNgopiApp/1.0 (Android)';
+  /// Penanda platform-agnostik agar website mengenali aplikasi dari User-Agent.
+  static const String userAgentSuffix = 'WadahNgopiApp/1.0';
 
   static const String notificationChannelId = 'wadahngopi_default';
   static const String notificationChannelName = 'Promo & status pesanan';

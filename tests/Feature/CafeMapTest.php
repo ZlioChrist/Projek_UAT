@@ -3,6 +3,7 @@
 use App\Livewire\CafeMap;
 use App\Models\Cafe;
 use App\Models\Facility;
+use App\Models\User;
 use App\Services\CafeAddressService;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -44,6 +45,7 @@ it('shows only published cafes with coordinates and filters them from voice crit
     Livewire::test(CafeMap::class)
         ->assertSeeText($matchingCafe->name)
         ->assertSeeText($nonMatchingCafe->name)
+        ->assertDontSeeText('Data dan panduan QGIS')
         ->assertDontSeeText('Kafe Tanpa Koordinat')
         ->assertDontSeeText('Kafe Koordinat Tidak Valid')
         ->assertDontSeeText('Kafe Draft')
@@ -54,7 +56,7 @@ it('shows only published cafes with coordinates and filters them from voice crit
         ->assertDontSeeText($nonMatchingCafe->name);
 });
 
-it('shows QGIS nearest-road name and distance for mapped cafes', function () {
+it('shows QGIS nearest-road data only to developers', function () {
     Cafe::factory()->create([
         'name' => 'Kafe dengan Analisis QGIS',
         'status' => 'published',
@@ -63,6 +65,12 @@ it('shows QGIS nearest-road name and distance for mapped cafes', function () {
         'qgis_nearest_road_name' => 'Jalan Arif Rahman Hakim',
         'qgis_nearest_road_distance_meters' => 7.5,
     ]);
+
+    Livewire::test(CafeMap::class)
+        ->assertDontSeeText('Jalan terdekat (QGIS): Jalan Arif Rahman Hakim')
+        ->assertDontSeeText('7,5 m');
+
+    $this->actingAs(User::factory()->create(['role' => 'developer']));
 
     Livewire::test(CafeMap::class)
         ->assertSeeText('Jalan terdekat (QGIS): Jalan Arif Rahman Hakim')
@@ -108,7 +116,9 @@ it('filters and analyzes a published cafe by its recorded name', function () {
         ->assertSeeText('Kafe: Kopi Komak')
         ->assertSeeText($targetCafe->name)
         ->assertDontSeeText('Kopi Lain')
-        ->assertSeeText('1 kafe sesuai kriteria');
+        ->assertDontSeeText('kafe dianalisis')
+        ->call('analyzeMapData')
+        ->assertSeeText('1 kafe dianalisis');
 });
 
 it('analyzes only mapped cafes that match the requested facilities', function () {
@@ -144,11 +154,12 @@ it('analyzes only mapped cafes that match the requested facilities', function ()
     Livewire::test(CafeMap::class)
         ->set('voiceCommand', 'kafe dengan Wi-Fi dan parkir')
         ->call('applyVoiceCommand')
-        ->assertSeeText('Analisis hasil pencarian')
-        ->assertSeeText('memenuhi semua fasilitas')
-        ->assertSeeText('memenuhi sebagian fasilitas')
-        ->assertSeeText('Wi-Fi: 2 kafe')
-        ->assertSeeText('Parkir: 1 kafe')
+        ->assertDontSeeText('Temuan dari data')
+        ->call('analyzeMapData')
+        ->assertSeeText('Lingkup: 2 kafe pada peta')
+        ->assertSeeText('Temuan dari data')
+        ->assertSeeText('Wi-Fi')
+        ->assertSeeText('Parkir luas')
         ->assertSeeText('Jalan Juanda 2')
         ->assertSeeText('Jalan Antasari')
         ->assertDontSeeText('Kafe Tanpa Fasilitas')
@@ -165,7 +176,9 @@ it('clears stale filters when a new text command cannot be analyzed', function (
         ->assertSet('activeFeatureKeys', [])
         ->assertSet('activeStreet', null)
         ->assertSeeText('Kriteria belum dikenali')
-        ->assertSeeText('bukan hasil analisis permintaan tersebut');
+        ->assertDontSeeText('Temuan dari data')
+        ->call('analyzeMapData')
+        ->assertSeeText('Temuan dari data');
 });
 
 it('filters by an exact normalized street name without combining similarly named roads', function () {

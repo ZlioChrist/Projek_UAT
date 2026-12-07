@@ -162,6 +162,14 @@ function distanceInKilometers(origin, destination) {
     return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 }
 
+function formatDistance(distanceKilometers) {
+    if (distanceKilometers < 1) {
+        return `${Math.round(distanceKilometers * 1000).toLocaleString('id-ID')} m`;
+    }
+
+    return `${distanceKilometers.toLocaleString('id-ID', { maximumFractionDigits: 1 })} km`;
+}
+
 function createMapController({ root, cafes, locations, wire }) {
     const element = root.querySelector('[data-cafe-map-canvas]');
     if (!element || mapControllers.has(element)) return;
@@ -208,10 +216,10 @@ function createMapController({ root, cafes, locations, wire }) {
         const countElements = root.querySelectorAll('[data-map-accessibility-count]');
         if (currentOrigin === null) {
             countElements.forEach((element) => {
-                element.textContent = '—';
+                element.textContent = 'Belum dihitung';
             });
             const summary = root.querySelector('[data-map-accessibility-summary]');
-            if (summary) summary.textContent = 'Gunakan lokasi saya untuk menghitung jarak ke kafe yang sedang tampil.';
+            if (summary) summary.textContent = 'Analisis jarak belum dihitung karena lokasi perangkat belum dibagikan. Gunakan tombol lokasi untuk menghitungnya.';
             return;
         }
 
@@ -236,7 +244,7 @@ function createMapController({ root, cafes, locations, wire }) {
         const summary = root.querySelector('[data-map-accessibility-summary]');
         if (summary) {
             const nearestText = nearest
-                ? ` Kafe terdekat: ${nearest.cafe.name}, ${nearest.distance.toLocaleString('id-ID', { maximumFractionDigits: 1 })} km garis lurus.`
+                ? ` Kafe terdekat: ${nearest.cafe.name}, ${formatDistance(nearest.distance)} garis lurus.`
                 : '';
             summary.textContent = currentCafes.length === 0
                 ? 'Tidak ada kafe berkoordinat pada hasil saat ini untuk dianalisis.'
@@ -449,7 +457,7 @@ function createMapController({ root, cafes, locations, wire }) {
                 updateOrigin(position.coords.latitude, position.coords.longitude);
                 try {
                     await wire.$call('setUserLocation', position.coords.latitude, position.coords.longitude);
-                    setStatus('Lokasi berhasil didapatkan. Pilih marker untuk melihat rute.');
+                    setStatus('Lokasi berhasil didapatkan. Jalankan analisis untuk melihat kafe terdekat, atau pilih marker untuk melihat rute.');
                 } catch (error) {
                     setStatus('Lokasi gagal disimpan. Coba ambil lokasi kembali.');
                     console.error('Lokasi perangkat gagal dikirim ke server.', error);
