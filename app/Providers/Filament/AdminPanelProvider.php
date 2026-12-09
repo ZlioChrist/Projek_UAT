@@ -97,12 +97,6 @@ class AdminPanelProvider extends PanelProvider
                     ->group('Manajemen User')
                     ->sort(1)
                     ->visible(fn (): bool => in_array(UserRole::fromUserValue(AuthenticatedUser::get()?->role), [UserRole::Developer, UserRole::Admin, UserRole::Roastery], true)),
-                NavigationItem::make('Keamanan WhatsApp')
-                    ->url(fn (): string => route('owner.account.whatsapp.edit'))
-                    ->icon('heroicon-o-device-phone-mobile')
-                    ->group('Akun')
-                    ->sort(2)
-                    ->visible(fn (): bool => in_array(UserRole::fromUserValue(AuthenticatedUser::get()?->role), [UserRole::Developer, UserRole::Admin, UserRole::Roastery], true)),
                 NavigationItem::make('Notifikasi Pelanggan')
                     ->url(fn (): string => route('notifications.index'))
                     ->icon('heroicon-o-bell')

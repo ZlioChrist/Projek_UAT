@@ -26,9 +26,6 @@
                 <a href="{{ route('account.profile.edit') }}" class="wn-account-profile-edit-link">
                     <i class="ph ph-pencil-simple" aria-hidden="true"></i> Atur profil
                 </a>
-                <a href="{{ route('account.whatsapp.edit') }}" class="wn-account-profile-edit-link">
-                    <i class="ph ph-shield-check" aria-hidden="true"></i> Login WhatsApp
-                </a>
             </div>
         </div>
         <div class="wn-account-stats" role="group" aria-label="Ringkasan akun">
@@ -101,7 +98,7 @@
                     </a>
                     <a href="{{ route('account.profile.edit') }}" class="wn-account-shortcut">
                         <span class="wn-account-shortcut-icon"><i class="ph ph-user-circle" aria-hidden="true"></i></span>
-                        <span class="wn-account-shortcut-copy"><strong>Profil akun</strong><span class="wn-account-shortcut-description">Atur nama, email, dan foto profil.</span></span>
+                        <span class="wn-account-shortcut-copy"><strong>Profil akun</strong><span class="wn-account-shortcut-description">Atur nama, email, nomor kontak, dan foto profil.</span></span>
                         <span class="wn-account-shortcut-meta">Atur</span>
                         <span class="wn-account-shortcut-arrow" aria-hidden="true"><i class="ph ph-caret-right"></i></span>
                     </a>

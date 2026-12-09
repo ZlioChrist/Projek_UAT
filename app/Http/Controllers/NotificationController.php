@@ -17,12 +17,11 @@ class NotificationController extends Controller
 
     public function index(Request $request): View
     {
-        $notifications = $request->user()
-            ->notifications()
-            ->latest()
-            ->paginate(20);
+        $user = $request->user();
+        $notifications = $user->notifications()->latest()->paginate(20);
+        $unreadCount = $user->unreadNotifications()->count();
 
-        return view('notifications.index', compact('notifications'));
+        return view('notifications.index', compact('notifications', 'unreadCount'));
     }
 
     public function unreadCount(Request $request): JsonResponse

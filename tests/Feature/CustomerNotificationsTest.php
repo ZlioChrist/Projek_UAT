@@ -28,7 +28,10 @@ class CustomerNotificationsTest extends TestCase
             ->get(route('notifications.index'))
             ->assertOk()
             ->assertSee('Menu baru')
-            ->assertSee('Kafe favoritmu menambahkan menu.');
+            ->assertSee('Kafe favoritmu menambahkan menu.')
+            ->assertSee('Pembaruan terbaru')
+            ->assertSee('Belum dibaca')
+            ->assertSee('1 belum dibaca');
 
         $notification = $customer->notifications()->firstOrFail();
         $this->post(route('notifications.open', $notification->id))

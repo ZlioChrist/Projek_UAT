@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\GooglePhoneNumberService;
+use App\Services\GoogleProfilePhotoService;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 
@@ -18,14 +21,22 @@ class SocialAuthController extends Controller
         abort_unless(in_array($audience, ['customer', 'admin'], true), 404);
         abort_unless($this->isGoogleConfigured(), 503, 'Login Google belum dikonfigurasi.');
 
-        session(['auth.google.audience' => $audience]);
+        $redirectUri = $this->googleRedirectUriForCurrentOrigin();
+        session([
+            'auth.google.audience' => $audience,
+            'auth.google.redirect_uri' => $redirectUri,
+        ]);
 
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            ->redirectUrl($redirectUri)
+            ->scopes([GooglePhoneNumberService::PHONE_NUMBER_SCOPE])
+            ->redirect();
     }
 
     public function callback(): RedirectResponse
     {
         $audience = session()->pull('auth.google.audience');
+        $redirectUri = session()->pull('auth.google.redirect_uri', config('services.google.redirect'));
         if (! in_array($audience, ['customer', 'admin'], true)) {
             return redirect()->route('login')->withErrors([
                 'auth' => 'Sesi login Google tidak valid. Silakan mulai kembali.',
@@ -33,7 +44,7 @@ class SocialAuthController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')->redirectUrl($redirectUri)->user();
         } catch (InvalidStateException $exception) {
             return $this->loginPage($audience, 'Sesi Google kedaluwarsa atau tidak valid. Silakan coba lagi.');
         } catch (GuzzleException $exception) {
@@ -91,6 +102,9 @@ class SocialAuthController extends Controller
             }
         }
 
+        $this->syncGooglePhoneNumber($user, $googleUser->token, $googleUser->approvedScopes ?? []);
+        $this->syncGoogleAvatar($user, $googleUser->getAvatar());
+
         $guard = $audience === 'admin' ? 'web' : 'customer';
         Auth::guard($guard)->login($user);
         request()->session()->regenerate();
@@ -103,6 +117,93 @@ class SocialAuthController extends Controller
         return filled(config('services.google.client_id'))
             && filled(config('services.google.client_secret'))
             && filled(config('services.google.redirect'));
+    }
+
+    private function syncGoogleAvatar(User $user, ?string $avatarUrl): void
+    {
+        if (! filled($avatarUrl)) {
+            return;
+        }
+
+        $path = app(GoogleProfilePhotoService::class)->store($avatarUrl, (int) $user->getKey());
+        if ($path === null) {
+            return;
+        }
+
+        $oldPhotoPath = $user->profile_photo_path;
+        $user->profile_photo_path = $path;
+        if (! $user->save()) {
+            Storage::disk('public')->delete($path);
+            Log::warning('Google profile photo path could not be saved to the user account.', [
+                'user_id' => $user->id,
+            ]);
+
+            return;
+        }
+
+        $ownedPhotoDirectory = 'profile-photos/'.$user->id.'/';
+        if (
+            $oldPhotoPath
+            && str_starts_with($oldPhotoPath, $ownedPhotoDirectory)
+            && $oldPhotoPath !== $path
+            && ! Storage::disk('public')->delete($oldPhotoPath)
+        ) {
+            Log::warning('Unable to remove the replaced profile photo after Google sign-in.', [
+                'user_id' => $user->id,
+                'path' => $oldPhotoPath,
+            ]);
+        }
+    }
+
+    private function syncGooglePhoneNumber(User $user, ?string $accessToken, array $approvedScopes): void
+    {
+        if (
+            filled($user->phone_number)
+            || ! filled($accessToken)
+            || ! in_array(GooglePhoneNumberService::PHONE_NUMBER_SCOPE, $approvedScopes, true)
+        ) {
+            return;
+        }
+
+        $phoneNumber = app(GooglePhoneNumberService::class)->retrieve($accessToken);
+        if ($phoneNumber === null) {
+            return;
+        }
+
+        if (User::query()->where('phone_number', $phoneNumber)->where('id', '<>', $user->id)->exists()) {
+            Log::notice('Google phone number was not imported because it is already linked to another account.', [
+                'user_id' => $user->id,
+            ]);
+
+            return;
+        }
+
+        $user->phone_number = $phoneNumber;
+        $user->phone_verified_at = null;
+        if (! $user->save()) {
+            Log::warning('Google phone number could not be saved to the user account.', [
+                'user_id' => $user->id,
+            ]);
+        }
+    }
+
+    private function googleRedirectUriForCurrentOrigin(): string
+    {
+        $currentOrigin = strtolower(request()->getSchemeAndHttpHost());
+
+        foreach (config('services.google.redirect_uris', [config('services.google.redirect')]) as $redirectUri) {
+            $parts = parse_url($redirectUri);
+            if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
+                continue;
+            }
+
+            $configuredOrigin = strtolower($parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : ''));
+            if ($configuredOrigin === $currentOrigin && ($parts['path'] ?? '') === '/auth/google/callback') {
+                return $redirectUri;
+            }
+        }
+
+        abort(400, 'Google OAuth redirect URI is not configured for this application address.');
     }
 
     private function userMatchesAudience(User $user, string $audience): bool

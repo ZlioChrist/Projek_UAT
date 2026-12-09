@@ -24,7 +24,6 @@ use App\Http\Controllers\RoasteryController;
 use App\Http\Controllers\SavedController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\TongkronganController;
-use App\Http\Controllers\WhatsAppAuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -52,29 +51,11 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
     Route::get('/auth/google/callback', [SocialAuthController::class, 'callback'])
         ->middleware('throttle:10,1')
         ->name('auth.google.callback');
-    Route::post('/login/whatsapp/request', [WhatsAppAuthController::class, 'requestLoginCode'])
-        ->defaults('audience', 'customer')
-        ->middleware('guest:customer')
-        ->middleware('throttle:5,1')
-        ->name('auth.whatsapp.login.request');
-    Route::post('/login/whatsapp/verify', [WhatsAppAuthController::class, 'verifyLoginCode'])
-        ->middleware('guest:customer')
-        ->middleware('throttle:10,1')
-        ->name('auth.whatsapp.login.verify');
     Route::get('/admin/auth/google/redirect', [SocialAuthController::class, 'redirect'])
         ->defaults('audience', 'admin')
         ->middleware('guest:web')
         ->middleware('throttle:10,1')
         ->name('owner.auth.google.redirect');
-    Route::post('/admin/login/whatsapp/request', [WhatsAppAuthController::class, 'requestLoginCode'])
-        ->defaults('audience', 'admin')
-        ->middleware('guest:web')
-        ->middleware('throttle:5,1')
-        ->name('owner.auth.whatsapp.login.request');
-    Route::post('/admin/login/whatsapp/verify', [WhatsAppAuthController::class, 'verifyLoginCode'])
-        ->middleware('guest:web')
-        ->middleware('throttle:10,1')
-        ->name('owner.auth.whatsapp.login.verify');
     Route::get('/admin/register', [MerchantRegistrationController::class, 'create'])
         ->middleware(['guest:web', 'guest:customer'])
         ->name('merchant-registration.create');
@@ -104,17 +85,6 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
         Route::get('/account', AccountController::class)->name('account');
         Route::get('/account/profile', [CustomerProfileController::class, 'edit'])->name('account.profile.edit');
         Route::patch('/account/profile', [CustomerProfileController::class, 'update'])->name('account.profile.update');
-        Route::get('/account/security/whatsapp', [WhatsAppAuthController::class, 'showPhoneLink'])
-            ->defaults('audience', 'customer')
-            ->name('account.whatsapp.edit');
-        Route::post('/account/security/whatsapp/request', [WhatsAppAuthController::class, 'requestPhoneLinkCode'])
-            ->defaults('audience', 'customer')
-            ->middleware('throttle:5,1')
-            ->name('account.whatsapp.request');
-        Route::post('/account/security/whatsapp/verify', [WhatsAppAuthController::class, 'verifyPhoneLinkCode'])
-            ->defaults('audience', 'customer')
-            ->middleware('throttle:10,1')
-            ->name('account.whatsapp.verify');
         Route::get('/account/feedback', [CustomerFeedbackController::class, 'indexForCustomer'])->name('account.feedback.index');
         Route::get('/account/merchant-application', [MerchantApplicationController::class, 'create'])->name('merchant-applications.create');
         Route::post('/account/merchant-application', [MerchantApplicationController::class, 'store'])->middleware('throttle:5,1')->name('merchant-applications.store');
@@ -160,18 +130,6 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
         Route::get('/orders/{code}/print', [OwnerOrderController::class, 'printReceipt'])->name('orders.print');
         Route::post('/orders/{code}/print/reprint', [OwnerOrderController::class, 'reprint'])->name('orders.reprint');
         Route::post('/print-jobs/{receiptPrintJob}/status', [OwnerOrderController::class, 'updatePrintJob'])->name('print-jobs.status');
-    });
-
-    Route::prefix('admin/security/whatsapp')->name('owner.account.whatsapp.')->middleware('auth:web')->group(function (): void {
-        Route::get('/', [WhatsAppAuthController::class, 'showPhoneLink'])->defaults('audience', 'admin')->name('edit');
-        Route::post('/request', [WhatsAppAuthController::class, 'requestPhoneLinkCode'])
-            ->defaults('audience', 'admin')
-            ->middleware('throttle:5,1')
-            ->name('request');
-        Route::post('/verify', [WhatsAppAuthController::class, 'verifyPhoneLinkCode'])
-            ->defaults('audience', 'admin')
-            ->middleware('throttle:10,1')
-            ->name('verify');
     });
 
     Route::get('/feedback', [CustomerFeedbackController::class, 'create'])->name('feedback.create');

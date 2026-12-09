@@ -95,6 +95,12 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 - Dashboard kedai membatasi pesanan menurut kepemilikan cafe, menyediakan polling status, riwayat, antrean nota, cetak ulang, dan catatan kegagalan cetak.
 - Browser web membuka dialog cetak biasa dan tidak dapat menjamin silent-print/deteksi printer. Cetak termal otomatis memerlukan print bridge lokal yang dikonfigurasi terpisah.
 
+### 11. Login pelanggan dan nomor kontak
+- Pelanggan dapat masuk dengan email dan kata sandi atau akun Google.
+- Saat login Google, aplikasi meminta izin tambahan Google People API untuk membaca nomor telepon profil. Nomor Indonesia diimpor hanya jika pengguna memberi izin, Google menyediakan nomornya, dan akun belum memiliki nomor tersimpan. Nomor yang sudah diisi manual tidak ditimpa.
+- Aktifkan People API di Google Cloud Console dan tambahkan scope `https://www.googleapis.com/auth/user.phonenumbers.read` pada OAuth consent screen. Scope ini dapat memerlukan verifikasi Google sebelum digunakan di produksi.
+- Nomor HP/WhatsApp tetap dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor hanya digunakan sebagai informasi kontak dan tidak diverifikasi; jika Google tidak mengembalikan nomor atau izin ditolak, pengguna dapat mengisinya sendiri.
+
 ---
 
 ## Modern Tech Stack

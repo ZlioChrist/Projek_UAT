@@ -824,6 +824,7 @@ class OrderingUatTest extends TestCase
             ->patch(route('account.profile.update'), [
                 'name' => 'Nama Pelanggan Baru',
                 'email' => 'nama-baru@example.test',
+                'phone_number' => '081234567890',
                 'profile_photo' => UploadedFile::fake()->createWithContent(
                     'avatar.png',
                     base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII='),
@@ -835,6 +836,8 @@ class OrderingUatTest extends TestCase
         $this->customer->refresh();
         $this->assertSame('Nama Pelanggan Baru', $this->customer->name);
         $this->assertSame('nama-baru@example.test', $this->customer->email);
+        $this->assertSame('6281234567890', $this->customer->phone_number);
+        $this->assertNull($this->customer->phone_verified_at);
         $this->assertNotNull($this->customer->profile_photo_path);
         $publicDisk->assertExists($this->customer->profile_photo_path);
 
@@ -854,6 +857,14 @@ class OrderingUatTest extends TestCase
         $this->customer->refresh();
         $this->assertNull($this->customer->profile_photo_path);
         $publicDisk->assertMissing($previousPhotoPath);
+
+        $this->patch(route('account.profile.update'), [
+            'name' => 'Nama Pelanggan Baru',
+            'email' => 'nama-baru@example.test',
+            'phone_number' => '',
+        ])->assertRedirect(route('account.profile.edit'));
+
+        $this->assertNull($this->customer->fresh()->phone_number);
     }
 
     public function test_customer_profile_rejects_non_image_uploads_and_duplicate_email(): void
@@ -874,6 +885,29 @@ class OrderingUatTest extends TestCase
             'name' => 'Nama Tetap',
             'email' => $otherUser->email,
         ])->assertSessionHasErrors('email');
+    }
+
+    public function test_customer_profile_rejects_invalid_or_duplicate_phone_numbers(): void
+    {
+        $otherUser = User::factory()->create(['phone_number' => '6281234567890']);
+
+        $this->actingAs($this->customer, 'customer')
+            ->from(route('account.profile.edit'))
+            ->patch(route('account.profile.update'), [
+                'name' => 'Nama Tetap',
+                'email' => $this->customer->email,
+                'phone_number' => 'nomor-tidak-valid',
+            ])
+            ->assertSessionHasErrors('phone_number');
+
+        $this->patch(route('account.profile.update'), [
+            'name' => 'Nama Tetap',
+            'email' => $this->customer->email,
+            'phone_number' => '+62 812-3456-7890',
+        ])->assertSessionHasErrors('phone_number');
+
+        $this->assertSame('6281234567890', $otherUser->fresh()->phone_number);
+        $this->assertNull($this->customer->fresh()->phone_number);
     }
 
     public function test_public_cafe_catalog_hides_items_without_available_stock(): void

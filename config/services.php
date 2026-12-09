@@ -39,6 +39,10 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL').'/auth/google/callback'),
+        'redirect_uris' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', env('GOOGLE_REDIRECT_URIS', env('GOOGLE_REDIRECT_URI', env('APP_URL').'/auth/google/callback'))),
+        ))),
     ],
 
     'cloudflare' => [
@@ -56,13 +60,6 @@ return [
 
     'osrm' => [
         'url' => env('OSRM_ROUTING_URL', 'https://router.project-osrm.org'),
-    ],
-
-    'meta_whatsapp' => [
-        'access_token' => env('META_WHATSAPP_ACCESS_TOKEN'),
-        'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
-        'otp_template' => env('META_WHATSAPP_OTP_TEMPLATE'),
-        'graph_version' => env('META_WHATSAPP_GRAPH_VERSION', 'v23.0'),
     ],
 
     'wadahngopi' => [

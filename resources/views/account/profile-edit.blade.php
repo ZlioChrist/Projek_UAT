@@ -250,7 +250,7 @@
     <header class="wn-customer-page-header">
         <span class="wn-customer-eyebrow"><i class="ph ph-user-circle" aria-hidden="true"></i> Pengaturan akun</span>
         <h1>Atur profil</h1>
-        <p>Perbarui nama, email, dan foto profil yang tampil di akunmu.</p>
+        <p>Perbarui nama, email, nomor kontak, dan foto profil yang tampil di akunmu.</p>
     </header>
 
     @if(session('status'))
@@ -299,6 +299,11 @@
                 <label>
                     <span>Email</span>
                     <input type="email" name="email" value="{{ old('email', \App\Support\AuthenticatedUser::require()->email) }}" required maxlength="255" autocomplete="email">
+                </label>
+                <label>
+                    <span>Nomor HP / WhatsApp (opsional)</span>
+                    <input type="tel" name="phone_number" value="{{ old('phone_number', \App\Support\AuthenticatedUser::require()->phone_number) }}" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx">
+                    <small>Nomor hanya untuk kontak dan tidak diverifikasi. Bisa diubah atau dikosongkan kapan saja.</small>
                 </label>
             </div>
             <button type="submit" class="wn-account-profile-save"><i class="ph ph-floppy-disk" aria-hidden="true"></i> Simpan profil</button>

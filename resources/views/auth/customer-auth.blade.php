@@ -3,11 +3,6 @@
 @php
     $isRegister = $mode === 'register';
     $googleEnabled = filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
-    $whatsappEnabled = filled(config('services.meta_whatsapp.access_token'))
-        && filled(config('services.meta_whatsapp.phone_number_id'))
-        && filled(config('services.meta_whatsapp.otp_template'));
-    $pendingWhatsAppLogin = session('auth.whatsapp.login');
-    $whatsappPanelOpen = is_array($pendingWhatsAppLogin) || session('whatsapp_login_sent');
 @endphp
 
 @section('title', ($isRegister ? 'Daftar' : 'Masuk').' sebagai Pelanggan - WadahNgopi')
@@ -76,51 +71,13 @@
                                     </button>
                                 @endif
 
-                                @if($whatsappEnabled)
-                                    <button
-                                        class="wn-auth-social-icon wn-auth-whatsapp-icon"
-                                        type="button"
-                                        data-whatsapp-toggle
-                                        aria-label="Masuk dengan WhatsApp"
-                                        aria-controls="login-whatsapp-panel"
-                                        aria-expanded="{{ $whatsappPanelOpen ? 'true' : 'false' }}"
-                                        title="Masuk dengan WhatsApp"
-                                    >
-                                        <i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i>
-                                    </button>
-                                @endif
                             </div>
 
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
+                            @else
+                                <p class="wn-auth-password-hint">Login Google meminta izin tambahan untuk mengisi nomor telepon jika tersedia. Jika tidak ada atau izin ditolak, nomor tetap bisa diisi sendiri di Atur profil.</p>
                             @endunless
-
-                            @if($whatsappEnabled)
-                                <div class="wn-auth-whatsapp-panel" id="login-whatsapp-panel" @if(!$whatsappPanelOpen) hidden @endif>
-                                    @if(session('whatsapp_login_sent'))
-                                        <p class="wn-auth-password-hint" role="status">Jika nomor terverifikasi pada akun, kode akan dikirim dan berlaku 5 menit.</p>
-                                    @endif
-                                    <form method="POST" action="{{ route('auth.whatsapp.login.request') }}" class="wn-auth-form">
-                                        @csrf
-                                        <label class="wn-auth-field" for="login-whatsapp-number">
-                                            Nomor WhatsApp
-                                            <input id="login-whatsapp-number" type="tel" name="phone_number" value="{{ old('phone_number', $pendingWhatsAppLogin['phone'] ?? '') }}" placeholder="08xxxxxxxxxx" required autocomplete="tel">
-                                        </label>
-                                        <button type="submit" class="wn-auth-submit">Kirim kode OTP</button>
-                                    </form>
-                                    @if(is_array($pendingWhatsAppLogin))
-                                        <form method="POST" action="{{ route('auth.whatsapp.login.verify') }}" class="wn-auth-form">
-                                            @csrf
-                                            <label class="wn-auth-field" for="login-whatsapp-code">
-                                                Kode OTP
-                                                <input id="login-whatsapp-code" name="code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="6 digit kode" required autocomplete="one-time-code">
-                                            </label>
-                                            <input type="hidden" name="phone_number" value="{{ $pendingWhatsAppLogin['phone'] }}">
-                                            <button type="submit" class="wn-auth-submit">Verifikasi dan masuk</button>
-                                        </form>
-                                    @endif
-                                </div>
-                            @endif
                         </div>
 
                         <p class="wn-auth-switch">Belum punya akun? <a href="{{ route('register') }}" data-auth-toggle="register">Daftar pelanggan</a></p>
@@ -196,8 +153,6 @@
         if (!page) return;
 
         const panels = Array.from(page.querySelectorAll('[data-auth-panel]'));
-        const whatsappToggle = page.querySelector('[data-whatsapp-toggle]');
-        const whatsappPanel = page.querySelector('#login-whatsapp-panel');
         const modeUrls = {
             login: @json(route('login')),
             register: @json(route('register')),
@@ -224,18 +179,6 @@
                 window.history.pushState({ authMode: mode }, '', target);
             }
         };
-
-        if (whatsappToggle && whatsappPanel) {
-            whatsappToggle.addEventListener('click', () => {
-                const isExpanded = whatsappToggle.getAttribute('aria-expanded') === 'true';
-                whatsappToggle.setAttribute('aria-expanded', String(!isExpanded));
-                whatsappPanel.hidden = isExpanded;
-
-                if (!isExpanded) {
-                    whatsappPanel.querySelector('input')?.focus();
-                }
-            });
-        }
 
         page.querySelectorAll('[data-auth-toggle]').forEach((toggle) => {
             toggle.addEventListener('click', (event) => {
