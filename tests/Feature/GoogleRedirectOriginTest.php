@@ -14,11 +14,12 @@ class GoogleRedirectOriginTest extends TestCase
     {
         $localRedirectUri = 'http://127.0.0.1:8000/auth/google/callback';
         $productionRedirectUri = 'https://wadahngopi.wasmer.app/auth/google/callback';
+        $secondProductionRedirectUri = 'https://wadahngopikedua.wasmer.app/auth/google/callback';
         config([
             'services.google.client_id' => 'client-id',
             'services.google.client_secret' => 'client-secret',
             'services.google.redirect' => $localRedirectUri,
-            'services.google.redirect_uris' => [$localRedirectUri, $productionRedirectUri],
+            'services.google.redirect_uris' => [$localRedirectUri, $productionRedirectUri, $secondProductionRedirectUri],
         ]);
 
         $localProvider = Mockery::mock(GoogleProvider::class);
@@ -35,11 +36,18 @@ class GoogleRedirectOriginTest extends TestCase
             ->with(['https://www.googleapis.com/auth/user.phonenumbers.read'])
             ->andReturnSelf();
         $productionProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
+        $secondProductionProvider = Mockery::mock(GoogleProvider::class);
+        $secondProductionProvider->shouldReceive('redirectUrl')->once()->with($secondProductionRedirectUri)->andReturnSelf();
+        $secondProductionProvider->shouldReceive('scopes')
+            ->once()
+            ->with(['https://www.googleapis.com/auth/user.phonenumbers.read'])
+            ->andReturnSelf();
+        $secondProductionProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
 
         Socialite::shouldReceive('driver')
-            ->twice()
+            ->times(3)
             ->with('google')
-            ->andReturn($localProvider, $productionProvider);
+            ->andReturn($localProvider, $productionProvider, $secondProductionProvider);
 
         $this->get('http://127.0.0.1:8000/auth/google/customer/redirect')
             ->assertRedirect('https://accounts.google.com/oauth')
@@ -48,5 +56,9 @@ class GoogleRedirectOriginTest extends TestCase
         $this->get('https://wadahngopi.wasmer.app/auth/google/customer/redirect')
             ->assertRedirect('https://accounts.google.com/oauth')
             ->assertSessionHas('auth.google.redirect_uri', $productionRedirectUri);
+
+        $this->get('https://wadahngopikedua.wasmer.app/auth/google/customer/redirect')
+            ->assertRedirect('https://accounts.google.com/oauth')
+            ->assertSessionHas('auth.google.redirect_uri', $secondProductionRedirectUri);
     }
 }
