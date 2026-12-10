@@ -203,3 +203,12 @@ Route::middleware(['auth', 'throttle:web'])
 Route::middleware(['auth', 'throttle:web'])
     ->get('/admin/qgis-downloads/{file}', DeveloperQgisDownloadController::class)
     ->name('admin.qgis-downloads.download');
+
+Route::get('/imports-public/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('..', '', $path), '/');
+    $fullPath = storage_path('imports/public/' . $cleanPath);
+
+    abort_unless(is_file($fullPath), 404);
+
+    return response()->file($fullPath);
+})->where('path', '.*');
