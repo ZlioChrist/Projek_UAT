@@ -95,6 +95,26 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 - Dashboard kedai membatasi pesanan menurut kepemilikan cafe, menyediakan polling status, riwayat, antrean nota, cetak ulang, dan catatan kegagalan cetak.
 - Browser web membuka dialog cetak biasa dan tidak dapat menjamin silent-print/deteksi printer. Cetak termal otomatis memerlukan print bridge lokal yang dikonfigurasi terpisah.
 
+## Deploy ke Wasmer dan Penyimpanan Foto
+
+`wasmer.toml` menetapkan `APP_URL` dan callback Google OAuth ke `https://wadahngopi.wasmer.app`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan kredensial bucket sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
+
+Foto katalog yang sudah ada berada di `storage/app/public` dan tidak masuk repository. Untuk mempertahankan foto dan unggahan baru di Wasmer, siapkan bucket Cloudflare R2 dengan akses publik aktif dan isi environment berikut di Wasmer:
+
+| Environment variable | Nilai |
+|:--|:--|
+| `FILESYSTEM_DISK` | `s3` |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | R2 API token credentials |
+| `AWS_DEFAULT_REGION` | `auto` |
+| `AWS_BUCKET` | Nama bucket |
+| `AWS_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
+| `AWS_URL` | URL publik bucket atau custom domain |
+| `AWS_USE_PATH_STYLE_ENDPOINT` | `true` |
+
+Setelah mengisi nilai yang sama di `.env` lokal tanpa membagikannya, jalankan `php artisan storage:sync-public-to-cloud --dry-run` untuk memeriksa jumlah media, lalu `php artisan storage:sync-public-to-cloud` untuk menyalin seluruh foto lokal ke bucket. Jangan jalankan deploy sebelum kredensial bucket dan URL publik siap. Foto kafe, roastery, dan menu kemudian dibuat dari URL disk publik yang terkonfigurasi.
+
+Google OAuth perlu redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. Di Google Cloud Console, pastikan URI tersebut terdaftar dan ubah OAuth consent screen dari **Testing** ke **In production** agar pengguna umum tidak perlu ditambahkan sebagai test users. Aplikasi juga meminta scope People API `user.phonenumbers.read`; mempertahankan impor nomor telepon dapat mewajibkan verifikasi Google. Perubahan status dan verifikasi tersebut harus diselesaikan pada project Google Cloud pemilik OAuth.
+
 ### 11. Login pelanggan dan nomor kontak
 - Pelanggan dapat masuk dengan email dan kata sandi atau akun Google.
 - Saat login Google, aplikasi meminta izin tambahan Google People API untuk membaca nomor telepon profil. Nomor Indonesia diimpor hanya jika pengguna memberi izin, Google menyediakan nomornya, dan akun belum memiliki nomor tersimpan. Nomor yang sudah diisi manual tidak ditimpa.

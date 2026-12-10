@@ -60,7 +60,7 @@
                                                                                                                                                 images: {{ json_encode($galleryImages) }},
                                                                                                                                                 allCategories: {{ json_encode($allCats) }},
                                                                                                                                                 defaultTab: {{ json_encode($defaultTab) }},
-                                                                                                                                                menuImages: {{ json_encode($activeGalleryImages->map(fn($img) => ['url' => str_starts_with($img['image'], 'http') ? $img['image'] : '/storage/' . $img['image'], 'tag' => $img['tag']])->values()) }}
+                                                                                                                                                menuImages: {{ json_encode($activeGalleryImages->map(fn($img) => ['url' => str_starts_with($img['image'], 'http') ? $img['image'] : Storage::disk('public')->url($img['image']), 'tag' => $img['tag']])->values()) }}
                                                                                                                                             })">
 
         {{-- Hero Skeleton (Shown while image loading) --}}
@@ -474,7 +474,7 @@
                                     class="detail-menu-photo-frame relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.08)] group-hover/menu:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.15)] transition-all duration-500 ring-1 ring-black/5">
 
                                     {{-- Image (Smart Crop + Zoom Effect) --}}
-                                    <img src="{{ str_starts_with($img['image'], 'http') ? $img['image'] : '/storage/' . $img['image'] }}"
+                                    <img src="{{ str_starts_with($img['image'], 'http') ? $img['image'] : Storage::disk('public')->url($img['image']) }}"
                                         class="detail-menu-photo-image w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover/menu:scale-105"
                                         alt="{{ $img['tag'] }}" loading="lazy">
 

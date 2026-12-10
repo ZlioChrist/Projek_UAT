@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class Roastery extends Model
 {
@@ -279,7 +280,7 @@ class Roastery extends Model
                     return $cleanImg;
                 }
 
-                return '/storage/'.$cleanImg;
+                return Storage::disk('public')->url($cleanImg);
             })
             ->filter()
             ->values()

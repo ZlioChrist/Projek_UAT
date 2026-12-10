@@ -10,15 +10,15 @@ use Tests\TestCase;
 
 class GoogleRedirectOriginTest extends TestCase
 {
-    public function test_google_redirect_uses_the_callback_for_the_current_local_or_tunnel_origin(): void
+    public function test_google_redirect_uses_the_callback_for_the_current_local_or_production_origin(): void
     {
         $localRedirectUri = 'http://127.0.0.1:8000/auth/google/callback';
-        $tunnelRedirectUri = 'https://wadahngopi-tunnel.example/auth/google/callback';
+        $productionRedirectUri = 'https://wadahngopi.wasmer.app/auth/google/callback';
         config([
             'services.google.client_id' => 'client-id',
             'services.google.client_secret' => 'client-secret',
             'services.google.redirect' => $localRedirectUri,
-            'services.google.redirect_uris' => [$localRedirectUri, $tunnelRedirectUri],
+            'services.google.redirect_uris' => [$localRedirectUri, $productionRedirectUri],
         ]);
 
         $localProvider = Mockery::mock(GoogleProvider::class);
@@ -28,25 +28,25 @@ class GoogleRedirectOriginTest extends TestCase
             ->with(['https://www.googleapis.com/auth/user.phonenumbers.read'])
             ->andReturnSelf();
         $localProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
-        $tunnelProvider = Mockery::mock(GoogleProvider::class);
-        $tunnelProvider->shouldReceive('redirectUrl')->once()->with($tunnelRedirectUri)->andReturnSelf();
-        $tunnelProvider->shouldReceive('scopes')
+        $productionProvider = Mockery::mock(GoogleProvider::class);
+        $productionProvider->shouldReceive('redirectUrl')->once()->with($productionRedirectUri)->andReturnSelf();
+        $productionProvider->shouldReceive('scopes')
             ->once()
             ->with(['https://www.googleapis.com/auth/user.phonenumbers.read'])
             ->andReturnSelf();
-        $tunnelProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
+        $productionProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
 
         Socialite::shouldReceive('driver')
             ->twice()
             ->with('google')
-            ->andReturn($localProvider, $tunnelProvider);
+            ->andReturn($localProvider, $productionProvider);
 
         $this->get('http://127.0.0.1:8000/auth/google/customer/redirect')
             ->assertRedirect('https://accounts.google.com/oauth')
             ->assertSessionHas('auth.google.redirect_uri', $localRedirectUri);
 
-        $this->get('https://wadahngopi-tunnel.example/auth/google/customer/redirect')
+        $this->get('https://wadahngopi.wasmer.app/auth/google/customer/redirect')
             ->assertRedirect('https://accounts.google.com/oauth')
-            ->assertSessionHas('auth.google.redirect_uri', $tunnelRedirectUri);
+            ->assertSessionHas('auth.google.redirect_uri', $productionRedirectUri);
     }
 }
