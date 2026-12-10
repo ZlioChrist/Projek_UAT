@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminProfilePhotoController;
+use App\Http\Controllers\AiPromptPreviewController;
 use App\Http\Controllers\Api\BookmarkController;
 use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\VibeController;
@@ -12,7 +13,6 @@ use App\Http\Controllers\CustomerFeedbackController;
 use App\Http\Controllers\CustomerProfileController;
 use App\Http\Controllers\DeveloperQgisDownloadController;
 use App\Http\Controllers\ExploreController;
-use App\Http\Controllers\AiPromptPreviewController;
 use App\Http\Controllers\GeminiChatImageController;
 use App\Http\Controllers\InformationController;
 use App\Http\Controllers\MerchantApplicationController;
@@ -25,6 +25,7 @@ use App\Http\Controllers\SavedController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\TongkronganController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 
 // Public routes with rate limiting
@@ -204,9 +205,19 @@ Route::middleware(['auth', 'throttle:web'])
     ->get('/admin/qgis-downloads/{file}', DeveloperQgisDownloadController::class)
     ->name('admin.qgis-downloads.download');
 
-use Illuminate\Support\Facades\Response;
-
 Route::middleware(['throttle:web'])->group(function () {
+    Route::get('/imports-public/{path}', function (string $path) {
+        $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+        if (str_contains($cleanPath, '..')) {
+            abort(404);
+        }
+
+        $fullPath = storage_path('imports/public/' . $cleanPath);
+        abort_unless(is_file($fullPath), 404);
+
+        return Response::file($fullPath);
+    })->where('path', '.*');
+
     Route::get('/storage/{path}', function (string $path) {
         $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
         if (str_contains($cleanPath, '..')) {
