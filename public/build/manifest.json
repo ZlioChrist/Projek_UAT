@@ -1,0 +1,59 @@
+{
+  "_bootstrap-pwXO6Gzd.js": {
+    "file": "assets/bootstrap-pwXO6Gzd.js",
+    "name": "bootstrap"
+  },
+  "node_modules/leaflet/dist/images/layers-2x.png": {
+    "file": "assets/layers-2x-Bpkbi35X.png",
+    "src": "node_modules/leaflet/dist/images/layers-2x.png"
+  },
+  "node_modules/leaflet/dist/images/layers.png": {
+    "file": "assets/layers-BWBAp2CZ.png",
+    "src": "node_modules/leaflet/dist/images/layers.png"
+  },
+  "node_modules/leaflet/dist/images/marker-icon.png": {
+    "file": "assets/marker-icon-hN30_KVU.png",
+    "src": "node_modules/leaflet/dist/images/marker-icon.png"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DUk73Mdt.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-niqUNVhp.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_bootstrap-pwXO6Gzd.js"
+    ]
+  },
+  "resources/js/app.jsx": {
+    "file": "assets/app-CXETQMBv.js",
+    "name": "app",
+    "src": "resources/js/app.jsx",
+    "isEntry": true,
+    "imports": [
+      "_bootstrap-pwXO6Gzd.js"
+    ]
+  },
+  "resources/js/cafe-map.js": {
+    "file": "assets/cafe-map-BLNFotOe.js",
+    "name": "cafe-map",
+    "src": "resources/js/cafe-map.js",
+    "isEntry": true,
+    "css": [
+      "assets/cafe-map-CzFjJOdm.css"
+    ],
+    "assets": [
+      "assets/layers-BWBAp2CZ.png",
+      "assets/layers-2x-Bpkbi35X.png",
+      "assets/marker-icon-hN30_KVU.png"
+    ]
+  }
+}
