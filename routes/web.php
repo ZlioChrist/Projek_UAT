@@ -203,3 +203,42 @@ Route::middleware(['auth', 'throttle:web'])
 Route::middleware(['auth', 'throttle:web'])
     ->get('/admin/qgis-downloads/{file}', DeveloperQgisDownloadController::class)
     ->name('admin.qgis-downloads.download');
+
+use Illuminate\Support\Facades\Response;
+
+Route::middleware(['throttle:web'])->group(function () {
+    Route::get('/storage/{path}', function (string $path) {
+        $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+        if (str_contains($cleanPath, '..')) {
+            abort(404);
+        }
+
+        $candidates = [
+            storage_path('app/public/' . $cleanPath),
+            storage_path($cleanPath),
+            storage_path('imports/public/' . $cleanPath),
+        ];
+
+        foreach ($candidates as $file) {
+            if (is_file($file)) {
+                return Response::file($file);
+            }
+        }
+
+        abort(404);
+    })->where('path', '.*');
+
+    Route::get('/{path}', function (string $path) {
+        $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+        if (str_contains($cleanPath, '..')) {
+            abort(404);
+        }
+
+        $fullPath = public_path($cleanPath);
+        if (is_file($fullPath)) {
+            return Response::file($fullPath);
+        }
+
+        abort(404);
+    })->where('path', '.*\.(png|jpe?g|webp|gif|svg|ico|css|js|woff2?|ttf|eot)$');
+});
