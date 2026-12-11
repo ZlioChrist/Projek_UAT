@@ -61,6 +61,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('payment-proof', function (Request $request) {
+            $identity = $request->user('customer')?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(10)->by('payment-proof:'.$identity);
+        });
+
         // API rate limiting (if needed in future)
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(30)->by($request->ip());

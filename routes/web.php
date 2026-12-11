@@ -108,7 +108,7 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
     });
 
     Route::get('/orders/{code}/status', [OrderController::class, 'status'])->middleware('throttle:60,1')->name('orders.status');
-    Route::post('/orders/{code}/payment', [OrderController::class, 'submitPayment'])->middleware('throttle:10,1')->name('orders.payment.submit');
+    Route::post('/orders/{code}/payment', [OrderController::class, 'submitPayment'])->middleware('throttle:payment-proof')->name('orders.payment.submit');
     Route::post('/orders/{code}/confirm-received', [OrderController::class, 'confirmReceived'])
         ->middleware(['auth:customer', 'throttle:10,1'])
         ->name('orders.confirm-received');

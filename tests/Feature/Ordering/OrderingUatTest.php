@@ -17,6 +17,7 @@ use Database\Seeders\OrderingUatSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -92,6 +93,10 @@ class OrderingUatTest extends TestCase
             ->assertSee($order->display_code);
 
         Storage::fake('local');
+        $legacyLimiterKey = sha1((string) $this->customer->id);
+        Cache::put($legacyLimiterKey, 10, 60);
+        Cache::put($legacyLimiterKey.':timer', PHP_INT_MAX, 60);
+
         $this->post(route('orders.payment.submit', $order->public_code), [
             'proof' => UploadedFile::fake()->create('proof.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('orders.show', $order->public_code));
