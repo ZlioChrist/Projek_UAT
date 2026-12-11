@@ -122,6 +122,9 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
         Route::post('/pickup', [OwnerOrderController::class, 'pickup'])->middleware('throttle:20,1')->name('orders.pickup');
         Route::get('/orders/{code}', [OwnerOrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{code}/confirm-payment', [OwnerOrderController::class, 'confirmPayment'])->name('orders.confirm-payment');
+        Route::post('/orders/{code}/request-replacement-proof', [OwnerOrderController::class, 'requestReplacementProof'])
+            ->middleware('throttle:10,1')
+            ->name('orders.request-replacement-proof');
         Route::post('/orders/{code}/confirm-cash-payment', [OwnerOrderController::class, 'confirmCashPayment'])->name('orders.confirm-cash-payment');
         Route::post('/orders/{code}/reject-payment', [OwnerOrderController::class, 'rejectPayment'])->name('orders.reject-payment');
         Route::post('/orders/{code}/delivery-fee', [OwnerOrderController::class, 'setDeliveryFee'])->name('orders.delivery-fee');

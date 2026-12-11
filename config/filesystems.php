@@ -63,6 +63,13 @@ return [
             'report' => false,
         ],
 
+        'payment_proofs' => [
+            'driver' => 'local',
+            'root' => env('PAYMENT_PROOF_STORAGE_PATH', storage_path('app/private')),
+            'throw' => true,
+            'report' => true,
+        ],
+
         'public' => $publicDisk,
 
         'cloudinary' => [

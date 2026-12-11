@@ -266,8 +266,8 @@ class OrderingUatTest extends TestCase
     {
         $service = app(OrderService::class);
         $order = $service->placeOrder($this->cafe, [$this->menuItem->id => 1], 'Guest Pickup', null, $this->customer->id);
-        Storage::fake('local');
-        Storage::disk('local')->put('payment-proofs/test.pdf', 'test-proof');
+        Storage::fake('payment_proofs');
+        Storage::disk('payment_proofs')->put('payment-proofs/test.pdf', 'test-proof');
         $service->submitPayment($order, 'payment-proofs/test.pdf');
         $order = $service->confirmPayment($order->fresh(), $this->owner);
 

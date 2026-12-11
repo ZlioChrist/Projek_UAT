@@ -40,6 +40,7 @@ class OrderingUatTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(ValidateCsrfToken::class);
         Storage::fake('public');
+        Storage::fake('payment_proofs');
         Storage::disk('public')->put('cafes/payment-qr/uat-default.png', 'SIMULASI');
         $this->owner = User::factory()->create(['role' => 'admin']);
         $this->customer = User::factory()->create(['role' => 'user']);
@@ -111,6 +112,10 @@ class OrderingUatTest extends TestCase
             'payment' => 'Bukti pembayaran sudah diterima dan sedang diperiksa kedai. Tidak perlu mengirim ulang.',
         ]);
         $this->assertDatabaseCount('order_payments', 1);
+        $payment = $order->payments()->firstOrFail();
+        $this->actingAs($this->owner, 'web')
+            ->get(route('owner.orders.payment-proof', [$order->public_code, $payment->id]))
+            ->assertOk();
         $this->travel(20)->minutes();
         $this->assertSame(0, app(OrderService::class)->expireDueOrders(), 'Submitted payments stay reserved while the cafe reviews them.');
         $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $order->fresh()->status);
@@ -139,6 +144,56 @@ class OrderingUatTest extends TestCase
             ->assertSessionHasErrors('payment');
         $this->assertSame(3, $this->menuItem->fresh()->stock, 'A duplicate confirmation must not decrement inventory again.');
         $this->assertSame(1, ReceiptPrintJob::where('order_id', $order->id)->where('kind', 'automatic')->count());
+    }
+
+    public function test_missing_payment_proof_can_be_reuploaded_without_releasing_reserved_stock(): void
+    {
+        $order = app(OrderService::class)->placeOrder(
+            $this->cafe,
+            [$this->menuItem->id => 1],
+            'Pembeli Unggah Ulang',
+            null,
+            $this->customer->id,
+            null,
+            (string) Str::uuid(),
+            'transfer',
+        );
+
+        $this->actingAs($this->customer, 'customer')
+            ->post(route('orders.payment.submit', $order->public_code), [
+                'proof' => UploadedFile::fake()->create('receipt.pdf', 20, 'application/pdf'),
+            ])
+            ->assertRedirect(route('orders.show', $order->public_code));
+
+        $payment = $order->payments()->firstOrFail();
+        Storage::disk('payment_proofs')->delete($payment->proof_path);
+
+        $this->actingAs($this->owner, 'web')
+            ->get(route('owner.orders.show', $order->public_code))
+            ->assertOk()
+            ->assertSee('owner-payment-review', false)
+            ->assertSee('Buka unggah ulang bukti');
+
+        $this->post(route('owner.orders.request-replacement-proof', $order->public_code))
+            ->assertRedirect(route('owner.orders.show', $order->public_code));
+
+        $this->assertSame(Order::STATUS_AWAITING_PAYMENT, $order->fresh()->status);
+        $this->assertSame(1, $this->menuItem->fresh()->reserved_stock);
+        $this->assertSame(5, $this->menuItem->fresh()->stock);
+        $this->assertSame('rejected', $payment->fresh()->status);
+
+        $this->actingAs($this->customer, 'customer')
+            ->get(route('orders.show', $order->public_code))
+            ->assertOk()
+            ->assertSee('Bukti pembayaran perlu diunggah ulang');
+
+        $this->post(route('orders.payment.submit', $order->public_code), [
+            'proof' => UploadedFile::fake()->create('receipt-copy.pdf', 20, 'application/pdf'),
+        ])->assertRedirect(route('orders.show', $order->public_code));
+
+        $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $order->fresh()->status);
+        $this->assertDatabaseCount('order_payments', 2);
+        $this->assertSame(1, $this->menuItem->fresh()->reserved_stock);
     }
 
     public function test_transfer_checkout_does_not_require_a_sender_bank_selection(): void
@@ -1280,8 +1335,8 @@ class OrderingUatTest extends TestCase
         $service = app(OrderService::class);
         $this->cafe->update(['whatsapp_number' => '08123456789']);
         $order = $service->placeOrder($this->cafe, [$this->menuItem->id => 1], 'Guest Pickup', null, $this->customer->id);
-        Storage::fake('local');
-        Storage::disk('local')->put('payment-proofs/test.pdf', 'test-proof');
+        Storage::fake('payment_proofs');
+        Storage::disk('payment_proofs')->put('payment-proofs/test.pdf', 'test-proof');
         $service->submitPayment($order, 'payment-proofs/test.pdf');
         $order = $service->confirmPayment($order->fresh(), $this->owner);
 

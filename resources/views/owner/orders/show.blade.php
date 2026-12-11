@@ -104,6 +104,16 @@
                         </button>
                     </form>
                 </div>
+                @if($canRequestReplacementProof)
+                    <div class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                        <p class="font-bold">File bukti pembayaran tidak ditemukan di penyimpanan.</p>
+                        <p class="mt-1">Minta pelanggan mengunggah kembali bukti transaksi yang sama. Jangan meminta pelanggan membayar ulang.</p>
+                        <form method="POST" action="{{ route('owner.orders.request-replacement-proof', $order->public_code) }}" class="mt-3">
+                            @csrf
+                            <button class="owner-order-action owner-order-action--cancel" type="submit">Buka unggah ulang bukti</button>
+                        </form>
+                    </div>
+                @endif
             </section>
         @endif
         @if($order->status === \App\Models\Order::STATUS_AWAITING_PAYMENT && $order->payment_method === 'cash')

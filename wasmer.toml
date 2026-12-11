@@ -12,6 +12,7 @@ APP_DEBUG = "false"
 APP_URL = "https://wadahngopi.wasmer.app"
 FILESYSTEM_DISK = "local"
 CATALOG_MEDIA_DISK = "cloudinary"
+PAYMENT_PROOF_STORAGE_PATH = "/var/lib/data"
 GOOGLE_REDIRECT_URI = "https://wadahngopi.wasmer.app/auth/google/callback"
 GOOGLE_REDIRECT_URIS = "https://wadahngopi.wasmer.app/auth/google/callback"
 

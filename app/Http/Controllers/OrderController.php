@@ -513,8 +513,8 @@ class OrderController extends Controller
             ]);
         }
 
-        $path = $request->file('proof')->store('payment-proofs', 'local');
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        $path = $request->file('proof')->store('payment-proofs', 'payment_proofs');
+        if (! $path || ! Storage::disk('payment_proofs')->exists($path)) {
             throw ValidationException::withMessages([
                 'proof' => 'Bukti pembayaran gagal disimpan. Silakan coba unggah kembali.',
             ]);
@@ -523,7 +523,7 @@ class OrderController extends Controller
         try {
             $orders->submitPayment($order, $path, $order->payment_method);
         } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($path);
+            Storage::disk('payment_proofs')->delete($path);
             throw $exception;
         }
 

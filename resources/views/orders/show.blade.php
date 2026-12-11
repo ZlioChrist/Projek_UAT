@@ -51,6 +51,12 @@
         </div>
         @if($order->customer_note)<p class="mt-3 text-sm text-slate-500">Catatan: {{ $order->customer_note }}</p>@endif
 
+        @if($order->status === \App\Models\Order::STATUS_AWAITING_PAYMENT && $order->payment_status === 'rejected')
+            <div role="status" class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                Bukti pembayaran perlu diunggah ulang. Unggah bukti transaksi yang sama; jika pembayaran sudah berhasil, jangan membayar lagi.
+            </div>
+        @endif
+
         @if($order->status === \App\Models\Order::STATUS_AWAITING_PAYMENT && $order->payment_method === 'cash')
             <div class="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-5">
                 <h2 class="text-lg font-black text-[#2C1810]">Bayar tunai di {{ $order->shop_name }}</h2>

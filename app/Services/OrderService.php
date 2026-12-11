@@ -46,6 +46,21 @@ class OrderService
         return in_array($method, $this->availablePaymentMethods($shop), true);
     }
 
+    public function paymentProofDisk(?string $proofPath): ?string
+    {
+        if (! $proofPath) {
+            return null;
+        }
+
+        foreach (['payment_proofs', 'local'] as $disk) {
+            if (Storage::disk($disk)->exists($proofPath)) {
+                return $disk;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Create an unpaid pickup order and reserve its stock atomically.
      * Stock is not consumed until a cafe confirms payment.
@@ -320,7 +335,7 @@ class OrderService
         string $proofPath,
         ?string $paymentMethod = null,
     ): OrderPayment {
-        if ($proofPath === '' || ! Storage::disk('local')->exists($proofPath)) {
+        if ($proofPath === '' || ! $this->paymentProofDisk($proofPath)) {
             throw ValidationException::withMessages(['proof' => 'Bukti pembayaran wajib diunggah sebelum pembayaran dikirim.']);
         }
 
@@ -641,11 +656,53 @@ class OrderService
         }, 3);
     }
 
+    public function requestReplacementProof(Order $order, User $actor): Order
+    {
+        return DB::transaction(function () use ($order, $actor): Order {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if (
+                $locked->status !== Order::STATUS_PENDING_VERIFICATION
+                || ! in_array($locked->payment_method, ['qris', 'transfer'], true)
+            ) {
+                throw ValidationException::withMessages(['payment' => 'Pesanan ini tidak dapat meminta unggah ulang bukti.']);
+            }
+
+            $payment = $locked->payments()->where('status', 'submitted')->latest('id')->lockForUpdate()->first();
+            if (! $payment) {
+                throw ValidationException::withMessages(['payment' => 'Tidak ada bukti pembayaran yang menunggu pemeriksaan.']);
+            }
+            if ($this->paymentProofDisk($payment->proof_path)) {
+                throw ValidationException::withMessages(['payment' => 'Bukti pembayaran masih tersedia dan dapat dibuka.']);
+            }
+
+            $payment->status = 'rejected';
+            $payment->verified_by = $actor->id;
+            $payment->verified_at = now();
+            $payment->rejection_reason = 'File bukti tidak tersedia pada penyimpanan; pelanggan diminta mengunggah ulang bukti yang sama.';
+            $payment->save();
+
+            $from = $locked->status;
+            $locked->status = Order::STATUS_AWAITING_PAYMENT;
+            $locked->payment_status = 'rejected';
+            $locked->payment_expires_at = now()->addMinutes((int) config('payment.reservation_minutes', 15));
+            $locked->save();
+            $this->recordStatus(
+                $locked,
+                $from,
+                $locked->status,
+                $actor->id,
+                'Bukti pembayaran tidak tersedia; pelanggan diminta mengunggah ulang bukti yang sama tanpa membayar kembali.',
+            );
+
+            return $locked->fresh(['cafe', 'roastery', 'items', 'payments']);
+        }, 3);
+    }
+
     private function completePayment(Order $order, OrderPayment $payment, User $actor): Order
     {
         if (
             in_array($order->payment_method, ['qris', 'transfer'], true)
-            && (! $payment->proof_path || ! Storage::disk('local')->exists($payment->proof_path))
+            && ! $this->paymentProofDisk($payment->proof_path)
         ) {
             throw ValidationException::withMessages(['payment' => 'Bukti pembayaran tidak tersedia. Pembayaran tidak dapat dikonfirmasi.']);
         }

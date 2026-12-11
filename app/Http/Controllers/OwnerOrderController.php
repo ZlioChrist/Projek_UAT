@@ -45,8 +45,12 @@ class OwnerOrderController extends Controller
         $service->completeUnconfirmedOrders();
         $order = $this->scopedOrder($request, $code);
         $order->load(['cafe', 'roastery', 'items', 'payments' => fn ($q) => $q->latest('id'), 'statusHistories', 'printJobs']);
+        $submittedPayment = $order->payments->first(fn ($payment) => $payment->status === 'submitted');
+        $canRequestReplacementProof = $order->status === Order::STATUS_PENDING_VERIFICATION
+            && $submittedPayment !== null
+            && $service->paymentProofDisk($submittedPayment->proof_path) === null;
 
-        return view('owner.orders.show', compact('order'));
+        return view('owner.orders.show', compact('order', 'canRequestReplacementProof'));
     }
 
     public function confirmPayment(Request $request, string $code, OrderService $service): RedirectResponse
@@ -76,6 +80,17 @@ class OwnerOrderController extends Controller
             : 'Bukti ditolak. Pembeli dapat mengirim bukti pembayaran yang benar.';
 
         return redirect()->route('owner.orders.show', $code)->with('status', $message);
+    }
+
+    public function requestReplacementProof(Request $request, string $code, OrderService $service): RedirectResponse
+    {
+        $order = $this->scopedOrder($request, $code);
+        $service->requestReplacementProof($order, $request->user());
+
+        return redirect()->route('owner.orders.show', $code)->with(
+            'status',
+            'Bukti lama tidak tersedia. Pesanan dibuka kembali agar pelanggan dapat mengunggah bukti yang sama; pelanggan tidak perlu membayar ulang.',
+        );
     }
 
     public function setDeliveryFee(Request $request, string $code, OrderService $service): RedirectResponse
@@ -138,13 +153,14 @@ class OwnerOrderController extends Controller
         return redirect()->route('owner.orders.show', $code)->with('status', 'Pesanan dibatalkan dan reservasi stok dilepas.');
     }
 
-    public function proof(Request $request, string $code, int $paymentId)
+    public function proof(Request $request, string $code, int $paymentId, OrderService $service)
     {
         $order = $this->scopedOrder($request, $code);
         $payment = $order->payments()->findOrFail($paymentId);
-        abort_unless($payment->proof_path && Storage::disk('local')->exists($payment->proof_path), 404);
+        $disk = $service->paymentProofDisk($payment->proof_path);
+        abort_unless($disk, 404);
 
-        return Storage::disk('local')->download($payment->proof_path);
+        return Storage::disk($disk)->download($payment->proof_path);
     }
 
     public function printReceipt(Request $request, string $code): View

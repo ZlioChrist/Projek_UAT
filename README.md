@@ -107,6 +107,7 @@ Buat akun Cloudinary Free melalui [formulir pendaftaran](https://cloudinary.com/
 |:--|:--|
 | `FILESYSTEM_DISK` | `local` |
 | `CATALOG_MEDIA_DISK` | `cloudinary` |
+| `PAYMENT_PROOF_STORAGE_PATH` | `/var/lib/data` |
 | `CLOUDINARY_CLOUD_NAME` | Cloud name dari Cloudinary Console |
 | `CLOUDINARY_API_KEY` | API Key dari Cloudinary Console |
 | `CLOUDINARY_API_SECRET` | API Secret dari Cloudinary Console; tandai sebagai rahasia |
@@ -119,7 +120,7 @@ php artisan storage:sync-catalog-media-to-cloudinary --dry-run --additional-medi
 php artisan storage:sync-catalog-media-to-cloudinary --additional-media-only
 ```
 
-Opsi `--additional-media-only` menyinkronkan foto profil, QR pembayaran, dan gambar demo tanpa mengunggah ulang katalog yang sudah ada. Hapus opsi itu untuk menyinkronkan seluruh gambar publik di `cafes`, `roasteries`, `menu-items`, `imports/public`, `profile-photos`, `payment-qrs`, dan `uat-demo`; QR cafe di `cafes/payment-qr` juga disertakan. Folder bukti pembayaran `order-proofs` tetap dikecualikan agar tidak dibagikan sebagai aset publik. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
+Opsi `--additional-media-only` menyinkronkan foto profil, QR pembayaran, dan gambar demo tanpa mengunggah ulang katalog yang sudah ada. Hapus opsi itu untuk menyinkronkan seluruh gambar publik di `cafes`, `roasteries`, `menu-items`, `imports/public`, `profile-photos`, `payment-qrs`, dan `uat-demo`; QR cafe di `cafes/payment-qr` juga disertakan. Bukti pembayaran di `payment-proofs` tetap privat dan dikecualikan dari sinkronisasi aset publik. Pada Wasmer, mount persistent volume 1 GB di `/var/lib/data`; kapasitas 1 GB termasuk paket Hobby Free. `PAYMENT_PROOF_STORAGE_PATH` mengarahkan disk bukti pembayaran ke volume tersebut agar file tetap tersedia setelah deployment atau perpindahan instance. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
 
 Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Login hanya meminta scope dasar `openid`, `profile`, dan `email`; nomor telepon diisi sendiri melalui Atur Profil. Google Cloud Console harus diubah oleh pemilik project OAuth.
 
