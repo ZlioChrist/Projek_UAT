@@ -1,6 +1,6 @@
 # WadahNgopi — Aplikasi Android & iOS (Flutter WebView)
 
-Modul 3 UAT: wadahngopi.com dikemas menjadi aplikasi seluler. Aplikasi membuka situs layar penuh
+Modul 3 UAT: `https://wadahngopi.wasmer.app` dikemas menjadi aplikasi seluler. Aplikasi membuka situs layar penuh
 tanpa address bar, mendukung unggah bukti bayar, GPS (check-in/kafe terdekat),
 mikrofon (pencarian suara), tarik-untuk-muat-ulang, tombol kembali Android, layar
 offline, dan **push notification lewat Firebase Cloud Messaging (FCM) di Android**.
@@ -47,16 +47,8 @@ flutter build apk --release
 ```
 
 Hasilnya: `build\app\outputs\flutter-apk\app-release.apk`. Salin ke ponsel lalu pasang
-(izinkan "instal dari sumber ini" saat diminta). Secara default aplikasi membuka
-`https://wadahngopi.com`. Untuk APK UAT yang sementara memakai tunnel HTTPS, berikan
-alamat tunnel saat build:
-
-```powershell
-flutter build apk --release --dart-define=BASE_URL=https://alamat-tunnel-anda
-```
-
-Alamat tunnel akan tertanam di APK; jika alamat tunnel berubah atau tunnel berhenti,
-APK tidak dapat mengakses server sampai dibuild ulang dengan alamat yang aktif.
+(izinkan "instal dari sumber ini" saat diminta). APK langsung membuka
+`https://wadahngopi.wasmer.app`; build rilis tidak memerlukan tunnel atau `--dart-define`.
 
 Tanpa `android/key.properties`, APK rilis ditandatangani kunci debug — cukup untuk UAT/sideload.
 Untuk Play Store, buat keystore dan `android/key.properties`:
@@ -74,7 +66,7 @@ Proyek iOS sudah disiapkan, tetapi build dan penandatanganan iOS hanya dapat dil
 dengan Xcode. Untuk membagikan aplikasi, diperlukan Apple Developer account dan distribusi melalui
 App Store atau TestFlight; pemasangan publik langsung dari website seperti APK Android tidak didukung.
 
-Pengguna iPhone/iPad sudah dapat menambahkan versi web WadahNgopi dari Safari: buka `wadahngopi.com`,
+Pengguna iPhone/iPad sudah dapat menambahkan versi web WadahNgopi dari Safari: buka `wadahngopi.wasmer.app`,
 ketuk **Bagikan → Tambahkan ke Layar Utama**. Ini adalah web app, bukan aplikasi native iOS.
 
 1. Di Mac, buka `ios/Runner.xcworkspace` di Xcode.
@@ -84,7 +76,7 @@ ketuk **Bagikan → Tambahkan ke Layar Utama**. Ini adalah web app, bukan aplika
 
    ```sh
    flutter pub get
-   flutter build ipa --release --dart-define=BASE_URL=https://wadahngopi.com
+   flutter build ipa --release
    ```
 
 4. Unggah hasil IPA ke App Store Connect melalui Xcode/Transporter, lalu rilis lewat App Store atau
@@ -101,8 +93,8 @@ php artisan serve --host=0.0.0.0 --port=8000
 flutter run --dart-define=BASE_URL=http://192.168.1.10:8000
 ```
 
-Build **debug** untuk pengujian lokal dapat memakai `http://`; build **release** gunakan
-alamat HTTPS (misalnya URL tunnel sementara atau domain hosting).
+Build **debug** untuk pengujian lokal dapat memakai `http://`; build **release** secara default
+menggunakan `https://wadahngopi.wasmer.app`.
 Push di APK (FCM) tetap jalan walau server lokal, selama server bisa menghubungi internet.
 
 ## 6. Alur notifikasi di APK

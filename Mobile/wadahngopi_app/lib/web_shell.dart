@@ -9,7 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'config.dart';
 import 'push_service.dart';
 
-/// Layar utama: wadahngopi.com tampil layar penuh tanpa address bar.
+/// Layar utama: situs WadahNgopi tampil layar penuh tanpa address bar.
 class WebShell extends StatefulWidget {
   const WebShell({super.key});
 

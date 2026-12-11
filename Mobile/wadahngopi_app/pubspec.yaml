@@ -1,5 +1,5 @@
 name: wadahngopi
-description: "Aplikasi Android WadahNgopi — membungkus wadahngopi.com (PWA) dalam WebView dengan push notification FCM."
+description: "Aplikasi Android WadahNgopi — membungkus wadahngopi.wasmer.app dalam WebView dengan push notification FCM."
 publish_to: 'none'
 
 # versionName+versionCode. Naikkan angka setelah tanda + setiap merilis APK baru.

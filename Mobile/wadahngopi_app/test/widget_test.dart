@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wadahngopi/config.dart';
 
 void main() {
-  test('alamat default aplikasi menggunakan situs WadahNgopi resmi', () {
-    expect(AppConfig.baseUrl, 'https://wadahngopi.com');
+  test('alamat default aplikasi menggunakan hosting Wasmer', () {
+    expect(AppConfig.baseUrl, 'https://wadahngopi.wasmer.app');
   });
 
   test('URL notifikasi hanya membuka halaman wadahngopi', () {

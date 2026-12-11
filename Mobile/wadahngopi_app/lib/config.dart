@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 /// Konfigurasi aplikasi. Alamat situs bisa diganti saat build tanpa mengubah kode:
 ///
-///   flutter build apk --release --dart-define=BASE_URL=https://alamat-tunnel-anda
 ///   flutter run --dart-define=BASE_URL=http://192.168.1.10:8000   (uji lokal, build debug)
 class AppConfig {
   AppConfig._();
 
   static const String baseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'https://wadahngopi.com',
+    defaultValue: 'https://wadahngopi.wasmer.app',
   );
 
   /// Penanda platform-agnostik agar website mengenali aplikasi dari User-Agent.
