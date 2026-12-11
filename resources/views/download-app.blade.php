@@ -47,7 +47,7 @@
                     </p>
                     <p class="wn-download-meta">Android 7.0 ke atas <span aria-hidden="true">·</span> APK sekitar 44 MB <span aria-hidden="true">·</span> versi 1.0.0+4</p>
 
-                    <a class="wn-download-button" href="{{ asset('downloads/wadahngopi.apk') }}?v={{ filemtime(public_path('downloads/wadahngopi.apk')) }}" download="WadahNgopi.apk">
+                    <a class="wn-download-button" href="https://raw.githubusercontent.com/ZlioChrist/Projek_UAT/main/public/downloads/wadahngopi.apk" download="WadahNgopi.apk">
                         <i class="ph-bold ph-download-simple" aria-hidden="true"></i>
                         Unduh aplikasi Android
                     </a>

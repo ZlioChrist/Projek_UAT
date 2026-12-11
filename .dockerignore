@@ -2,6 +2,7 @@ Mobile/
 QGIS/
 scraper/
 docs/
+public/downloads/*.apk
 tests/
 *.sql
 *.zip
