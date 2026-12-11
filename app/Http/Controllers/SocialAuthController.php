@@ -29,7 +29,7 @@ class SocialAuthController extends Controller
 
         return Socialite::driver('google')
             ->redirectUrl($redirectUri)
-            ->scopes([GooglePhoneNumberService::PHONE_NUMBER_SCOPE])
+            ->scopes(['openid', 'profile', 'email'])
             ->redirect();
     }
 

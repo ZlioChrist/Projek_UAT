@@ -76,7 +76,7 @@
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
                             @else
-                                <p class="wn-auth-password-hint">Login Google meminta izin tambahan untuk mengisi nomor telepon jika tersedia. Jika tidak ada atau izin ditolak, nomor tetap bisa diisi sendiri di Atur profil.</p>
+                                <p class="wn-auth-password-hint">Login Google hanya meminta akses dasar untuk nama, email, dan foto profil. Nomor telepon bisa diisi sendiri di Atur profil.</p>
                             @endunless
                         </div>
 

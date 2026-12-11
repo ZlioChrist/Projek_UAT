@@ -12,7 +12,7 @@ APP_DEBUG = "false"
 APP_URL = "https://wadahngopi.wasmer.app"
 FILESYSTEM_DISK = "s3"
 GOOGLE_REDIRECT_URI = "https://wadahngopi.wasmer.app/auth/google/callback"
-GOOGLE_REDIRECT_URIS = "https://wadahngopi.wasmer.app/auth/google/callback,https://wadahngopikedua.wasmer.app/auth/google/callback"
+GOOGLE_REDIRECT_URIS = "https://wadahngopi.wasmer.app/auth/google/callback"
 
 [deployment]
 after_deploy = "php artisan migrate --force && php artisan storage:link --force"

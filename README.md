@@ -97,7 +97,7 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 ## Deploy ke Wasmer dan Penyimpanan Foto
 
-`wasmer.toml` menetapkan `APP_URL` dan callback default ke `https://wadahngopi.wasmer.app`; allowlist callback mencakup `wadahngopi.wasmer.app` dan `wadahngopikedua.wasmer.app`. Pada app Wasmer kedua, atur `APP_URL` dan `GOOGLE_REDIRECT_URI` per-app ke `https://wadahngopikedua.wasmer.app`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan kredensial bucket sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
+`wasmer.toml` menetapkan host aktif `https://wadahngopi.wasmer.app` dan callback Google OAuth `https://wadahngopi.wasmer.app/auth/google/callback`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan kredensial bucket sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
 
 Foto katalog yang sudah ada berada di `storage/app/public` dan tidak masuk repository. Untuk mempertahankan foto dan unggahan baru di Wasmer, siapkan bucket Cloudflare R2 dengan akses publik aktif dan isi environment berikut di Wasmer:
 
@@ -113,13 +113,12 @@ Foto katalog yang sudah ada berada di `storage/app/public` dan tidak masuk repos
 
 Setelah mengisi nilai yang sama di `.env` lokal tanpa membagikannya, jalankan `php artisan storage:sync-public-to-cloud --dry-run` untuk memeriksa jumlah media, lalu `php artisan storage:sync-public-to-cloud` untuk menyalin seluruh foto lokal ke bucket. Jangan jalankan deploy sebelum kredensial bucket dan URL publik siap. Foto kafe, roastery, dan menu kemudian dibuat dari URL disk publik yang terkonfigurasi.
 
-Google OAuth perlu redirect URI persis untuk setiap host yang dipakai: `https://wadahngopi.wasmer.app/auth/google/callback` dan/atau `https://wadahngopikedua.wasmer.app/auth/google/callback`. Daftarkan callback yang sesuai di Google Cloud Console. Status **In production** menghilangkan batas test users, tetapi nama/domain Wasmer baru tidak mengubah status Testing. Aplikasi juga meminta scope People API `user.phonenumbers.read`; mempertahankan impor nomor telepon dapat mewajibkan verifikasi Google. Perubahan status dan verifikasi tersebut harus diselesaikan pada project Google Cloud pemilik OAuth.
+Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Aplikasi hanya meminta scope dasar `openid`, `profile`, dan `email`; tidak lagi meminta akses People API untuk nomor telepon. Google Cloud Console harus diubah oleh pemilik project OAuth.
 
 ### 11. Login pelanggan dan nomor kontak
 - Pelanggan dapat masuk dengan email dan kata sandi atau akun Google.
-- Saat login Google, aplikasi meminta izin tambahan Google People API untuk membaca nomor telepon profil. Nomor Indonesia diimpor hanya jika pengguna memberi izin, Google menyediakan nomornya, dan akun belum memiliki nomor tersimpan. Nomor yang sudah diisi manual tidak ditimpa.
-- Aktifkan People API di Google Cloud Console dan tambahkan scope `https://www.googleapis.com/auth/user.phonenumbers.read` pada OAuth consent screen. Scope ini dapat memerlukan verifikasi Google sebelum digunakan di produksi.
-- Nomor HP/WhatsApp tetap dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor hanya digunakan sebagai informasi kontak dan tidak diverifikasi; jika Google tidak mengembalikan nomor atau izin ditolak, pengguna dapat mengisinya sendiri.
+- Login Google hanya meminta scope dasar untuk identitas, email, dan profil, tanpa akses tambahan ke nomor telepon.
+- Nomor HP/WhatsApp tetap dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor hanya digunakan sebagai informasi kontak dan tidak diverifikasi.
 
 ---
 
