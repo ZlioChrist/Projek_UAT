@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use League\Flysystem\UnableToWriteFile;
+use RuntimeException;
 
 class GoogleProfilePhotoService
 {
@@ -14,7 +16,7 @@ class GoogleProfilePhotoService
 
     public function store(string $avatarUrl, int $userId): ?string
     {
-        if (! $this->isGoogleAvatarUrl($avatarUrl)) {
+        if (! $this->isSupportedGoogleAvatarUrl($avatarUrl)) {
             Log::warning('Google profile photo URL was rejected.', ['user_id' => $userId]);
 
             return null;
@@ -70,8 +72,19 @@ class GoogleProfilePhotoService
             'image/webp' => 'webp',
         };
         $path = 'profile-photos/'.$userId.'/google-'.Str::uuid().'.'.$extension;
-        if (! Storage::disk(app(CatalogMediaStorage::class)->diskName())->put($path, $imageBytes)) {
-            Log::warning('Google profile photo could not be saved to public storage.', ['user_id' => $userId]);
+        try {
+            $stored = Storage::disk(app(CatalogMediaStorage::class)->diskName())->put($path, $imageBytes);
+        } catch (UnableToWriteFile|RuntimeException $exception) {
+            Log::warning('Google profile photo could not be saved to media storage.', [
+                'user_id' => $userId,
+                'exception' => $exception::class,
+            ]);
+
+            return null;
+        }
+
+        if (! $stored) {
+            Log::warning('Google profile photo could not be saved to media storage.', ['user_id' => $userId]);
 
             return null;
         }
@@ -79,7 +92,7 @@ class GoogleProfilePhotoService
         return $path;
     }
 
-    private function isGoogleAvatarUrl(string $avatarUrl): bool
+    public function isSupportedGoogleAvatarUrl(string $avatarUrl): bool
     {
         $parts = parse_url($avatarUrl);
         if (! is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https' || ! isset($parts['host'])) {

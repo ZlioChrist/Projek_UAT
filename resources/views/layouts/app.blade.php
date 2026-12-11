@@ -140,6 +140,20 @@
         --}}
     </div>
 
+    <script>
+        document.addEventListener('error', (event) => {
+            const image = event.target;
+            if (!(image instanceof HTMLImageElement) || !image.classList.contains('nav-account-avatar')) {
+                return;
+            }
+
+            const icon = document.createElement('i');
+            icon.className = 'ph ph-user-circle';
+            icon.setAttribute('aria-hidden', 'true');
+            image.replaceWith(icon);
+        }, true);
+    </script>
+
     @stack('scripts')
 </body>
 </html>

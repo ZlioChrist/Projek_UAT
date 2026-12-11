@@ -76,7 +76,7 @@
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
                             @else
-                                <p class="wn-auth-password-hint">Login Google hanya meminta akses dasar untuk nama, email, dan foto profil. Nomor telepon bisa diisi sendiri di Atur profil.</p>
+                                <p class="wn-auth-password-hint">Login Google meminta akses profil untuk nama, email, foto, dan nomor telepon. Nomor hanya diambil jika tersedia dan kamu menyetujui izin Google; kamu tetap bisa mengisinya sendiri di Atur profil.</p>
                             @endunless
                         </div>
 
@@ -134,6 +134,8 @@
                             </div>
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
+                            @else
+                                <p class="wn-auth-password-hint">Login Google meminta akses profil untuk nama, email, foto, dan nomor telepon. Nomor hanya diambil jika tersedia dan kamu menyetujui izin Google; kamu tetap bisa mengisinya sendiri di Atur profil.</p>
                             @endunless
                         </div>
 

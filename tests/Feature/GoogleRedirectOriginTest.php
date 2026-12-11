@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\GooglePhoneNumberService;
 use Illuminate\Http\RedirectResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
@@ -25,14 +26,24 @@ class GoogleRedirectOriginTest extends TestCase
         $localProvider->shouldReceive('redirectUrl')->once()->with($localRedirectUri)->andReturnSelf();
         $localProvider->shouldReceive('scopes')
             ->once()
-            ->with(['openid', 'profile', 'email'])
+            ->with([
+                'openid',
+                'profile',
+                'email',
+                GooglePhoneNumberService::PHONE_NUMBER_SCOPE,
+            ])
             ->andReturnSelf();
         $localProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
         $productionProvider = Mockery::mock(GoogleProvider::class);
         $productionProvider->shouldReceive('redirectUrl')->once()->with($productionRedirectUri)->andReturnSelf();
         $productionProvider->shouldReceive('scopes')
             ->once()
-            ->with(['openid', 'profile', 'email'])
+            ->with([
+                'openid',
+                'profile',
+                'email',
+                GooglePhoneNumberService::PHONE_NUMBER_SCOPE,
+            ])
             ->andReturnSelf();
         $productionProvider->shouldReceive('redirect')->once()->andReturn(new RedirectResponse('https://accounts.google.com/oauth'));
 

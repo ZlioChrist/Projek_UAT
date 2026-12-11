@@ -10,6 +10,13 @@ use Tests\TestCase;
 
 class GoogleProfilePhotoServiceTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['filesystems.catalog_media_disk' => 'public']);
+    }
+
     public function test_it_downloads_and_stores_a_valid_google_avatar_in_its_original_image_format(): void
     {
         Storage::fake('public');

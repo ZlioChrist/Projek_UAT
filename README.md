@@ -99,7 +99,7 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 `wasmer.toml` menetapkan host aktif `https://wadahngopi.wasmer.app` dan callback Google OAuth `https://wadahngopi.wasmer.app/auth/google/callback`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan rahasia media sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
 
-Media katalog cafe, roastery, dan menu, foto profil, QR pembayaran, serta gambar demo publik menggunakan disk Cloudinary. Bukti pembayaran pelanggan tetap dikecualikan. Paket Cloudinary Free pada halaman resminya tercantum `$0`, tanpa kartu kredit, dengan batas 25 kredit bulanan. Kuotanya terbatas dan dapat berubah.
+Media katalog cafe, roastery, dan menu, foto profil, QR pembayaran, serta gambar demo publik menggunakan disk Cloudinary. Jika salinan avatar Google gagal diambil atau disimpan dari server, URL avatar Google yang aman dipakai sebagai fallback agar foto tidak rusak. Bukti pembayaran pelanggan tetap dikecualikan. Paket Cloudinary Free pada halaman resminya tercantum `$0`, tanpa kartu kredit, dengan batas 25 kredit bulanan. Kuotanya terbatas dan dapat berubah.
 
 Buat akun Cloudinary Free melalui [formulir pendaftaran](https://cloudinary.com/users/register_free), lalu masukkan variabel berikut di Wasmer:
 
@@ -121,12 +121,12 @@ php artisan storage:sync-catalog-media-to-cloudinary --additional-media-only
 
 Opsi `--additional-media-only` menyinkronkan foto profil, QR pembayaran, dan gambar demo tanpa mengunggah ulang katalog yang sudah ada. Hapus opsi itu untuk menyinkronkan seluruh gambar publik di `cafes`, `roasteries`, `menu-items`, `imports/public`, `profile-photos`, `payment-qrs`, dan `uat-demo`; QR cafe di `cafes/payment-qr` juga disertakan. Folder bukti pembayaran `order-proofs` tetap dikecualikan agar tidak dibagikan sebagai aset publik. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
 
-Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Aplikasi hanya meminta scope dasar `openid`, `profile`, dan `email`; tidak lagi meminta akses People API untuk nomor telepon. Google Cloud Console harus diubah oleh pemilik project OAuth.
+Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Untuk mengisi nomor otomatis, aktifkan People API dan izinkan scope `https://www.googleapis.com/auth/user.phonenumbers.read` pada OAuth consent screen. Setiap pengguna harus menyetujui izin itu; nomor hanya bisa diambil jika terdaftar pada profil Google mereka. Google dapat meminta verifikasi OAuth untuk penggunaan publik atas scope tersebut. Pemilik project OAuth yang harus memperbarui pengaturan dan menyelesaikan verifikasi.
 
 ### 11. Login pelanggan dan nomor kontak
 - Pelanggan dapat masuk dengan email dan kata sandi atau akun Google.
-- Login Google hanya meminta scope dasar untuk identitas, email, dan profil, tanpa akses tambahan ke nomor telepon.
-- Nomor HP/WhatsApp tetap dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor hanya digunakan sebagai informasi kontak dan tidak diverifikasi.
+- Login Google meminta akses identitas, email, profil/foto, dan izin membaca nomor telepon profil. Nomor otomatis diisi hanya bila tersedia dan pengguna menyetujui izin tersebut.
+- Nomor HP/WhatsApp tetap dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor dari Google tidak dianggap terverifikasi untuk aplikasi.
 
 ---
 

@@ -16,6 +16,13 @@ class ExternalAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['filesystems.catalog_media_disk' => 'public']);
+    }
+
     public function test_google_can_create_a_verified_customer_but_never_an_admin_account(): void
     {
         config([
@@ -68,6 +75,30 @@ class ExternalAuthenticationTest extends TestCase
         $this->assertStringEndsWith('.png', $customer->profile_photo_path);
         Storage::disk('public')->assertExists($customer->profile_photo_path);
         Http::assertSent(fn ($request): bool => $request->url() === 'https://lh3.googleusercontent.com/a/test-avatar');
+    }
+
+    public function test_google_login_keeps_the_google_avatar_url_when_the_server_cannot_download_it(): void
+    {
+        Storage::fake('public');
+        Http::fake([
+            'https://lh3.googleusercontent.com/*' => Http::response('', 503),
+        ]);
+        session(['auth.google.audience' => 'customer']);
+        $avatarUrl = 'https://lh3.googleusercontent.com/a/test-avatar';
+        $this->mockGoogleUser([
+            'sub' => 'google-customer-avatar-fallback',
+            'email' => 'avatar.fallback@example.test',
+            'email_verified' => true,
+            'name' => 'Avatar Fallback Customer',
+            'avatar' => $avatarUrl,
+        ]);
+
+        $this->get(route('auth.google.callback'))
+            ->assertRedirect(route('account'));
+
+        $customer = User::where('email', 'avatar.fallback@example.test')->firstOrFail();
+        $this->assertSame($avatarUrl, $customer->profile_photo_path);
+        $this->assertSame($avatarUrl, $customer->profile_photo_url);
     }
 
     public function test_google_phone_number_is_imported_when_scope_is_approved_and_number_is_missing(): void

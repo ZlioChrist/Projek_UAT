@@ -30,7 +30,12 @@ class SocialAuthController extends Controller
 
         return Socialite::driver('google')
             ->redirectUrl($redirectUri)
-            ->scopes(['openid', 'profile', 'email'])
+            ->scopes([
+                'openid',
+                'profile',
+                'email',
+                GooglePhoneNumberService::PHONE_NUMBER_SCOPE,
+            ])
             ->redirect();
     }
 
@@ -126,16 +131,27 @@ class SocialAuthController extends Controller
             return;
         }
 
-        $path = app(GoogleProfilePhotoService::class)->store($avatarUrl, (int) $user->getKey());
+        $photoService = app(GoogleProfilePhotoService::class);
+        $path = $photoService->store($avatarUrl, (int) $user->getKey());
         if ($path === null) {
-            return;
+            if (! $photoService->isSupportedGoogleAvatarUrl($avatarUrl)) {
+                return;
+            }
+
+            $path = $avatarUrl;
+            Log::notice('Google profile photo will use its original URL because storing a copy failed.', [
+                'user_id' => $user->id,
+            ]);
         }
 
         $mediaDisk = app(CatalogMediaStorage::class)->diskName();
         $oldPhotoPath = $user->profile_photo_path;
+        $ownedPhotoDirectory = 'profile-photos/'.$user->id.'/';
         $user->profile_photo_path = $path;
         if (! $user->save()) {
-            Storage::disk($mediaDisk)->delete($path);
+            if (str_starts_with($path, $ownedPhotoDirectory)) {
+                Storage::disk($mediaDisk)->delete($path);
+            }
             Log::warning('Google profile photo path could not be saved to the user account.', [
                 'user_id' => $user->id,
             ]);
@@ -143,7 +159,6 @@ class SocialAuthController extends Controller
             return;
         }
 
-        $ownedPhotoDirectory = 'profile-photos/'.$user->id.'/';
         if (
             $oldPhotoPath
             && str_starts_with($oldPhotoPath, $ownedPhotoDirectory)
@@ -159,16 +174,24 @@ class SocialAuthController extends Controller
 
     private function syncGooglePhoneNumber(User $user, ?string $accessToken, array $approvedScopes): void
     {
-        if (
-            filled($user->phone_number)
-            || ! filled($accessToken)
-            || ! in_array(GooglePhoneNumberService::PHONE_NUMBER_SCOPE, $approvedScopes, true)
-        ) {
+        if (filled($user->phone_number) || ! filled($accessToken)) {
+            return;
+        }
+
+        if (! in_array(GooglePhoneNumberService::PHONE_NUMBER_SCOPE, $approvedScopes, true)) {
+            Log::notice('Google phone number was not imported because the profile phone scope was not approved.', [
+                'user_id' => $user->id,
+            ]);
+
             return;
         }
 
         $phoneNumber = app(GooglePhoneNumberService::class)->retrieve($accessToken);
         if ($phoneNumber === null) {
+            Log::notice('Google did not provide a usable profile phone number.', [
+                'user_id' => $user->id,
+            ]);
+
             return;
         }
 

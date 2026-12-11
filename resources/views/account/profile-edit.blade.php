@@ -267,7 +267,8 @@
             <div class="wn-account-profile-photo-row">
                 <div class="wn-account-profile-photo-shell">
                     @if($profilePhotoUrl)
-                        <img class="wn-account-avatar wn-account-avatar-photo wn-account-avatar-clickable" src="{{ $profilePhotoUrl }}" alt="Foto profil saat ini" title="Klik untuk mengatur ulang ukuran dan crop foto">
+                        <img class="wn-account-avatar wn-account-avatar-photo wn-account-avatar-clickable" src="{{ $profilePhotoUrl }}" alt="Foto profil saat ini" title="Klik untuk mengatur ulang ukuran dan crop foto" onerror="this.style.display = 'none'; this.nextElementSibling.style.display = 'grid'">
+                        <div class="wn-account-avatar" aria-hidden="true" style="display: none">{{ mb_strtoupper(mb_substr(\App\Support\AuthenticatedUser::require()->name, 0, 1)) }}</div>
                     @else
                         <div class="wn-account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(\App\Support\AuthenticatedUser::require()->name, 0, 1)) }}</div>
                     @endif

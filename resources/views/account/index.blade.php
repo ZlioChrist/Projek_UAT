@@ -13,7 +13,8 @@
             </div>
             <div class="wn-account-identity">
                 @if($profilePhotoUrl)
-                    <img class="wn-account-avatar wn-account-avatar-photo" src="{{ $profilePhotoUrl }}" alt="Foto profil {{ \App\Support\AuthenticatedUser::require()->name }}">
+                    <img class="wn-account-avatar wn-account-avatar-photo" src="{{ $profilePhotoUrl }}" alt="Foto profil {{ \App\Support\AuthenticatedUser::require()->name }}" onerror="this.style.display = 'none'; this.nextElementSibling.style.display = 'grid'">
+                    <div class="wn-account-avatar" aria-hidden="true" style="display: none">{{ mb_strtoupper(mb_substr(\App\Support\AuthenticatedUser::require()->name, 0, 1)) }}</div>
                 @else
                     <div class="wn-account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(\App\Support\AuthenticatedUser::require()->name, 0, 1)) }}</div>
                 @endif
