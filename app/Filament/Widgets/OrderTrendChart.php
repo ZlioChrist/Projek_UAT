@@ -22,6 +22,9 @@ abstract class OrderTrendChart extends ChartWidget
 
     protected static ?string $maxHeight = '260px';
 
+    // Avoid a separate isolated Livewire request for these lightweight chart queries.
+    protected static bool $isLazy = false;
+
     protected int|string|array $columnSpan = 1;
 
     protected function getOptions(): array

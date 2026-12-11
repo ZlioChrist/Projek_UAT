@@ -184,6 +184,10 @@ class OwnerDashboardTest extends TestCase
 
         $this->assertContains(OrderVolumeChart::class, app(Dashboard::class)->getWidgets());
         $this->assertContains(RevenueTrendChart::class, app(Dashboard::class)->getWidgets());
+        $this->assertFalse(OrderVolumeChart::isLazy());
+        $this->assertFalse(RevenueTrendChart::isLazy());
+        $this->assertFalse(OrderStatusChart::isLazy());
+        $this->assertFalse(BestSellingProductsChart::isLazy());
         $orderChart = $this->chartData(OrderVolumeChart::class);
         $revenueChart = $this->chartData(RevenueTrendChart::class);
         $dayIndex = array_search($orderDate->format('d/m'), $orderChart['labels'], true);
