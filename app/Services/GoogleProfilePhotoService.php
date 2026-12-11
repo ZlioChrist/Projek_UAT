@@ -70,7 +70,7 @@ class GoogleProfilePhotoService
             'image/webp' => 'webp',
         };
         $path = 'profile-photos/'.$userId.'/google-'.Str::uuid().'.'.$extension;
-        if (! Storage::disk('public')->put($path, $imageBytes)) {
+        if (! Storage::disk(app(CatalogMediaStorage::class)->diskName())->put($path, $imageBytes)) {
             Log::warning('Google profile photo could not be saved to public storage.', ['user_id' => $userId]);
 
             return null;

@@ -11,15 +11,14 @@ class CatalogMediaStorage
         'cafes/',
         'imports/public/',
         'menu-items/',
+        'payment-qrs/',
+        'profile-photos/',
         'roasteries/',
+        'uat-demo/',
     ];
 
     private const EXCLUDED_SEGMENTS = [
-        'payment-qr',
-        'payment-qrs',
-        'profile-photos',
         'order-proofs',
-        'uat-demo',
     ];
 
     private const IMAGE_EXTENSIONS = [
@@ -28,6 +27,7 @@ class CatalogMediaStorage
         'jpeg',
         'jpg',
         'png',
+        'svg',
         'webp',
     ];
 
@@ -63,7 +63,22 @@ class CatalogMediaStorage
         return Storage::disk($this->diskName())->url(ltrim($path, '/'));
     }
 
-    public function isSyncableCatalogImage(string $path): bool
+    public function exists(?string $path): bool
+    {
+        $path = trim((string) $path);
+
+        if ($path === '') {
+            return false;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return true;
+        }
+
+        return Storage::disk($this->diskName())->exists(ltrim($path, '/'));
+    }
+
+    public function isSyncablePublicImage(string $path): bool
     {
         $path = ltrim(str_replace('\\', '/', trim($path)), '/');
         $lowerPath = strtolower($path);

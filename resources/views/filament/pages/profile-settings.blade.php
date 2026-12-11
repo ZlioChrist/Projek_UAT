@@ -47,7 +47,7 @@
             @if (auth()->user()?->profile_photo_path)
                 <img
                     id="admin-profile-photo-preview"
-                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile_photo_path) }}"
+                    src="{{ auth()->user()->profile_photo_url }}"
                     alt="Foto profil saat ini"
                     class="admin-profile-photo-preview"
                 >

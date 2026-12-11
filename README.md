@@ -99,7 +99,7 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 `wasmer.toml` menetapkan host aktif `https://wadahngopi.wasmer.app` dan callback Google OAuth `https://wadahngopi.wasmer.app/auth/google/callback`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan rahasia media sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
 
-Media katalog cafe, roastery, dan menu menggunakan disk Cloudinary; foto profil dan QR pembayaran tetap berada di disk publik lokal dan tidak ikut disinkronkan ke Cloudinary. Paket Cloudinary Free pada halaman resminya tercantum `$0`, tanpa kartu kredit, dengan batas 25 kredit bulanan. Kuotanya terbatas dan dapat berubah.
+Media katalog cafe, roastery, dan menu, foto profil, QR pembayaran, serta gambar demo publik menggunakan disk Cloudinary. Bukti pembayaran pelanggan tetap dikecualikan. Paket Cloudinary Free pada halaman resminya tercantum `$0`, tanpa kartu kredit, dengan batas 25 kredit bulanan. Kuotanya terbatas dan dapat berubah.
 
 Buat akun Cloudinary Free melalui [formulir pendaftaran](https://cloudinary.com/users/register_free), lalu masukkan variabel berikut di Wasmer:
 
@@ -112,14 +112,14 @@ Buat akun Cloudinary Free melalui [formulir pendaftaran](https://cloudinary.com/
 | `CLOUDINARY_API_SECRET` | API Secret dari Cloudinary Console; tandai sebagai rahasia |
 | `CLOUDINARY_SECURE_URL` | `true` |
 
-Tambahkan juga nilai Cloudinary yang sama ke `.env` lokal secara privat. Dari komputer yang memiliki file media, periksa daftar dan ukurannya lalu unggah hanya gambar katalog publik:
+Tambahkan juga nilai Cloudinary yang sama ke `.env` lokal secara privat. Dari komputer yang memiliki file media, periksa daftar dan ukurannya lalu unggah gambar publik:
 
 ```bash
-php artisan storage:sync-catalog-media-to-cloudinary --dry-run
-php artisan storage:sync-catalog-media-to-cloudinary
+php artisan storage:sync-catalog-media-to-cloudinary --dry-run --additional-media-only
+php artisan storage:sync-catalog-media-to-cloudinary --additional-media-only
 ```
 
-Perintah tersebut hanya menyinkronkan gambar di `cafes`, `roasteries`, `menu-items`, dan `imports/public`; ia mengecualikan foto profil, QR pembayaran, dan file demo. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
+Opsi `--additional-media-only` menyinkronkan foto profil, QR pembayaran, dan gambar demo tanpa mengunggah ulang katalog yang sudah ada. Hapus opsi itu untuk menyinkronkan seluruh gambar publik di `cafes`, `roasteries`, `menu-items`, `imports/public`, `profile-photos`, `payment-qrs`, dan `uat-demo`; QR cafe di `cafes/payment-qr` juga disertakan. Folder bukti pembayaran `order-proofs` tetap dikecualikan agar tidak dibagikan sebagai aset publik. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
 
 Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Aplikasi hanya meminta scope dasar `openid`, `profile`, dan `email`; tidak lagi meminta akses People API untuk nomor telepon. Google Cloud Console harus diubah oleh pemilik project OAuth.
 

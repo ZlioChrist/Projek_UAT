@@ -261,6 +261,11 @@ class Roastery extends Model
         return app(CatalogMediaStorage::class)->url($this->image_path);
     }
 
+    public function getPaymentQrUrlAttribute(): ?string
+    {
+        return app(CatalogMediaStorage::class)->url($this->payment_qr_path);
+    }
+
     /**
      * Accessor: Clean and process menu images.
      */

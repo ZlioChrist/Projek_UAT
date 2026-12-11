@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\CatalogMediaStorage;
 use App\Support\WhatsAppPhoneNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,9 +16,7 @@ class CustomerProfileController extends Controller
 {
     public function edit(Request $request): \Illuminate\View\View
     {
-        $profilePhotoUrl = $request->user()->profile_photo_path
-            ? Storage::disk('public')->url($request->user()->profile_photo_path)
-            : null;
+        $profilePhotoUrl = $request->user()->profile_photo_url;
 
         return view('account.profile-edit', compact('profilePhotoUrl'));
     }
@@ -56,11 +55,12 @@ class CustomerProfileController extends Controller
         }
 
         $oldPhotoPath = $user->profile_photo_path;
+        $mediaDisk = app(CatalogMediaStorage::class)->diskName();
         $newPhotoPath = null;
         if ($request->hasFile('profile_photo')) {
             $newPhotoPath = $request->file('profile_photo')->storePublicly(
                 'profile-photos/'.$user->id,
-                'public'
+                $mediaDisk
             );
             if (! $newPhotoPath) {
                 return back()->withErrors([
@@ -83,7 +83,7 @@ class CustomerProfileController extends Controller
             $oldPhotoPath
             && str_starts_with($oldPhotoPath, $ownedPhotoDirectory)
             && ($newPhotoPath !== null || $request->boolean('remove_profile_photo'))
-            && ! Storage::disk('public')->delete($oldPhotoPath)
+            && ! Storage::disk($mediaDisk)->delete($oldPhotoPath)
         ) {
             Log::warning('Unable to remove replaced customer profile photo.', [
                 'user_id' => $user->id,

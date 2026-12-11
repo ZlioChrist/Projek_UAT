@@ -6,6 +6,9 @@ use App\Services\CatalogMediaStorage;
 use App\Storage\CloudinaryVerifiedAdapter;
 use Cloudinary\Cloudinary;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Cafe;
+use App\Models\Roastery;
+use App\Models\User;
 use Tests\TestCase;
 
 class CatalogMediaStorageTest extends TestCase
@@ -34,6 +37,7 @@ class CatalogMediaStorageTest extends TestCase
         $this->assertStringNotContainsString('cafe.jpg.jpg', $url);
         $this->assertSame('cafes/gallery/cafe__png', CatalogMediaStorage::cloudinaryPath('cafes/gallery/cafe.png'));
         $this->assertSame('cafes/gallery/cafe__JPG', CatalogMediaStorage::cloudinaryPath('cafes/gallery/cafe.JPG'));
+        $this->assertSame('uat-demo/sample__svg', CatalogMediaStorage::cloudinaryPath('uat-demo/sample.svg'));
     }
 
     public function test_configured_cloudinary_disk_generates_catalog_urls(): void
@@ -52,15 +56,39 @@ class CatalogMediaStorageTest extends TestCase
         $this->assertStringNotContainsString('cafe.jpg.jpg', $url);
     }
 
-    public function test_cloudinary_sync_only_includes_public_catalog_images(): void
+    public function test_profile_and_payment_qr_urls_use_the_configured_media_disk(): void
+    {
+        config([
+            'filesystems.catalog_media_disk' => 'cloudinary',
+            'filesystems.disks.cloudinary.cloud_name' => 'demo',
+            'filesystems.disks.cloudinary.api_key' => 'test',
+            'filesystems.disks.cloudinary.api_secret' => 'test',
+        ]);
+        Storage::forgetDisk('cloudinary');
+
+        $user = new User;
+        $user->profile_photo_path = 'profile-photos/12/avatar.jpg';
+        $cafe = new Cafe;
+        $cafe->payment_qr_path = 'cafes/payment-qr/qr.jpg';
+        $roastery = new Roastery;
+        $roastery->payment_qr_path = 'payment-qrs/qr.png';
+
+        $this->assertStringContainsString('profile-photos/12/avatar__jpg', $user->profile_photo_url);
+        $this->assertStringContainsString('cafes/payment-qr/qr__jpg', $cafe->payment_qr_url);
+        $this->assertStringContainsString('payment-qrs/qr__png', $roastery->payment_qr_url);
+    }
+
+    public function test_sync_includes_public_profiles_qrs_and_demo_images_but_excludes_order_proofs(): void
     {
         $storage = app(CatalogMediaStorage::class);
 
-        $this->assertTrue($storage->isSyncableCatalogImage('cafes/gallery/cafe.webp'));
-        $this->assertTrue($storage->isSyncableCatalogImage('imports/public/menu.jpg'));
-        $this->assertFalse($storage->isSyncableCatalogImage('profile-photos/12/avatar.jpg'));
-        $this->assertFalse($storage->isSyncableCatalogImage('cafes/payment-qr/shop.png'));
-        $this->assertFalse($storage->isSyncableCatalogImage('uat-demo/qris.svg'));
-        $this->assertFalse($storage->isSyncableCatalogImage('information/banner.jpg'));
+        $this->assertTrue($storage->isSyncablePublicImage('cafes/gallery/cafe.webp'));
+        $this->assertTrue($storage->isSyncablePublicImage('imports/public/menu.jpg'));
+        $this->assertTrue($storage->isSyncablePublicImage('profile-photos/12/avatar.jpg'));
+        $this->assertTrue($storage->isSyncablePublicImage('cafes/payment-qr/shop.png'));
+        $this->assertTrue($storage->isSyncablePublicImage('payment-qrs/shop.jpeg'));
+        $this->assertTrue($storage->isSyncablePublicImage('uat-demo/qris-bukan-pembayaran.svg'));
+        $this->assertFalse($storage->isSyncablePublicImage('order-proofs/12/receipt.jpg'));
+        $this->assertFalse($storage->isSyncablePublicImage('information/banner.jpg'));
     }
 }

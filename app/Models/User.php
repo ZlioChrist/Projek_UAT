@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Services\CatalogMediaStorage;
 use Database\Factories\UserFactory;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Filament\Models\Contracts\HasAvatar;
@@ -53,9 +54,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function getFilamentAvatarUrl(): ?string
     {
-        return filled($this->profile_photo_path)
-            ? Storage::disk('public')->url($this->profile_photo_path)
-            : null;
+        return $this->profile_photo_url;
+    }
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        return app(CatalogMediaStorage::class)->url($this->profile_photo_path);
     }
 
     public function cafes()

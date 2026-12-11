@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Notifications\OrderPaymentVerifiedNotification;
 use App\Notifications\OrderReadyNotification;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -22,7 +21,7 @@ class OrderService
     {
         $methods = [];
 
-        if (filled($shop->payment_qr_path) && Storage::disk('public')->exists($shop->payment_qr_path)) {
+        if (filled($shop->payment_qr_path) && app(CatalogMediaStorage::class)->exists($shop->payment_qr_path)) {
             $methods[] = 'qris';
         }
 

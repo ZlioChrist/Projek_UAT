@@ -10,28 +10,43 @@ use RuntimeException;
 
 class SyncCatalogMediaToCloudinary extends Command
 {
-    protected $signature = 'storage:sync-catalog-media-to-cloudinary {--dry-run : Show eligible public catalog images without uploading them}';
+    protected $signature = 'storage:sync-catalog-media-to-cloudinary {--dry-run : Show eligible public images without uploading them} {--additional-media-only : Sync only profile photos, payment QR codes, and demo images}';
 
-    protected $description = 'Upload public cafe, roastery, and menu images to the catalog media disk';
+    protected $description = 'Upload public catalog, profile, payment QR, and demo images to Cloudinary';
 
     public function handle(): int
     {
         $catalogStorage = app(CatalogMediaStorage::class);
         $files = array_values(array_filter(
             File::allFiles(storage_path('app/public')),
-            fn ($file) => $catalogStorage->isSyncableCatalogImage(
-                str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname())
-            ),
+            function ($file) use ($catalogStorage): bool {
+                $path = str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname());
+                if (! $catalogStorage->isSyncablePublicImage($path)) {
+                    return false;
+                }
+
+                if (! $this->option('additional-media-only')) {
+                    return true;
+                }
+
+                foreach (['cafes/payment-qr/', 'payment-qrs/', 'profile-photos/', 'uat-demo/'] as $prefix) {
+                    if (str_starts_with($path, $prefix)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            },
         ));
 
         if ($files === []) {
-            $this->info('No eligible public catalog images found to upload.');
+            $this->info('No eligible public images found to upload.');
 
             return self::SUCCESS;
         }
 
         if ($this->option('dry-run')) {
-            $this->info(sprintf('Would upload %d catalog images (%s).', count($files), $this->formatBytes(
+            $this->info(sprintf('Would upload %d public images (%s).', count($files), $this->formatBytes(
                 array_sum(array_map(fn ($file) => $file->getSize(), $files))
             )));
 
@@ -39,7 +54,7 @@ class SyncCatalogMediaToCloudinary extends Command
         }
 
         if ($catalogStorage->diskName() !== 'cloudinary') {
-            $this->error('Set CATALOG_MEDIA_DISK=cloudinary before uploading catalog images.');
+            $this->error('Set CATALOG_MEDIA_DISK=cloudinary before uploading public images.');
 
             return self::FAILURE;
         }
@@ -71,7 +86,7 @@ class SyncCatalogMediaToCloudinary extends Command
 
         $progress->finish();
         $this->newLine();
-        $this->info(sprintf('Uploaded %d public catalog images.', count($files)));
+        $this->info(sprintf('Uploaded %d public images.', count($files)));
 
         return self::SUCCESS;
     }

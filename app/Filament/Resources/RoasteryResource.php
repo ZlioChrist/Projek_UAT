@@ -164,7 +164,7 @@ class RoasteryResource extends Resource
                                 Forms\Components\FileUpload::make('payment_qr_path')
                                     ->label('Gambar QRIS')
                                     ->image()
-                                    ->disk('public')
+                                    ->disk(config('filesystems.catalog_media_disk', 'public'))
                                     ->directory('payment-qrs')
                                     ->visibility('public')
                                     ->maxSize(5120)

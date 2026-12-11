@@ -121,7 +121,7 @@
              data-current-route="{{ optional(request()->route())->getName() ?? '' }}"
              data-is-authenticated="{{ auth()->check() ? 'true' : 'false' }}"
              data-current-user-name="{{ auth()->user()?->name ?? '' }}"
-             data-current-user-photo-url="{{ auth()->user()?->profile_photo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile_photo_path) : '' }}"
+             data-current-user-photo-url="{{ auth()->user()?->profile_photo_url ?? '' }}"
              data-routes="{{ json_encode([
                  'home' => route('home'),
                  'roastery' => route('roastery'),

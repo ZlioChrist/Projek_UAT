@@ -258,7 +258,7 @@ class CafeResource extends Resource
                             ->schema([
                                 Forms\Components\FileUpload::make('payment_qr_path')
                                     ->image()
-                                    ->disk('public')
+                                    ->disk(config('filesystems.catalog_media_disk', 'public'))
                                     ->directory('cafes/payment-qr')
                                     ->visibility('public')
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])

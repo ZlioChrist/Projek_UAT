@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Services\CatalogMediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -22,9 +23,10 @@ class AdminProfilePhotoController extends Controller
         ]);
 
         $oldPhotoPath = $user->profile_photo_path;
+        $mediaDisk = app(CatalogMediaStorage::class)->diskName();
         $newPhotoPath = $validated['profile_photo']->storePublicly(
             'profile-photos/'.$user->id,
-            'public'
+            $mediaDisk
         );
 
         if (! $newPhotoPath) {
@@ -41,7 +43,7 @@ class AdminProfilePhotoController extends Controller
             $oldPhotoPath
             && str_starts_with($oldPhotoPath, $ownedPhotoDirectory)
             && $oldPhotoPath !== $newPhotoPath
-            && ! Storage::disk('public')->delete($oldPhotoPath)
+            && ! Storage::disk($mediaDisk)->delete($oldPhotoPath)
         ) {
             Log::warning('Unable to remove replaced admin profile photo.', [
                 'user_id' => $user->id,

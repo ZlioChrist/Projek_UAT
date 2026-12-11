@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\CatalogMediaStorage;
 use App\Services\GooglePhoneNumberService;
 use App\Services\GoogleProfilePhotoService;
 use GuzzleHttp\Exception\GuzzleException;
@@ -130,10 +131,11 @@ class SocialAuthController extends Controller
             return;
         }
 
+        $mediaDisk = app(CatalogMediaStorage::class)->diskName();
         $oldPhotoPath = $user->profile_photo_path;
         $user->profile_photo_path = $path;
         if (! $user->save()) {
-            Storage::disk('public')->delete($path);
+            Storage::disk($mediaDisk)->delete($path);
             Log::warning('Google profile photo path could not be saved to the user account.', [
                 'user_id' => $user->id,
             ]);
@@ -146,7 +148,7 @@ class SocialAuthController extends Controller
             $oldPhotoPath
             && str_starts_with($oldPhotoPath, $ownedPhotoDirectory)
             && $oldPhotoPath !== $path
-            && ! Storage::disk('public')->delete($oldPhotoPath)
+            && ! Storage::disk($mediaDisk)->delete($oldPhotoPath)
         ) {
             Log::warning('Unable to remove the replaced profile photo after Google sign-in.', [
                 'user_id' => $user->id,

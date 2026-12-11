@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AccountController extends Controller
@@ -20,9 +19,7 @@ class AccountController extends Controller
             ->whereNotIn('status', [Order::STATUS_COMPLETED, Order::STATUS_CANCELLED])
             ->count();
         $unreadNotificationCount = $request->user()->unreadNotifications()->count();
-        $profilePhotoUrl = $request->user()->profile_photo_path
-            ? Storage::disk('public')->url($request->user()->profile_photo_path)
-            : null;
+        $profilePhotoUrl = $request->user()->profile_photo_url;
 
         return view('account.index', compact('cartCount', 'savedCount', 'orderCount', 'activeOrderCount', 'unreadNotificationCount', 'profilePhotoUrl'));
     }

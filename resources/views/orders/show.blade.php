@@ -76,7 +76,7 @@
                     <p id="payment-countdown" data-expires="{{ $order->payment_expires_at->toIso8601String() }}" class="mt-1 text-sm font-black text-rose-800" aria-live="polite"></p>
                 @endif
                 @if($order->payment_method === 'qris' && $paymentQrAvailable)
-                    <img src="{{ Storage::disk('public')->url($order->shop->payment_qr_path) }}" alt="QRIS {{ $order->shop_name }}" class="my-4 max-h-72 rounded-xl bg-white p-2">
+                    <img src="{{ $order->shop->payment_qr_url }}" alt="QRIS {{ $order->shop_name }}" class="my-4 max-h-72 rounded-xl bg-white p-2">
                     <p class="rounded-xl bg-white p-3 text-sm">Bayar tepat <strong>Rp{{ number_format((float)$order->total,0,',','.') }}</strong>. QRIS ini dikelola kedai dan pembayaran tidak diverifikasi otomatis. Unggah bukti setelah membayar; kedai akan mencocokkan dana sebelum mengonfirmasi pesanan.</p>
                     <p class="mt-2 rounded-xl bg-rose-50 p-3 text-xs font-semibold text-rose-800">QRIS kedai dapat berupa kode statis. Jangan lanjutkan pembayaran setelah batas waktu; bila terlanjur membayar saat pesanan kedaluwarsa, segera hubungi kedai untuk penanganan manual.</p>
                 @else
