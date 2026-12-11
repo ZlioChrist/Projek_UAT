@@ -45,7 +45,7 @@
                     <p class="wn-download-description">
                         Jelajahi cafe dan roastery favoritmu lewat aplikasi WadahNgopi.
                     </p>
-                    <p class="wn-download-meta">Android 7.0 ke atas <span aria-hidden="true">·</span> APK sekitar 44 MB</p>
+                    <p class="wn-download-meta">Android 7.0 ke atas <span aria-hidden="true">·</span> APK sekitar 44 MB <span aria-hidden="true">·</span> versi 1.0.0+4</p>
 
                     <a class="wn-download-button" href="{{ asset('downloads/wadahngopi.apk') }}?v={{ filemtime(public_path('downloads/wadahngopi.apk')) }}" download="WadahNgopi.apk">
                         <i class="ph-bold ph-download-simple" aria-hidden="true"></i>
