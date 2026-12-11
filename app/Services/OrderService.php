@@ -991,6 +991,7 @@ class OrderService
             'fulfillment_method' => $order->fulfillment_method,
             'delivery_address' => $order->delivery_address,
             'delivery_distance_km' => $order->delivery_distance_km,
+            'payment_method' => $order->payment_method,
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
             'items' => $order->items->map(fn ($item) => [

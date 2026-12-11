@@ -4,28 +4,31 @@
 @php($payload = $job->payload)
 @php($isDelivery = ($payload['fulfillment_method'] ?? 'pickup') === 'delivery')
 @php($paymentStatus = $order->payment_status === 'paid' ? 'Lunas' : 'Belum lunas')
+@php($paymentMethod = $payload['payment_method'] ?? $order->payment_method)
+@php($paymentMethodLabel = match($paymentMethod) { 'qris' => 'QRIS', 'transfer' => 'Transfer bank', 'cash' => 'Tunai di kedai', default => 'Tidak diketahui' })
 <main class="receipt-shell">
     <article class="receipt-paper">
         <header class="receipt-header">
-            <span class="receipt-brand">WADAHNGOPI · NOTA PESANAN</span>
+            <span class="receipt-brand">WADAHNGOPI</span>
             <h1 class="receipt-title">{{ $payload['cafe_name'] }}</h1>
             @if($payload['cafe_address'])<p class="receipt-address">{{ $payload['cafe_address'] }}</p>@endif
+            <p class="receipt-type">STRUK PEMBAYARAN</p>
             <p class="receipt-type">{{ $isDelivery ? 'Pesanan diantar' : 'Pesanan diambil di kedai' }}</p>
             <span class="receipt-status{{ $order->payment_status === 'paid' ? '' : ' receipt-status--unpaid' }}">{{ $paymentStatus }}</span>
         </header>
 
         <section class="receipt-meta" aria-label="Informasi pesanan">
             <div class="receipt-meta-item">
-                <span class="receipt-meta-label">Waktu</span>
+                <span class="receipt-meta-label">Tanggal</span>
                 <strong class="receipt-meta-value">{{ $payload['paid_at'] ? \Illuminate\Support\Carbon::parse($payload['paid_at'])->format('d/m/Y H:i') : $order->created_at->format('d/m/Y H:i') }}</strong>
             </div>
             <div class="receipt-meta-item">
                 <span class="receipt-meta-label">Pemesan</span>
                 <strong class="receipt-meta-value">{{ $payload['customer_name'] }}</strong>
             </div>
-            <div class="receipt-meta-item receipt-meta-item--wide">
-                <span class="receipt-meta-label">Kode pesanan</span>
-                <strong class="receipt-meta-value">{{ $order->display_code }}</strong>
+            <div class="receipt-meta-item">
+                <span class="receipt-meta-label">Pembayaran</span>
+                <strong class="receipt-meta-value">{{ $paymentMethodLabel }}</strong>
             </div>
         </section>
 
@@ -66,11 +69,12 @@
         </section>
 
         <section class="receipt-code-box">
-            <p class="receipt-code-label">KODE PESANAN</p>
+            <p class="receipt-code-label">NOMOR PESANAN</p>
             <strong class="receipt-code">{{ $order->display_code }}</strong>
             <p class="receipt-note">{{ $isDelivery ? 'Simpan kode ini sebagai referensi pesanan.' : 'Tunjukkan kode ini kepada kedai saat mengambil pesanan.' }}</p>
         </section>
-        <p class="receipt-thanks">Terima kasih sudah memesan ☕</p>
+        <p class="receipt-thanks">Terima kasih atas kunjungan Anda</p>
+        <p class="receipt-note">Simpan struk ini sebagai bukti transaksi.</p>
     </article>
 
     <div class="receipt-actions">

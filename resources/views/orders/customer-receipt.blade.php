@@ -9,6 +9,12 @@
 <body class="receipt-page">
 @php
     $isDelivery = $order->fulfillment_method === 'delivery';
+    $paymentMethodLabel = match($order->payment_method) {
+        'qris' => 'QRIS',
+        'transfer' => 'Transfer bank',
+        'cash' => 'Tunai di kedai',
+        default => 'Tidak diketahui',
+    };
     $paymentStatusLabel = match($order->payment_status) {
         'paid' => 'Lunas / terverifikasi',
         'submitted' => 'Bukti menunggu verifikasi',
@@ -21,29 +27,26 @@
 <main class="receipt-shell">
     <article class="receipt-paper">
         <header class="receipt-header">
-            <span class="receipt-brand">WADAHNGOPI · {{ $order->payment_status === 'paid' ? 'STRUK' : 'TIKET PESANAN' }}</span>
+            <span class="receipt-brand">WADAHNGOPI</span>
             <h1 class="receipt-title">{{ $order->shop_name }}</h1>
             @if($order->shop?->address)<p class="receipt-address">{{ $order->shop->address }}</p>@endif
+            <p class="receipt-type">{{ $order->payment_status === 'paid' ? 'STRUK PEMBAYARAN' : 'TIKET PESANAN' }}</p>
             <p class="receipt-type">{{ $isDelivery ? 'Pesanan diantar' : 'Pesanan diambil di kedai' }}</p>
             <span class="receipt-status{{ $order->payment_status === 'paid' ? '' : ' receipt-status--pending' }}">{{ $paymentStatusLabel }}</span>
         </header>
 
         <section class="receipt-meta" aria-label="Informasi pesanan">
             <div class="receipt-meta-item">
-                <span class="receipt-meta-label">Waktu pesanan</span>
-                <strong class="receipt-meta-value">{{ $order->created_at->format('d/m/Y H:i') }}</strong>
-            </div>
-            <div class="receipt-meta-item">
-                <span class="receipt-meta-label">Status pesanan</span>
-                <strong class="receipt-meta-value">{{ $order->status_label }}</strong>
+                <span class="receipt-meta-label">Tanggal</span>
+                <strong class="receipt-meta-value">{{ ($order->paid_at ?? $order->created_at)->format('d/m/Y H:i') }}</strong>
             </div>
             <div class="receipt-meta-item">
                 <span class="receipt-meta-label">Pemesan</span>
                 <strong class="receipt-meta-value">{{ $order->customer_name }}</strong>
             </div>
             <div class="receipt-meta-item">
-                <span class="receipt-meta-label">Kode</span>
-                <strong class="receipt-meta-value">{{ $order->display_code }}</strong>
+                <span class="receipt-meta-label">Pembayaran</span>
+                <strong class="receipt-meta-value">{{ $paymentMethodLabel }}</strong>
             </div>
         </section>
 
@@ -84,7 +87,7 @@
         </section>
 
         <section class="receipt-code-box">
-            <p class="receipt-code-label">KODE PESANAN</p>
+            <p class="receipt-code-label">NOMOR PESANAN</p>
             <strong class="receipt-code">{{ $order->display_code }}</strong>
             @if($order->payment_status === 'paid')
                 <p class="receipt-note">{{ $isDelivery ? 'Pembayaran terverifikasi. Simpan kode ini sebagai referensi pesanan.' : 'Pembayaran terverifikasi. Tunjukkan kode pesanan ini kepada staf saat mengambil pesanan.' }}</p>
@@ -96,7 +99,8 @@
                 <p class="receipt-note">Simpan kode ini untuk konfirmasi pembayaran dan pengambilan pesanan.</p>
             @endif
         </section>
-        <p class="receipt-thanks">Terima kasih sudah memesan ☕</p>
+        <p class="receipt-thanks">Terima kasih atas kunjungan Anda</p>
+        <p class="receipt-note">Simpan struk ini sebagai bukti transaksi.</p>
     </article>
 </main>
 <div class="receipt-shell receipt-actions">
