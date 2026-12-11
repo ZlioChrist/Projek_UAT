@@ -121,12 +121,12 @@ php artisan storage:sync-catalog-media-to-cloudinary --additional-media-only
 
 Opsi `--additional-media-only` menyinkronkan foto profil, QR pembayaran, dan gambar demo tanpa mengunggah ulang katalog yang sudah ada. Hapus opsi itu untuk menyinkronkan seluruh gambar publik di `cafes`, `roasteries`, `menu-items`, `imports/public`, `profile-photos`, `payment-qrs`, dan `uat-demo`; QR cafe di `cafes/payment-qr` juga disertakan. Folder bukti pembayaran `order-proofs` tetap dikecualikan agar tidak dibagikan sebagai aset publik. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
 
-Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Untuk mengisi nomor otomatis, aktifkan People API dan izinkan scope `https://www.googleapis.com/auth/user.phonenumbers.read` pada OAuth consent screen. Setiap pengguna harus menyetujui izin itu; nomor hanya bisa diambil jika terdaftar pada profil Google mereka. Google dapat meminta verifikasi OAuth untuk penggunaan publik atas scope tersebut. Pemilik project OAuth yang harus memperbarui pengaturan dan menyelesaikan verifikasi.
+Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Login hanya meminta scope dasar `openid`, `profile`, dan `email`; nomor telepon diisi sendiri melalui Atur Profil. Google Cloud Console harus diubah oleh pemilik project OAuth.
 
 ### 11. Login pelanggan dan nomor kontak
 - Pelanggan dapat masuk dengan email dan kata sandi atau akun Google.
-- Login Google meminta akses identitas, email, profil/foto, dan izin membaca nomor telepon profil. Nomor otomatis diisi hanya bila tersedia dan pengguna menyetujui izin tersebut.
-- Nomor HP/WhatsApp tetap dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor dari Google tidak dianggap terverifikasi untuk aplikasi.
+- Login Google meminta akses dasar untuk identitas, email, dan profil/foto.
+- Nomor HP/WhatsApp dapat diisi, diubah, atau dikosongkan dari menu Atur Profil. Nomor tidak diimpor dari Google dan tidak diverifikasi.
 
 ---
 

@@ -101,34 +101,23 @@ class ExternalAuthenticationTest extends TestCase
         $this->assertSame($avatarUrl, $customer->profile_photo_url);
     }
 
-    public function test_google_phone_number_is_imported_when_scope_is_approved_and_number_is_missing(): void
+    public function test_google_login_does_not_import_the_phone_number_from_google(): void
     {
-        Http::fake([
-            'https://people.googleapis.com/v1/people/me*' => Http::response([
-                'phoneNumbers' => [
-                    ['value' => '+62 812-3456-7890', 'metadata' => ['primary' => true]],
-                ],
-            ]),
-        ]);
+        Http::fake();
         session(['auth.google.audience' => 'customer']);
         $this->mockGoogleUser([
             'sub' => 'google-customer-with-phone',
             'email' => 'phone.customer@example.test',
             'email_verified' => true,
             'name' => 'Phone Customer',
-            'approved_scopes' => ['https://www.googleapis.com/auth/user.phonenumbers.read'],
         ]);
 
         $this->get(route('auth.google.callback'))
             ->assertRedirect(route('account'));
 
         $customer = User::where('email', 'phone.customer@example.test')->firstOrFail();
-        $this->assertSame('6281234567890', $customer->phone_number);
-        $this->assertNull($customer->phone_verified_at);
-        Http::assertSent(fn ($request): bool => str_starts_with(
-            $request->url(),
-            'https://people.googleapis.com/v1/people/me?',
-        ) && $request->hasHeader('Authorization', 'Bearer fake-access-token'));
+        $this->assertNull($customer->phone_number);
+        Http::assertNothingSent();
     }
 
     public function test_google_login_does_not_replace_an_existing_phone_number(): void
@@ -146,7 +135,6 @@ class ExternalAuthenticationTest extends TestCase
             'email' => 'manual.phone@example.test',
             'email_verified' => true,
             'name' => 'Manual Phone Customer',
-            'approved_scopes' => ['https://www.googleapis.com/auth/user.phonenumbers.read'],
         ]);
 
         $this->get(route('auth.google.callback'))

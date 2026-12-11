@@ -16,7 +16,6 @@ class GooglePhoneNumberService
         try {
             $response = Http::acceptJson()
                 ->withToken($accessToken)
-                ->timeout(8)
                 ->get('https://people.googleapis.com/v1/people/me', [
                     'personFields' => 'phoneNumbers',
                     'sources' => 'READ_SOURCE_TYPE_PROFILE',

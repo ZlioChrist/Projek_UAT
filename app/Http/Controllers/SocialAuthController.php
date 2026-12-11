@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\CatalogMediaStorage;
-use App\Services\GooglePhoneNumberService;
 use App\Services\GoogleProfilePhotoService;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
@@ -30,12 +29,7 @@ class SocialAuthController extends Controller
 
         return Socialite::driver('google')
             ->redirectUrl($redirectUri)
-            ->scopes([
-                'openid',
-                'profile',
-                'email',
-                GooglePhoneNumberService::PHONE_NUMBER_SCOPE,
-            ])
+            ->scopes(['openid', 'profile', 'email'])
             ->redirect();
     }
 
@@ -108,7 +102,6 @@ class SocialAuthController extends Controller
             }
         }
 
-        $this->syncGooglePhoneNumber($user, $googleUser->token, $googleUser->approvedScopes ?? []);
         $this->syncGoogleAvatar($user, $googleUser->getAvatar());
 
         $guard = $audience === 'admin' ? 'web' : 'customer';
@@ -168,46 +161,6 @@ class SocialAuthController extends Controller
             Log::warning('Unable to remove the replaced profile photo after Google sign-in.', [
                 'user_id' => $user->id,
                 'path' => $oldPhotoPath,
-            ]);
-        }
-    }
-
-    private function syncGooglePhoneNumber(User $user, ?string $accessToken, array $approvedScopes): void
-    {
-        if (filled($user->phone_number) || ! filled($accessToken)) {
-            return;
-        }
-
-        if (! in_array(GooglePhoneNumberService::PHONE_NUMBER_SCOPE, $approvedScopes, true)) {
-            Log::notice('Google phone number was not imported because the profile phone scope was not approved.', [
-                'user_id' => $user->id,
-            ]);
-
-            return;
-        }
-
-        $phoneNumber = app(GooglePhoneNumberService::class)->retrieve($accessToken);
-        if ($phoneNumber === null) {
-            Log::notice('Google did not provide a usable profile phone number.', [
-                'user_id' => $user->id,
-            ]);
-
-            return;
-        }
-
-        if (User::query()->where('phone_number', $phoneNumber)->where('id', '<>', $user->id)->exists()) {
-            Log::notice('Google phone number was not imported because it is already linked to another account.', [
-                'user_id' => $user->id,
-            ]);
-
-            return;
-        }
-
-        $user->phone_number = $phoneNumber;
-        $user->phone_verified_at = null;
-        if (! $user->save()) {
-            Log::warning('Google phone number could not be saved to the user account.', [
-                'user_id' => $user->id,
             ]);
         }
     }
