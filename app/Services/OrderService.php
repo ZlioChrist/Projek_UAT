@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Notifications\OrderPaymentVerifiedNotification;
 use App\Notifications\OrderReadyNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
