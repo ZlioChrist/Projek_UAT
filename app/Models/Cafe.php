@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\CafeSearchService;
+use App\Services\CatalogMediaStorage;
 use App\Traits\HasOperatingHours;
 use Database\Factories\CafeFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class Cafe extends Model
 {
@@ -339,6 +339,11 @@ class Cafe extends Model
         return $this->processImagesList(collect([$this->image_path])->merge($this->images ?? [])->all());
     }
 
+    public function getImageUrlAttribute(): ?string
+    {
+        return app(CatalogMediaStorage::class)->url($this->image_path);
+    }
+
     /**
      * Accessor: Clean and process menu images.
      */
@@ -363,7 +368,7 @@ class Cafe extends Model
                     return $cleanImg;
                 }
 
-                return Storage::disk('public')->url($cleanImg);
+                return app(CatalogMediaStorage::class)->url($cleanImg);
             })
             ->filter()
             ->values()

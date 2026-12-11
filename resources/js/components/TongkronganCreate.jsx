@@ -133,8 +133,8 @@ const TongkronganCreate = () => {
                                 className="w-full flex items-center gap-3 p-3 hover:bg-amber-50 transition-all text-left"
                             >
                                 <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0">
-                                    {cafe.image_path ? (
-                                        <img src={`/storage/${cafe.image_path}`} loading="lazy" className="w-full h-full object-cover" alt="" />
+                                    {cafe.image_url ? (
+                                        <img src={cafe.image_url} loading="lazy" className="w-full h-full object-cover" alt="" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-slate-300">
                                             <i className="ph-fill ph-coffee text-lg"></i>

@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Support\AuthenticatedUser;
 use App\Models\Cafe;
 use App\Models\Roastery;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 class SavedItems extends Component
@@ -54,7 +53,7 @@ class SavedItems extends Component
                     'address' => $c->address ?? '',
                     'isOpen' => (bool) $c->is_open,
                     'tags' => $c->facilities->pluck('name')->toArray(),
-                    'image' => $c->image_path ? (str_starts_with($c->image_path, 'http') ? $c->image_path : Storage::url($c->image_path)) : null,
+                    'image' => $c->image_url,
                     'url' => route('cafes.show', $c),
                 ]);
             $this->items = array_merge($this->items, $cafes->toArray());
@@ -74,7 +73,7 @@ class SavedItems extends Component
                     'address' => $r->address ?? '',
                     'isOpen' => (bool) $r->is_open,
                     'tags' => ['Roastery', 'Beans'], // Default tags since roastery has no facilities
-                    'image' => $r->image_path ? (str_starts_with($r->image_path, 'http') ? $r->image_path : Storage::url($r->image_path)) : null,
+                    'image' => $r->image_url,
                     'url' => route('roastery.show', $r),
                 ]);
             $this->items = array_merge($this->items, $roasteries->toArray());

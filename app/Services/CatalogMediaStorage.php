@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class CatalogMediaStorage
+{
+    private const ALLOWED_PREFIXES = [
+        'cafes/',
+        'imports/public/',
+        'menu-items/',
+        'roasteries/',
+    ];
+
+    private const EXCLUDED_SEGMENTS = [
+        'payment-qr',
+        'payment-qrs',
+        'profile-photos',
+        'order-proofs',
+        'uat-demo',
+    ];
+
+    private const IMAGE_EXTENSIONS = [
+        'avif',
+        'gif',
+        'jpeg',
+        'jpg',
+        'png',
+        'webp',
+    ];
+
+    public function diskName(): string
+    {
+        return (string) config('filesystems.catalog_media_disk', 'public');
+    }
+
+    public static function cloudinaryPath(string $path): string
+    {
+        $path = ltrim(str_replace('\\', '/', trim($path)), '/');
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+
+        if (! in_array(strtolower($extension), self::IMAGE_EXTENSIONS, true)) {
+            return $path;
+        }
+
+        return substr($path, 0, -(strlen($extension) + 1)).'__'.$extension;
+    }
+
+    public function url(?string $path): ?string
+    {
+        $path = trim((string) $path);
+
+        if ($path === '') {
+            return null;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        return Storage::disk($this->diskName())->url(ltrim($path, '/'));
+    }
+
+    public function isSyncableCatalogImage(string $path): bool
+    {
+        $path = ltrim(str_replace('\\', '/', trim($path)), '/');
+        $lowerPath = strtolower($path);
+
+        if (! Str::startsWith($lowerPath, self::ALLOWED_PREFIXES)) {
+            return false;
+        }
+
+        foreach (explode('/', $lowerPath) as $segment) {
+            if (in_array($segment, self::EXCLUDED_SEGMENTS, true)) {
+                return false;
+            }
+        }
+
+        return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), self::IMAGE_EXTENSIONS, true);
+    }
+}

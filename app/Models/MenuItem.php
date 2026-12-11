@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CatalogMediaStorage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -104,6 +105,11 @@ class MenuItem extends Model
     {
         return $this->belongsToMany(self::class, 'product_addons', 'addon_product_id', 'parent_product_id')
             ->withTimestamps();
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return app(CatalogMediaStorage::class)->url($this->image_path);
     }
 
     public function getAddonNameAttribute(): string

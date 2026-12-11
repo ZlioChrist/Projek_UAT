@@ -97,21 +97,29 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 ## Deploy ke Wasmer dan Penyimpanan Foto
 
-`wasmer.toml` menetapkan host aktif `https://wadahngopi.wasmer.app` dan callback Google OAuth `https://wadahngopi.wasmer.app/auth/google/callback`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan kredensial bucket sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
+`wasmer.toml` menetapkan host aktif `https://wadahngopi.wasmer.app` dan callback Google OAuth `https://wadahngopi.wasmer.app/auth/google/callback`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan rahasia media sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
 
-Foto katalog yang sudah ada berada di `storage/app/public` dan tidak masuk repository. Untuk mempertahankan foto dan unggahan baru di Wasmer, siapkan bucket Cloudflare R2 dengan akses publik aktif dan isi environment berikut di Wasmer:
+Media katalog cafe, roastery, dan menu menggunakan disk Cloudinary; foto profil dan QR pembayaran tetap berada di disk publik lokal dan tidak ikut disinkronkan ke Cloudinary. Paket Cloudinary Free pada halaman resminya tercantum `$0`, tanpa kartu kredit, dengan batas 25 kredit bulanan. Kuotanya terbatas dan dapat berubah.
+
+Buat akun Cloudinary Free melalui [formulir pendaftaran](https://cloudinary.com/users/register_free), lalu masukkan variabel berikut di Wasmer:
 
 | Environment variable | Nilai |
 |:--|:--|
-| `FILESYSTEM_DISK` | `s3` |
-| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | R2 API token credentials |
-| `AWS_DEFAULT_REGION` | `auto` |
-| `AWS_BUCKET` | Nama bucket |
-| `AWS_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
-| `AWS_URL` | URL publik bucket atau custom domain |
-| `AWS_USE_PATH_STYLE_ENDPOINT` | `true` |
+| `FILESYSTEM_DISK` | `local` |
+| `CATALOG_MEDIA_DISK` | `cloudinary` |
+| `CLOUDINARY_CLOUD_NAME` | Cloud name dari Cloudinary Console |
+| `CLOUDINARY_API_KEY` | API Key dari Cloudinary Console |
+| `CLOUDINARY_API_SECRET` | API Secret dari Cloudinary Console; tandai sebagai rahasia |
+| `CLOUDINARY_SECURE_URL` | `true` |
 
-Setelah mengisi nilai yang sama di `.env` lokal tanpa membagikannya, jalankan `php artisan storage:sync-public-to-cloud --dry-run` untuk memeriksa jumlah media, lalu `php artisan storage:sync-public-to-cloud` untuk menyalin seluruh foto lokal ke bucket. Jangan jalankan deploy sebelum kredensial bucket dan URL publik siap. Foto kafe, roastery, dan menu kemudian dibuat dari URL disk publik yang terkonfigurasi.
+Tambahkan juga nilai Cloudinary yang sama ke `.env` lokal secara privat. Dari komputer yang memiliki file media, periksa daftar dan ukurannya lalu unggah hanya gambar katalog publik:
+
+```bash
+php artisan storage:sync-catalog-media-to-cloudinary --dry-run
+php artisan storage:sync-catalog-media-to-cloudinary
+```
+
+Perintah tersebut hanya menyinkronkan gambar di `cafes`, `roasteries`, `menu-items`, dan `imports/public`; ia mengecualikan foto profil, QR pembayaran, dan file demo. Jalankan deployment setelah environment Wasmer sudah diisi. Pantau batas kredit Cloudinary Free; paket ini bukan penyimpanan tanpa batas.
 
 Di Google Cloud Console, daftarkan Authorized JavaScript origin `https://wadahngopi.wasmer.app` dan redirect URI persis `https://wadahngopi.wasmer.app/auth/google/callback`. OAuth consent screen harus berstatus **In production** agar pengguna umum tidak dibatasi sebagai test users. Aplikasi hanya meminta scope dasar `openid`, `profile`, dan `email`; tidak lagi meminta akses People API untuk nomor telepon. Google Cloud Console harus diubah oleh pemilik project OAuth.
 

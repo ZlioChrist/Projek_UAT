@@ -161,8 +161,8 @@ const TongkronganView = ({ tongkrongan }) => {
                             <div className="flex items-center gap-3">
                                 {/* Cafe Image */}
                                 <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0">
-                                    {cafe && cafe.image_path ? (
-                                        <img src={`/storage/${cafe.image_path}`} loading="lazy" className="w-full h-full object-cover" alt={cafe.name} />
+                                    {cafe && cafe.image_url ? (
+                                        <img src={cafe.image_url} loading="lazy" className="w-full h-full object-cover" alt={cafe.name} />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-slate-300">
                                             <i className="ph-fill ph-coffee text-2xl"></i>

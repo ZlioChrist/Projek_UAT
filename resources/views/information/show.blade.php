@@ -87,7 +87,7 @@
                 <div
                     class="mb-10 relative w-full aspect-[4/3] md:aspect-[21/10] rounded-[32px] overflow-hidden shadow-[0_24px_60px_-12px_rgba(20,12,8,0.12)] border border-[#140C08]/5 bg-[#F8F7F5] isolate">
                     @php
-                        $imageSrc = $information->image_path && str_starts_with($information->image_path, 'http') ? $information->image_path : ($information->image_path ? Storage::url($information->image_path) : 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80&w=1200');
+                        $imageSrc = $information->image_path && str_starts_with($information->image_path, 'http') ? $information->image_path : ($information->image_path ? Storage::disk('public')->url($information->image_path) : 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80&w=1200');
                     @endphp
 
                     {{-- 1. Blurred Background (Fill Space) --}}

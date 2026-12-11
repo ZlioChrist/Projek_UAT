@@ -4,7 +4,7 @@
 @section('meta_description', Str::limit(strip_tags($roastery->description), 155) ?: 'Temukan ' . $roastery->name . ' di ' . ($roastery->city?->name ?? 'Kalimantan') . '. Roastery terbaik pilihan WadahNgopi.')
 @section('og_title', $roastery->name . ' - WadahNgopi')
 @section('og_description', Str::limit(strip_tags($roastery->description), 100) ?: 'Roastery terbaik di ' . ($roastery->city?->name ?? 'Kalimantan'))
-@section('og_image', $roastery->image_path ? (str_starts_with($roastery->image_path, 'http') ? $roastery->image_path : Storage::url($roastery->image_path)) : asset('wadahngopi.png'))
+@section('og_image', $roastery->image_url ?? asset('wadahngopi.png'))
 
 @section('content')
     @php
@@ -389,7 +389,7 @@
                         @foreach($menuItems as $item)
                             @php $hasDescription = filled($item->description); @endphp
                             <article class="roastery-product-card flex gap-4 rounded-2xl border border-slate-100 p-4{{ $hasDescription ? '' : ' roastery-product-card--compact items-center' }}">
-                                @if($hasDescription && $item->image_path)<img src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $item->name }}" class="h-20 w-20 rounded-xl object-cover">@endif
+                                @if($hasDescription && $item->image_path)<img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="h-20 w-20 rounded-xl object-cover">@endif
                                 <div class="min-w-0 flex-1">
                                     @if($hasDescription)<p class="text-xs font-bold uppercase text-amber-700">{{ $item->category ?: 'Produk' }}</p>@endif
                                     <h3 class="font-black text-[#2C1810]">{{ $item->name }}</h3>

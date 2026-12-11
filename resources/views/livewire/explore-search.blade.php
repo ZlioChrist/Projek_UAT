@@ -230,7 +230,7 @@
                wire:key="cafe-{{ $cafe->id }}">
                     {{-- Fixed Height Image Container --}}
                     @php
-                        $image = $cafe->image_path ? (str_starts_with($cafe->image_path, 'http') ? $cafe->image_path : Storage::url($cafe->image_path)) : 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&q=80&w=800';
+                        $image = $cafe->image_url ?? 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&q=80&w=800';
                     @endphp
                     <div class="cafe-card-image">
                         @php

@@ -129,6 +129,7 @@ class CafeResource extends Resource
                                     ->schema([
                                         Forms\Components\FileUpload::make('image')
                                             ->image()
+                                            ->disk(config('filesystems.catalog_media_disk', 'public'))
                                             ->directory('cafes/menu-gallery')
                                             ->visibility('public')
                                             ->label('Upload Foto Menu')
@@ -156,11 +157,13 @@ class CafeResource extends Resource
                             ->label('Tentang Cafe Kamu')
                             ->placeholder('Ceritain dong apa yang bikin cafe kamu spesial...')
                             ->fileAttachmentsDirectory('cafes/description-images')
+                            ->fileAttachmentsDisk('public')
                             ->fileAttachmentsVisibility('public')
                             ->columnSpanFull(),
 
                         Forms\Components\FileUpload::make('image_path')
                             ->image()
+                            ->disk(config('filesystems.catalog_media_disk', 'public'))
                             ->directory('cafes')
                             ->visibility('public')
                             ->label('Foto Profil Utama')
@@ -175,6 +178,7 @@ class CafeResource extends Resource
                             ->image()
                             ->multiple()
                             ->maxFiles(5)
+                            ->disk(config('filesystems.catalog_media_disk', 'public'))
                             ->directory('cafes/gallery')
                             ->visibility('public')
                             ->label('Galeri Foto (Biar Makin Estetik)')
@@ -424,6 +428,7 @@ class CafeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\ImageColumn::make('image_path')
+                    ->disk(config('filesystems.catalog_media_disk', 'public'))
                     ->label('Foto')
                     ->visible(fn () => UserRole::fromUserValue(AuthenticatedUser::get()?->role) === UserRole::Admin),
 

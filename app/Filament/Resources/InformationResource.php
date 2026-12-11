@@ -51,12 +51,14 @@ class InformationResource extends Resource
                         ->rows(3)
                         ->columnSpanFull(),
                     Forms\Components\RichEditor::make('content')
+                        ->fileAttachmentsDisk('public')
                         ->columnSpanFull(),
                 ]),
 
                 Forms\Components\Section::make('Media & Publikasi')->schema([
                     Forms\Components\FileUpload::make('image_path')
                         ->image()
+                        ->disk('public')
                         ->directory('information')
                         ->columnSpanFull(),
                     Forms\Components\Toggle::make('is_published')
@@ -73,6 +75,7 @@ class InformationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\ImageColumn::make('image_path')
+                    ->disk('public')
                     ->label('Cover'),
                 Tables\Columns\TextColumn::make('title')
                     ->searchable()

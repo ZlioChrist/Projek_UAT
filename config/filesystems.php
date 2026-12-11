@@ -25,6 +25,8 @@ if ($publicDiskDriver === 's3') {
 
 return [
 
+    'catalog_media_disk' => env('CATALOG_MEDIA_DISK', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Default Filesystem Disk
@@ -62,6 +64,18 @@ return [
         ],
 
         'public' => $publicDisk,
+
+        'cloudinary' => [
+            'driver' => 'cloudinary_verified',
+            'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+            'api_key' => env('CLOUDINARY_API_KEY'),
+            'api_secret' => env('CLOUDINARY_API_SECRET'),
+            'url' => [
+                'secure' => (bool) env('CLOUDINARY_SECURE_URL', true),
+            ],
+            'throw' => true,
+            'report' => true,
+        ],
 
         's3' => [
             'driver' => 's3',

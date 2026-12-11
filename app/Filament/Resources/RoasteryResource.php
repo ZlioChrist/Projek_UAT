@@ -119,14 +119,14 @@ class RoasteryResource extends Resource
 
                         Forms\Components\FileUpload::make('image_path')
                             ->image()
-                            ->disk('public')
+                            ->disk(config('filesystems.catalog_media_disk', 'public'))
                             ->directory('roasteries')
                             ->label('Foto Utama'),
 
                         Forms\Components\FileUpload::make('images')
                             ->image()
                             ->multiple()
-                            ->disk('public')
+                            ->disk(config('filesystems.catalog_media_disk', 'public'))
                             ->directory('roasteries/gallery')
                             ->reorderable()
                             ->label('Galeri Suasana Roastery')
@@ -136,7 +136,7 @@ class RoasteryResource extends Resource
                         Forms\Components\FileUpload::make('menu_images')
                             ->image()
                             ->multiple()
-                            ->disk('public')
+                            ->disk(config('filesystems.catalog_media_disk', 'public'))
                             ->directory('roasteries/menus')
                             ->reorderable()
                             ->label('Daftar Menu Biji Kopi')
@@ -325,6 +325,7 @@ class RoasteryResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\ImageColumn::make('image_path')
+                    ->disk(config('filesystems.catalog_media_disk', 'public'))
                     ->label('Foto'),
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()

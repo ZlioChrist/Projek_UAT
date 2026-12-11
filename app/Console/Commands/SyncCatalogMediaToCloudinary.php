@@ -2,36 +2,49 @@
 
 namespace App\Console\Commands;
 
+use App\Services\CatalogMediaStorage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
-class SyncPublicStorageToCloud extends Command
+class SyncCatalogMediaToCloudinary extends Command
 {
-    protected $signature = 'storage:sync-public-to-cloud {--dry-run : Show the number of files without uploading them}';
+    protected $signature = 'storage:sync-catalog-media-to-cloudinary {--dry-run : Show eligible public catalog images without uploading them}';
 
-    protected $description = 'Upload existing public media files to the configured public filesystem';
+    protected $description = 'Upload public cafe, roastery, and menu images to the catalog media disk';
 
     public function handle(): int
     {
-        $files = File::allFiles(storage_path('app/public'));
+        $catalogStorage = app(CatalogMediaStorage::class);
+        $files = array_values(array_filter(
+            File::allFiles(storage_path('app/public')),
+            fn ($file) => $catalogStorage->isSyncableCatalogImage(
+                str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname())
+            ),
+        ));
 
         if ($files === []) {
-            $this->info('No public files found to upload.');
+            $this->info('No eligible public catalog images found to upload.');
 
             return self::SUCCESS;
         }
 
         if ($this->option('dry-run')) {
-            $this->info(sprintf('Would upload %d files (%s).', count($files), $this->formatBytes(
+            $this->info(sprintf('Would upload %d catalog images (%s).', count($files), $this->formatBytes(
                 array_sum(array_map(fn ($file) => $file->getSize(), $files))
             )));
 
             return self::SUCCESS;
         }
 
-        $disk = Storage::disk('public');
+        if ($catalogStorage->diskName() !== 'cloudinary') {
+            $this->error('Set CATALOG_MEDIA_DISK=cloudinary before uploading catalog images.');
+
+            return self::FAILURE;
+        }
+
+        $disk = Storage::disk($catalogStorage->diskName());
         $progress = $this->output->createProgressBar(count($files));
         $progress->start();
 
@@ -45,10 +58,12 @@ class SyncPublicStorageToCloud extends Command
 
             try {
                 if (! $disk->put($path, $stream)) {
-                    throw new RuntimeException("Unable to upload public media file: {$path}");
+                    throw new RuntimeException("Unable to upload public catalog image: {$path}");
                 }
             } finally {
-                fclose($stream);
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
             }
 
             $progress->advance();
@@ -56,7 +71,7 @@ class SyncPublicStorageToCloud extends Command
 
         $progress->finish();
         $this->newLine();
-        $this->info(sprintf('Uploaded %d public files.', count($files)));
+        $this->info(sprintf('Uploaded %d public catalog images.', count($files)));
 
         return self::SUCCESS;
     }

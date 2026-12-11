@@ -10,7 +10,7 @@ PHP_INI_SCAN_DIR = "/opt/assets"
 APP_ENV = "production"
 APP_DEBUG = "false"
 APP_URL = "https://wadahngopi.wasmer.app"
-FILESYSTEM_DISK = "s3"
+FILESYSTEM_DISK = "local"
 GOOGLE_REDIRECT_URI = "https://wadahngopi.wasmer.app/auth/google/callback"
 GOOGLE_REDIRECT_URIS = "https://wadahngopi.wasmer.app/auth/google/callback"
 

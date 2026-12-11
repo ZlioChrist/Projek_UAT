@@ -34,7 +34,13 @@ class TongkronganController extends Controller
             ->limit(5)
             ->get();
 
-        return response()->json($cafes);
+        return response()->json($cafes->map(fn (Cafe $cafe): array => [
+            'id' => $cafe->id,
+            'name' => $cafe->name,
+            'address' => $cafe->address,
+            'slug' => $cafe->slug,
+            'image_url' => $cafe->image_url,
+        ]));
     }
 
     /**
@@ -102,6 +108,12 @@ class TongkronganController extends Controller
             'items.cafe' => fn($q) => $q->select(['id', 'name', 'slug', 'address', 'image_path', 'is_24_hours', 'operating_hours', 'weekday_open', 'weekday_close', 'weekend_open', 'weekend_close']),
             'items.votes',
         ]);
+
+        $tongkrongan->items->each(function (TongkronganItem $item): void {
+            if ($item->cafe !== null) {
+                $item->cafe->setAttribute('image_url', $item->cafe->image_url);
+            }
+        });
 
         return view('tongkrongan.show', compact('tongkrongan'));
     }

@@ -83,7 +83,7 @@
 
                                 {{-- Image --}}
                                 @php
-                                    $image = $info->image_path ? (str_starts_with($info->image_path, 'http') ? $info->image_path : Storage::url($info->image_path)) : null;
+                                    $image = $info->image_path ? (str_starts_with($info->image_path, 'http') ? $info->image_path : Storage::disk('public')->url($info->image_path)) : null;
                                 @endphp
 
                                 @if ($image)
@@ -161,7 +161,7 @@
                         <div
                             class="w-[110px] h-[110px] shrink-0 rounded-[20px] overflow-hidden bg-[#F5EFED] relative shadow-inner isolate">
                             @php
-                                $thumb = $info->image_path ? (str_starts_with($info->image_path, 'http') ? $info->image_path : Storage::url($info->image_path)) : null;
+                                $thumb = $info->image_path ? (str_starts_with($info->image_path, 'http') ? $info->image_path : Storage::disk('public')->url($info->image_path)) : null;
                             @endphp
                             @if($thumb)
                                 {{-- Main Image (Cover) --}}

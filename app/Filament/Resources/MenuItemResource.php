@@ -207,6 +207,7 @@ class MenuItemResource extends Resource
             Forms\Components\FileUpload::make('image_path')
                 ->label('Foto produk')
                 ->image()
+                ->disk(config('filesystems.catalog_media_disk', 'public'))
                 ->directory('menu-items')
                 ->visibility('public')
                 ->maxSize(5120),
@@ -226,7 +227,7 @@ class MenuItemResource extends Resource
                         ->where(fn (Builder $matches): Builder => $matches
                             ->whereHas('cafe', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
                             ->orWhereHas('roastery', fn (Builder $q) => $q->where('name', 'like', "%{$search}%")))),
-                Tables\Columns\ImageColumn::make('image_path')->label('Foto')->disk('public')->square(),
+                Tables\Columns\ImageColumn::make('image_path')->label('Foto')->disk(config('filesystems.catalog_media_disk', 'public'))->square(),
                 Tables\Columns\TextColumn::make('category')->label('Kategori')->searchable()->sortable()->placeholder('Belum dikategorikan'),
                 Tables\Columns\TextColumn::make('price')
                     ->label('Harga')
