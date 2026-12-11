@@ -47,15 +47,15 @@ Route::middleware(['throttle:web', 'customer.site'])->group(function () {
     Route::get('/auth/google/customer/redirect', [SocialAuthController::class, 'redirect'])
         ->defaults('audience', 'customer')
         ->middleware('guest:customer')
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:google-oauth')
         ->name('auth.google.customer');
     Route::get('/auth/google/callback', [SocialAuthController::class, 'callback'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:google-oauth')
         ->name('auth.google.callback');
     Route::get('/admin/auth/google/redirect', [SocialAuthController::class, 'redirect'])
         ->defaults('audience', 'admin')
         ->middleware('guest:web')
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:google-oauth')
         ->name('owner.auth.google.redirect');
     Route::get('/admin/register', [MerchantRegistrationController::class, 'create'])
         ->middleware(['guest:web', 'guest:customer'])

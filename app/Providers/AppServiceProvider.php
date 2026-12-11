@@ -61,6 +61,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('google-oauth', function (Request $request) {
+            return Limit::perMinute(10)->by('google-oauth:'.$request->session()->getId());
+        });
+
         RateLimiter::for('payment-proof', function (Request $request) {
             $identity = $request->user('customer')?->getAuthIdentifier() ?? $request->ip();
 

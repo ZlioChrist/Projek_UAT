@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use Mockery;
@@ -10,6 +12,26 @@ use Tests\TestCase;
 
 class GoogleRedirectOriginTest extends TestCase
 {
+    public function test_google_oauth_rate_limit_is_scoped_to_the_browser_session(): void
+    {
+        $limiter = RateLimiter::limiter('google-oauth');
+        $session = app('session')->driver('array');
+
+        $customerSessionId = str_repeat('c', 40);
+        $session->setId($customerSessionId);
+        $customerRequest = Request::create('/auth/google/customer/redirect');
+        $customerRequest->setLaravelSession($session);
+        $customerLimitKey = $limiter($customerRequest)->key;
+
+        $adminSessionId = str_repeat('a', 40);
+        $session->setId($adminSessionId);
+        $adminRequest = Request::create('/admin/auth/google/redirect');
+        $adminRequest->setLaravelSession($session);
+
+        $this->assertSame('google-oauth:'.$customerSessionId, $customerLimitKey);
+        $this->assertSame('google-oauth:'.$adminSessionId, $limiter($adminRequest)->key);
+    }
+
     public function test_google_redirect_uses_the_callback_for_the_current_local_or_production_origin(): void
     {
         $localRedirectUri = 'http://127.0.0.1:8000/auth/google/callback';
