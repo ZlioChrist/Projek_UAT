@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="title description">
+  <title id="title">Contoh bukti pembayaran fiktif untuk demo saja</title>
+  <desc id="description">Ilustrasi transaksi simulasi tanpa pembayaran nyata. Bukan bukti pembayaran dan tidak boleh digunakan untuk memverifikasi pesanan.</desc>
+  <rect width="720" height="420" fill="#fff7ed"/>
+  <rect x="24" y="24" width="672" height="372" rx="20" fill="#fff" stroke="#c2410c" stroke-width="5"/>
+  <text x="360" y="86" text-anchor="middle" fill="#9a3412" font-family="Arial,sans-serif" font-size="32" font-weight="900">CONTOH FIKTIF</text>
+  <text x="360" y="126" text-anchor="middle" fill="#b91c1c" font-family="Arial,sans-serif" font-size="22" font-weight="900">BUKAN BUKTI PEMBAYARAN</text>
+  <path d="M92 342 628 150M92 150l536 192" stroke="#dc2626" stroke-opacity=".14" stroke-width="34"/>
+  <g fill="#334155" font-family="Arial,sans-serif" font-size="21">
+    <text x="100" y="194">Status: DEMO / TIDAK ADA TRANSAKSI</text>
+    <text x="100" y="240">Nominal: Rp0 (data contoh)</text>
+    <text x="100" y="286">Penerima dan waktu: tidak ada</text>
+  </g>
+  <text x="360" y="362" text-anchor="middle" fill="#991b1b" font-family="Arial,sans-serif" font-size="21" font-weight="900">UNTUK UJI COBA SAJA — JANGAN UNGGAH SEBAGAI BUKTI</text>
+</svg>

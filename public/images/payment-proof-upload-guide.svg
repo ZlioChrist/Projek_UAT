@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="title description">
+  <title id="title">Panduan memeriksa bukti pembayaran</title>
+  <desc id="description">Bukti asli menunjukkan transaksi berhasil, nominal, waktu, dan penerima. Bukti fiktif atau foto biasa tidak diterima. Kedai harus tetap memverifikasi dana masuk.</desc>
+  <rect width="960" height="420" rx="24" fill="#f8fafc"/>
+  <text x="480" y="46" text-anchor="middle" fill="#1e293b" font-family="Arial,sans-serif" font-size="25" font-weight="700">PILIH BUKTI PEMBAYARAN YANG BENAR</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="24" y="72" width="292" height="270" rx="18" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="170" y="112" text-anchor="middle" fill="#065f46" font-size="20" font-weight="700">BUKTI TRANSAKSI ASLI</text>
+    <circle cx="170" cy="158" r="25" fill="#10b981"/>
+    <path d="m158 158 8 8 17-19" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+    <text x="48" y="213" fill="#064e3b" font-size="16">✓ Status berhasil / sukses</text>
+    <text x="48" y="244" fill="#064e3b" font-size="16">✓ Nominal sesuai pesanan</text>
+    <text x="48" y="275" fill="#064e3b" font-size="16">✓ Waktu dan penerima terbaca</text>
+    <text x="170" y="319" text-anchor="middle" fill="#064e3b" font-size="13" font-weight="700">KEDAI TETAP CEK DANA MASUK</text>
+
+    <rect x="334" y="72" width="292" height="270" rx="18" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <text x="480" y="112" text-anchor="middle" fill="#9a3412" font-size="20" font-weight="700">FIKTIF / TIDAK SAH</text>
+    <rect x="392" y="137" width="176" height="43" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="480" y="165" text-anchor="middle" fill="#b91c1c" font-size="18" font-weight="900">SIMULASI</text>
+    <text x="358" y="213" fill="#7c2d12" font-size="15">× Gambar demo atau hasil edit</text>
+    <text x="358" y="244" fill="#7c2d12" font-size="15">× Status pending / gagal</text>
+    <text x="358" y="275" fill="#7c2d12" font-size="15">× Nominal / penerima tidak cocok</text>
+    <text x="480" y="319" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="700">TOLAK — JANGAN KONFIRMASI</text>
+
+    <rect x="644" y="72" width="292" height="270" rx="18" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+    <text x="790" y="112" text-anchor="middle" fill="#991b1b" font-size="20" font-weight="700">FOTO BIASA</text>
+    <rect x="756" y="135" width="68" height="67" rx="12" fill="#e7d7c6"/>
+    <path d="M767 152h45l-4 35h-37z" fill="#fff"/>
+    <path d="M812 157h8a9 9 0 0 1 0 18h-7" fill="none" stroke="#fff" stroke-width="6"/>
+    <path d="M779 145c-7 12 7 12 0 24m14-24c-7 12 7 12 0 24" fill="none" stroke="#8b5e3c" stroke-width="3"/>
+    <text x="668" y="233" fill="#7f1d1d" font-size="15">× Tidak ada rincian transaksi</text>
+    <text x="668" y="264" fill="#7f1d1d" font-size="15">× Contoh: foto makanan / benda</text>
+    <text x="668" y="295" fill="#7f1d1d" font-size="15">× Tidak membuktikan pembayaran</text>
+    <text x="790" y="319" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="700">TOLAK — MINTA UNGGAH ULANG</text>
+  </g>
+  <text x="480" y="386" text-anchor="middle" fill="#475569" font-family="Arial,sans-serif" font-size="14">Panduan saja. Keaslian transaksi harus dicocokkan dengan dana yang diterima kedai.</text>
+</svg>

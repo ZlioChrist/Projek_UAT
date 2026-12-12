@@ -101,17 +101,24 @@
                         @csrf
                         @if($errors->any())<div class="rounded-xl bg-rose-100 p-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
                         <p class="rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Cukup unggah bukti pembayaran. Nominal yang diperiksa mengikuti total pesanan di sistem. Bukti membantu kafe mencocokkan jumlah, waktu, dan penerima; nomor referensi tidak diminta karena formatnya berbeda-beda antarbank dan bisa salah ketik.</p>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <img src="{{ asset('images/payment-proof-upload-guide.svg') }}" alt="Panduan membedakan bukti transaksi asli, bukti fiktif, dan foto biasa" class="mx-auto h-auto w-full max-w-xl">
+                        </div>
                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-                            <h3 class="font-black">Bukti pembayaran seperti apa yang perlu diunggah?</h3>
+                            <h3 class="font-black">Bukti pembayaran yang wajib diunggah</h3>
                             <ol class="mt-2 list-inside list-decimal space-y-1">
                                 <li>Setelah pembayaran berhasil, buka riwayat transaksi di aplikasi pembayaran yang kamu gunakan.</li>
-                                <li>Ambil screenshot yang memperlihatkan status <strong>berhasil</strong>, nominal, tanggal/waktu, dan penerima.</li>
-                                <li>Pastikan nominal sesuai total pesanan dan nama/tujuan mitra terbaca, lalu unggah screenshot tersebut.</li>
+                                <li>Unggah screenshot asli yang memperlihatkan status <strong>berhasil/sukses</strong>, nominal sesuai total, tanggal/waktu, dan penerima.</li>
+                                <li>Foto biasa, QR pembayaran, bukti demo/editan, atau transaksi pending/gagal tidak diterima.</li>
                             </ol>
-                            <p class="mt-2 text-xs">Jangan unggah bukti berstatus pending/gagal, QR pembayaran, atau screenshot yang tidak terkait. Jangan sertakan PIN, OTP, kata sandi, maupun informasi login. Saldo rekening boleh ditutup.</p>
+                            <p class="mt-2 text-xs">Gambar tidak dapat membuktikan uang benar-benar masuk. Kedai akan memeriksa dana pada rekening/aplikasi penerima sebelum menyetujui pesanan. Tutupi saldo dan data sensitif; jangan sertakan PIN, OTP, kata sandi, atau informasi login.</p>
                         </div>
                         <label class="block text-sm font-bold">Bukti pembayaran (JPG/PNG/WEBP/PDF, maks 5 MB)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="mt-1 block w-full rounded-xl border border-slate-300 bg-white p-3"></label>
-                        <p class="text-xs text-slate-600" data-payment-proof-hint>Pilih dan unggah bukti pembayaran untuk mengaktifkan tombol kirim.</p>
+                        <label class="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+                            <input name="proof_declaration" type="checkbox" value="yes" required class="mt-1">
+                            <span>Saya menyatakan file ini adalah bukti transaksi yang benar-benar berhasil dan sesuai pesanan, bukan bukti fiktif/editan atau foto biasa. Saya memahami kedai tetap memverifikasi dana masuk.</span>
+                        </label>
+                        <p class="text-xs text-slate-600" data-payment-proof-hint>Pilih bukti dan centang pernyataan untuk mengaktifkan tombol kirim.</p>
                         <button disabled class="rounded-full bg-amber-700 px-5 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-50">Kirim untuk diverifikasi</button>
                     </form>
                 @endif

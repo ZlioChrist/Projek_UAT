@@ -90,6 +90,9 @@ class OrderingUatTest extends TestCase
         $this->get(route('orders.show', $order->public_code))
             ->assertOk()
             ->assertSee('Cukup unggah bukti pembayaran')
+            ->assertSee('payment-proof-upload-guide.svg')
+            ->assertSee('Foto biasa, QR pembayaran, bukti demo/editan')
+            ->assertSee('name="proof_declaration"', false)
             ->assertDontSee('name="reference"', false)
             ->assertSee($order->display_code);
 
@@ -99,7 +102,16 @@ class OrderingUatTest extends TestCase
         Cache::put($legacyLimiterKey.':timer', PHP_INT_MAX, 60);
 
         $this->post(route('orders.payment.submit', $order->public_code), [
+            'proof' => UploadedFile::fake()->create('missing-declaration.pdf', 20, 'application/pdf'),
+        ])->assertSessionHasErrors('proof_declaration');
+
+        $this->assertSame(Order::STATUS_AWAITING_PAYMENT, $order->fresh()->status);
+        $this->assertDatabaseCount('order_payments', 0);
+        $this->assertSame([], Storage::disk('payment_proofs')->allFiles());
+
+        $this->post(route('orders.payment.submit', $order->public_code), [
             'proof' => UploadedFile::fake()->create('proof.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertRedirect(route('orders.show', $order->public_code));
 
         $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $order->fresh()->status);
@@ -108,6 +120,7 @@ class OrderingUatTest extends TestCase
         $this->assertSame(5, $this->menuItem->fresh()->stock);
         $this->post(route('orders.payment.submit', $order->public_code), [
             'proof' => UploadedFile::fake()->create('duplicate.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertSessionHasErrors([
             'payment' => 'Bukti pembayaran sudah diterima dan sedang diperiksa kedai. Tidak perlu mengirim ulang.',
         ]);
@@ -124,6 +137,8 @@ class OrderingUatTest extends TestCase
             ->get(route('owner.orders.show', $order->public_code))
             ->assertOk()
             ->assertSee('owner-payment-review', false)
+            ->assertSee('Jangan menyetujui dari gambar saja.')
+            ->assertSee('foto biasa tanpa rincian transaksi')
             ->assertSee('owner-order-action--confirm', false)
             ->assertSee('owner-order-action--cancel', false);
 
@@ -162,6 +177,7 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->post(route('orders.payment.submit', $order->public_code), [
                 'proof' => UploadedFile::fake()->create('receipt.pdf', 20, 'application/pdf'),
+                'proof_declaration' => 'yes',
             ])
             ->assertRedirect(route('orders.show', $order->public_code));
 
@@ -189,6 +205,7 @@ class OrderingUatTest extends TestCase
 
         $this->post(route('orders.payment.submit', $order->public_code), [
             'proof' => UploadedFile::fake()->create('receipt-copy.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertRedirect(route('orders.show', $order->public_code));
 
         $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $order->fresh()->status);
@@ -338,6 +355,7 @@ class OrderingUatTest extends TestCase
             ->assertSee('Menunggu kesepakatan ongkir');
         $this->post(route('orders.payment.submit', $order->public_code), [
             'proof' => UploadedFile::fake()->create('before-fee.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertSessionHasErrors('payment');
         $this->assertDatabaseCount('order_payments', 0);
 
@@ -367,6 +385,7 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->post(route('orders.payment.submit', $order->public_code), [
                 'proof' => UploadedFile::fake()->create('after-fee.pdf', 20, 'application/pdf'),
+                'proof_declaration' => 'yes',
             ])
             ->assertRedirect(route('orders.show', $order->public_code));
 
@@ -456,6 +475,7 @@ class OrderingUatTest extends TestCase
 
         $this->post(route('orders.payment.submit', $order->public_code), [
             'proof' => UploadedFile::fake()->create('qris-proof.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertRedirect(route('orders.show', $order->public_code));
 
         $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $order->fresh()->status);
@@ -702,6 +722,7 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->post(route('orders.payment.submit', $order->public_code), [
                 'proof' => UploadedFile::fake()->create('proof.pdf', 20, 'application/pdf'),
+                'proof_declaration' => 'yes',
             ])
             ->assertRedirect(route('orders.show', $order->public_code));
 
@@ -1175,6 +1196,7 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->post(route('orders.payment.submit', $order->public_code), [
                 'proof' => UploadedFile::fake()->create('first-proof.pdf', 20, 'application/pdf'),
+                'proof_declaration' => 'yes',
             ])
             ->assertRedirect(route('orders.show', $order->public_code));
 
@@ -1194,6 +1216,7 @@ class OrderingUatTest extends TestCase
         $this->actingAs($this->customer, 'customer')
             ->post(route('orders.payment.submit', $order->public_code), [
                 'proof' => UploadedFile::fake()->create('second-proof.pdf', 20, 'application/pdf'),
+                'proof_declaration' => 'yes',
             ])
             ->assertRedirect(route('orders.show', $order->public_code));
         $this->actingAs($this->owner, 'web')
@@ -1807,12 +1830,13 @@ class OrderingUatTest extends TestCase
             ->assertSee('BCA')
             ->assertSee('0123456789')
             ->assertSee('Atas nama')
-            ->assertSee('Bukti pembayaran seperti apa yang perlu diunggah?')
+            ->assertSee('Bukti pembayaran yang wajib diunggah')
             ->assertSee('Gunakan QRIS statis kedai');
 
         Storage::fake('local');
         $this->post(route('orders.payment.submit', $transferOrder->public_code), [
             'proof' => UploadedFile::fake()->create('transfer.png', 10, 'image/png'),
+            'proof_declaration' => 'yes',
         ])->assertRedirect(route('orders.show', $transferOrder->public_code));
         $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $transferOrder->fresh()->status);
         $this->assertDatabaseHas('order_payments', [

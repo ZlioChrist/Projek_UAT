@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" role="img" aria-labelledby="title">
+  <title id="title">Ilustrasi foto biasa yang bukan bukti pembayaran</title>
+  <rect width="600" height="360" fill="#f8fafc"/>
+  <rect x="20" y="20" width="560" height="320" rx="14" fill="#fff" stroke="#64748b" stroke-width="3"/>
+  <text x="300" y="70" text-anchor="middle" fill="#334155" font-family="Arial,sans-serif" font-size="24" font-weight="900">FOTO BIASA — BUKAN BUKTI</text>
+  <path d="M240 160h120l-12 90h-96z" fill="#d6b99b" stroke="#795548" stroke-width="6"/>
+  <path d="M354 177h25a28 28 0 0 1 0 56h-21" fill="none" stroke="#795548" stroke-width="9"/>
+  <path d="M270 142c-14 20 14 20 0 40m32-40c-14 20 14 20 0 40m32-40c-14 20 14 20 0 40" fill="none" stroke="#8b5e3c" stroke-width="6"/>
+  <text x="300" y="300" text-anchor="middle" fill="#475569" font-family="Arial,sans-serif" font-size="17">Tidak memuat status, nominal, waktu, atau penerima transaksi.</text>
+</svg>

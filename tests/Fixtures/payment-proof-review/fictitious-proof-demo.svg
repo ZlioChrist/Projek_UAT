@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" role="img" aria-labelledby="title">
+  <title id="title">Contoh simulasi fiktif, bukan bukti pembayaran</title>
+  <rect width="600" height="360" fill="#fff"/>
+  <rect x="24" y="24" width="552" height="312" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="4"/>
+  <text x="300" y="78" text-anchor="middle" fill="#9a3412" font-family="Arial,sans-serif" font-size="25" font-weight="900">SIMULASI — BUKAN BUKTI</text>
+  <path d="M65 290 535 90M65 90l470 200" stroke="#dc2626" stroke-opacity=".22" stroke-width="28"/>
+  <text x="72" y="142" fill="#1f2937" font-family="Arial,sans-serif" font-size="18">Transaksi contoh</text>
+  <text x="72" y="184" fill="#1f2937" font-family="Arial,sans-serif" font-size="18">Status: DEMO / TIDAK ADA</text>
+  <text x="72" y="226" fill="#1f2937" font-family="Arial,sans-serif" font-size="18">Nominal: Rp 0 (contoh)</text>
+  <text x="300" y="313" text-anchor="middle" fill="#991b1b" font-family="Arial,sans-serif" font-size="20" font-weight="900">UNTUK UJI COBA SAJA</text>
+</svg>

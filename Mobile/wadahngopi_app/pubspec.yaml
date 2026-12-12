@@ -3,7 +3,7 @@ description: "Aplikasi Android WadahNgopi — membungkus wadahngopi.wasmer.app d
 publish_to: 'none'
 
 # versionName+versionCode. Naikkan angka setelah tanda + setiap merilis APK baru.
-version: 1.0.0+4
+version: 1.0.0+5
 
 environment:
   sdk: ^3.5.0

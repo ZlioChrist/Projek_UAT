@@ -73,6 +73,7 @@ class OrderingUatTest extends TestCase
             'reference' => 'UAT-TRANSFER-0001',
             'amount' => '50000.00',
             'proof' => UploadedFile::fake()->create('proof.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertRedirect(route('orders.show', $order->public_code));
 
         $this->assertSame(Order::STATUS_PENDING_VERIFICATION, $order->fresh()->status);
@@ -81,6 +82,7 @@ class OrderingUatTest extends TestCase
             'reference' => 'UAT-TRANSFER-0001',
             'amount' => '50000.00',
             'proof' => UploadedFile::fake()->create('duplicate.pdf', 20, 'application/pdf'),
+            'proof_declaration' => 'yes',
         ])->assertSessionHasErrors('reference');
         $this->assertDatabaseCount('order_payments', 1);
 

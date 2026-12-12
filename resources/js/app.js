@@ -235,14 +235,20 @@ document.querySelectorAll('[data-fulfillment-selector]').forEach((selector) => {
 
 document.querySelectorAll('[data-payment-proof-form]').forEach((form) => {
     const proofInput = form.querySelector('input[name="proof"]');
+    const proofDeclaration = form.querySelector('input[name="proof_declaration"]');
     const submitButton = form.querySelector('button[type="submit"], button:not([type])');
-    if (!(proofInput instanceof HTMLInputElement) || !(submitButton instanceof HTMLButtonElement)) return;
+    if (
+        !(proofInput instanceof HTMLInputElement)
+        || !(proofDeclaration instanceof HTMLInputElement)
+        || !(submitButton instanceof HTMLButtonElement)
+    ) return;
 
     const syncProofSubmissionState = () => {
-        submitButton.disabled = proofInput.files?.length !== 1;
+        submitButton.disabled = proofInput.files?.length !== 1 || !proofDeclaration.checked;
     };
 
     proofInput.addEventListener('change', syncProofSubmissionState);
+    proofDeclaration.addEventListener('change', syncProofSubmissionState);
     syncProofSubmissionState();
 });
 

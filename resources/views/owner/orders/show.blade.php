@@ -70,6 +70,10 @@
                         <p>Pastikan dana benar-benar masuk sebelum mengonfirmasi pesanan.</p>
                     </div>
                 </div>
+                <div role="note" class="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                    <strong>Jangan menyetujui dari gambar saja.</strong>
+                    <p class="mt-1">Cocokkan status berhasil, nominal, waktu, dan penerima; lalu pastikan dana benar-benar masuk ke rekening/aplikasi kedai. Tolak bukti simulasi/editan, pending/gagal, nominal atau penerima yang tidak cocok, serta foto biasa tanpa rincian transaksi.</p>
+                </div>
                 <div class="owner-payment-proof-list">
                     @forelse($order->payments->where('status', 'submitted') as $payment)
                         <article class="owner-payment-proof">

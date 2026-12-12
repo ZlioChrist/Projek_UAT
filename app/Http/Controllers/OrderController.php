@@ -505,6 +505,10 @@ class OrderController extends Controller
         }
         $validated = $request->validate([
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'proof_declaration' => ['required', 'accepted'],
+        ], [
+            'proof_declaration.accepted' => 'Konfirmasi bahwa file adalah bukti transaksi yang benar-benar berhasil sebelum mengirim.',
+            'proof_declaration.required' => 'Konfirmasi keaslian bukti pembayaran wajib dicentang.',
         ]);
 
         if ($order->fulfillment_method === 'delivery' && ! $order->delivery_fee_confirmed_at) {
