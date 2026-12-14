@@ -10,6 +10,7 @@ class CatalogMediaStorage
     private const ALLOWED_PREFIXES = [
         'cafes/',
         'imports/public/',
+        'information/',
         'menu-items/',
         'payment-qrs/',
         'profile-photos/',

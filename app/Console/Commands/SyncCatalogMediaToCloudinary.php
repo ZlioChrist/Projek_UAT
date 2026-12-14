@@ -12,7 +12,7 @@ class SyncCatalogMediaToCloudinary extends Command
 {
     protected $signature = 'storage:sync-catalog-media-to-cloudinary {--dry-run : Show eligible public images without uploading them} {--additional-media-only : Sync only profile photos, payment QR codes, and demo images}';
 
-    protected $description = 'Upload public catalog, profile, payment QR, and demo images to Cloudinary';
+    protected $description = 'Upload public catalog, news, profile, payment QR, and demo images to Cloudinary';
 
     public function handle(): int
     {

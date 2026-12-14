@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CatalogMediaStorage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,13 @@ class Information extends Model
     {
         return Attribute::make(
             set: fn (string $value) => clean($value),
+        );
+    }
+
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => app(CatalogMediaStorage::class)->url($this->image_path),
         );
     }
 

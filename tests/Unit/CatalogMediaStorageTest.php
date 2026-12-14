@@ -5,10 +5,11 @@ namespace Tests\Unit;
 use App\Services\CatalogMediaStorage;
 use App\Storage\CloudinaryVerifiedAdapter;
 use Cloudinary\Cloudinary;
-use Illuminate\Support\Facades\Storage;
 use App\Models\Cafe;
+use App\Models\Information;
 use App\Models\Roastery;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CatalogMediaStorageTest extends TestCase
@@ -78,17 +79,33 @@ class CatalogMediaStorageTest extends TestCase
         $this->assertStringContainsString('payment-qrs/qr__png', $roastery->payment_qr_url);
     }
 
+    public function test_information_image_urls_use_the_configured_media_disk(): void
+    {
+        config(['filesystems.catalog_media_disk' => 'cloudinary']);
+        Storage::fake('cloudinary');
+
+        $information = new Information;
+        $information->image_path = 'information/cover.jpg';
+
+        $this->assertSame(
+            Storage::disk('cloudinary')->url('information/cover.jpg'),
+            $information->image_url,
+        );
+    }
+
     public function test_sync_includes_public_profiles_qrs_and_demo_images_but_excludes_order_proofs(): void
     {
         $storage = app(CatalogMediaStorage::class);
 
         $this->assertTrue($storage->isSyncablePublicImage('cafes/gallery/cafe.webp'));
         $this->assertTrue($storage->isSyncablePublicImage('imports/public/menu.jpg'));
+        $this->assertTrue($storage->isSyncablePublicImage('information/cover.jpg'));
+        $this->assertTrue($storage->isSyncablePublicImage('information/content-images/inline.png'));
         $this->assertTrue($storage->isSyncablePublicImage('profile-photos/12/avatar.jpg'));
         $this->assertTrue($storage->isSyncablePublicImage('cafes/payment-qr/shop.png'));
         $this->assertTrue($storage->isSyncablePublicImage('payment-qrs/shop.jpeg'));
         $this->assertTrue($storage->isSyncablePublicImage('uat-demo/qris-bukan-pembayaran.svg'));
         $this->assertFalse($storage->isSyncablePublicImage('order-proofs/12/receipt.jpg'));
-        $this->assertFalse($storage->isSyncablePublicImage('information/banner.jpg'));
+        $this->assertFalse($storage->isSyncablePublicImage('payment-proofs/12/receipt.jpg'));
     }
 }

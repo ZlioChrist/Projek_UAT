@@ -2,6 +2,7 @@
 
 use App\Livewire\InformationFeed;
 use App\Models\Information;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 // --- Rendering ---
@@ -20,6 +21,22 @@ it('renders published information articles', function () {
     Livewire::test(InformationFeed::class)
         ->assertSee('Published Article')
         ->assertDontSee('Hidden Article');
+});
+
+it('renders article images from the configured catalog media disk', function () {
+    config(['filesystems.catalog_media_disk' => 'cloudinary']);
+    Storage::fake('cloudinary');
+
+    $information = Information::factory()->create([
+        'title' => 'Article with a cover image',
+        'image_path' => 'information/cover.jpg',
+        'is_published' => true,
+    ]);
+    $imageUrl = Storage::disk('cloudinary')->url('information/cover.jpg');
+
+    Livewire::test(InformationFeed::class)
+        ->assertSee($imageUrl, false)
+        ->assertSee('Article with a cover image');
 });
 
 // --- Category Filter ---

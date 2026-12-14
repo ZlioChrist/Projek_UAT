@@ -51,15 +51,18 @@ class InformationResource extends Resource
                         ->rows(3)
                         ->columnSpanFull(),
                     Forms\Components\RichEditor::make('content')
-                        ->fileAttachmentsDisk('public')
+                        ->fileAttachmentsDirectory('information/content-images')
+                        ->fileAttachmentsDisk(config('filesystems.catalog_media_disk', 'public'))
+                        ->fileAttachmentsVisibility('public')
                         ->columnSpanFull(),
                 ]),
 
                 Forms\Components\Section::make('Media & Publikasi')->schema([
                     Forms\Components\FileUpload::make('image_path')
                         ->image()
-                        ->disk('public')
+                        ->disk(config('filesystems.catalog_media_disk', 'public'))
                         ->directory('information')
+                        ->visibility('public')
                         ->columnSpanFull(),
                     Forms\Components\Toggle::make('is_published')
                         ->label('Terbitkan?')
@@ -75,7 +78,7 @@ class InformationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\ImageColumn::make('image_path')
-                    ->disk('public')
+                    ->disk(config('filesystems.catalog_media_disk', 'public'))
                     ->label('Cover'),
                 Tables\Columns\TextColumn::make('title')
                     ->searchable()
