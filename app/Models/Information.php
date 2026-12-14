@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Information extends Model
 {
@@ -47,6 +48,19 @@ class Information extends Model
         return Attribute::get(
             fn (): ?string => app(CatalogMediaStorage::class)->url($this->image_path),
         );
+    }
+
+    protected function fallbackImageUrl(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            $path = trim((string) $this->image_path);
+
+            if ($path === '' || Str::startsWith($path, ['http://', 'https://'])) {
+                return null;
+            }
+
+            return asset('storage/'.ltrim(str_replace('\\', '/', $path), '/'));
+        });
     }
 
     /**

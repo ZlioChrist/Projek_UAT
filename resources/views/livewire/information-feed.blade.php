@@ -89,6 +89,9 @@
                                 @if ($image)
                                     {{-- Main Image (Full Bleed) --}}
                                     <img src="{{ $image }}"
+                                        @if($info->fallback_image_url)
+                                            onerror="this.onerror=null;this.src='{{ $info->fallback_image_url }}'"
+                                        @endif
                                         class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105"
                                         alt="{{ $info->title }}">
                                 @else
@@ -166,6 +169,9 @@
                             @if($thumb)
                                 {{-- Main Image (Cover) --}}
                                 <img src="{{ $thumb }}"
+                                    @if($info->fallback_image_url)
+                                        onerror="this.onerror=null;this.src='{{ $info->fallback_image_url }}'"
+                                    @endif
                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                     alt="{{ $info->title }}" loading="lazy">
                             @else
