@@ -1214,9 +1214,13 @@
 }
 
 @media (max-width: 900px) {
+    .main-container:has(.wn-auth-page) {
+        max-width: 480px;
+    }
+
     .wn-auth-page {
         display: grid;
-        width: min(100%, 620px);
+        width: min(100%, 480px);
         min-height: 0;
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
@@ -1249,6 +1253,15 @@
 
     .wn-auth-card-wrap {
         padding: 0;
+    }
+
+    .wn-auth-panel[aria-hidden="true"] {
+        position: absolute;
+        inset: 0;
+    }
+
+    .wn-auth-panel[aria-hidden="false"] {
+        position: relative;
     }
 }
 
