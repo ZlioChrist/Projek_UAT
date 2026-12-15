@@ -19,9 +19,9 @@
             <div class="wn-auth-track">
                 <section class="wn-auth-panel" data-auth-panel="login" aria-labelledby="login-title" @if($isRegister) aria-hidden="true" inert @endif>
                     <div class="wn-auth-card">
-                        <p class="wn-auth-eyebrow">Senang bertemu lagi</p>
+                        <p class="wn-auth-eyebrow">Selamat datang kembali</p>
                         <h2 class="wn-auth-heading" id="login-title" tabindex="-1">Masuk ke akunmu</h2>
-                        <p class="wn-auth-description">Masuk untuk checkout dan mengelola aktivitas akun Anda.</p>
+                        <p class="wn-auth-description">Pesan kopi, simpan favorit, dan pantau pesananmu.</p>
 
                         @if(!$isRegister && $errors->any())
                             <div class="wn-auth-alert" role="alert">
@@ -65,7 +65,7 @@
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
                             @else
-                                <p class="wn-auth-password-hint">Login Google hanya meminta akses dasar untuk nama, email, dan foto profil. Nomor telepon bisa diisi sendiri di Atur profil.</p>
+                                <p class="wn-auth-password-hint wn-auth-social-note">Google membagikan nama, email, dan foto profil. Nomor telepon tetap kamu isi sendiri.</p>
                             @endunless
                         </div>
 
@@ -75,9 +75,9 @@
 
                 <section class="wn-auth-panel" data-auth-panel="register" aria-labelledby="register-title" @unless($isRegister) aria-hidden="true" inert @endunless>
                     <div class="wn-auth-card">
-                        <p class="wn-auth-eyebrow">Ruang pelangganmu</p>
+                        <p class="wn-auth-eyebrow">Mulai dari secangkir kopi</p>
                         <h2 class="wn-auth-heading" id="register-title" tabindex="-1">Buat akun baru</h2>
-                        <p class="wn-auth-description">Daftar untuk menyimpan tempat favorit, checkout, dan melihat status pesanan di riwayat.</p>
+                        <p class="wn-auth-description">Simpan tempat favorit dan pantau pesananmu dalam satu akun.</p>
 
                         @if($isRegister && $errors->any())
                             <div class="wn-auth-alert" role="alert">
@@ -124,7 +124,7 @@
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
                             @else
-                                <p class="wn-auth-password-hint">Login Google hanya meminta akses dasar untuk nama, email, dan foto profil. Nomor telepon bisa diisi sendiri di Atur profil.</p>
+                                <p class="wn-auth-password-hint wn-auth-social-note">Google membagikan nama, email, dan foto profil. Nomor telepon tetap kamu isi sendiri.</p>
                             @endunless
                         </div>
 

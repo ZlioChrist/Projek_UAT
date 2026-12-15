@@ -16,7 +16,7 @@
     "src": "node_modules/leaflet/dist/images/marker-icon.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C9Yy8RHj.css",
+    "file": "assets/app-CgyuW2nH.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
