@@ -1,22 +1,22 @@
 .bottom-nav.dock-nav-home {
   position: fixed !important;
-  bottom: 0 !important;
+  bottom: max(20px, env(safe-area-inset-bottom)) !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  width: min(420px, 100%) !important;
+  width: min(420px, calc(100% - 28px)) !important;
   max-width: 420px !important;
-  height: calc(68px + env(safe-area-inset-bottom)) !important;
+  height: 68px !important;
   background: rgba(255, 255, 255, 0.82) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 0 !important;
-  border-radius: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 36px !important;
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   align-items: center !important;
   justify-items: stretch !important;
   gap: 0 !important;
-  padding: 0 8px env(safe-area-inset-bottom) !important;
+  padding: 0 8px !important;
   z-index: 9999 !important;
   box-shadow:
     0 -8px 24px rgba(26, 15, 10, 0.06),
@@ -41,7 +41,7 @@
   min-width: 0 !important;
   min-height: 56px !important;
   height: 56px !important;
-  border-radius: 14px !important;
+  border-radius: 999px !important;
 }
 
 .bottom-nav.dock-nav-home .nav-item i {
