@@ -74,13 +74,7 @@
 }
 
 .bottom-nav.dock-nav-home .nav-label {
-  color: inherit !important;
-  font-size: 0.60rem !important;
-  font-weight: 800 !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0.02rem !important;
-  text-transform: uppercase !important;
-  white-space: nowrap !important;
+  display: none !important;
 }
 
 .bottom-nav.dock-nav-home .account-nav-item .nav-label {
