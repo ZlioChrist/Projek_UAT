@@ -9,19 +9,30 @@
 
 @section('content')
 <main class="wn-auth-page{{ $isRegister ? ' is-register' : '' }}" data-auth-page data-mode="{{ $mode }}">
-    <a href="{{ route('home') }}" class="wn-auth-brand wn-auth-page-brand">
-        <img src="{{ asset('wadahngopi.png') }}" alt="">
-        <span>WadahNgopi</span>
-    </a>
+    <aside class="wn-auth-story">
+        <a href="{{ route('home') }}" class="wn-auth-brand">
+            <img src="{{ asset('wadahngopi.png') }}" alt="">
+            <span>WadahNgopi</span>
+        </a>
+        <div class="wn-auth-story-copy">
+            <p class="wn-auth-eyebrow">Temukan cerita di setiap cangkir</p>
+            <h1 class="wn-auth-story-title">Kopi enak,<br><span>lebih dekat.</span></h1>
+            <p class="wn-auth-story-text">Pesan kopi favorit, simpan tempat singgah, dan ikuti perjalanan pesananmu dalam satu ruang.</p>
+        </div>
+        <div class="wn-auth-story-foot">
+            <i class="ph ph-coffee" aria-hidden="true"></i>
+            <span>Tempat terbaik selalu dimulai dari secangkir kopi.</span>
+        </div>
+    </aside>
 
     <section class="wn-auth-card-wrap" aria-label="Akses akun pelanggan">
         <div class="wn-auth-slider" data-auth-slider>
             <div class="wn-auth-track">
                 <section class="wn-auth-panel" data-auth-panel="login" aria-labelledby="login-title" @if($isRegister) aria-hidden="true" inert @endif>
                     <div class="wn-auth-card">
-                        <p class="wn-auth-eyebrow">Selamat datang kembali</p>
+                        <p class="wn-auth-eyebrow">Senang bertemu lagi</p>
                         <h2 class="wn-auth-heading" id="login-title" tabindex="-1">Masuk ke akunmu</h2>
-                        <p class="wn-auth-description">Pesan kopi, simpan favorit, dan pantau pesananmu.</p>
+                        <p class="wn-auth-description">Masuk untuk checkout dan mengelola aktivitas akun Anda.</p>
 
                         @if(!$isRegister && $errors->any())
                             <div class="wn-auth-alert" role="alert">
@@ -65,7 +76,7 @@
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
                             @else
-                                <p class="wn-auth-password-hint wn-auth-social-note">Google membagikan nama, email, dan foto profil. Nomor telepon tetap kamu isi sendiri.</p>
+                                <p class="wn-auth-password-hint">Login Google hanya meminta akses dasar untuk nama, email, dan foto profil. Nomor telepon bisa diisi sendiri di Atur profil.</p>
                             @endunless
                         </div>
 
@@ -75,9 +86,9 @@
 
                 <section class="wn-auth-panel" data-auth-panel="register" aria-labelledby="register-title" @unless($isRegister) aria-hidden="true" inert @endunless>
                     <div class="wn-auth-card">
-                        <p class="wn-auth-eyebrow">Mulai dari secangkir kopi</p>
+                        <p class="wn-auth-eyebrow">Ruang pelangganmu</p>
                         <h2 class="wn-auth-heading" id="register-title" tabindex="-1">Buat akun baru</h2>
-                        <p class="wn-auth-description">Simpan tempat favorit dan pantau pesananmu dalam satu akun.</p>
+                        <p class="wn-auth-description">Daftar untuk menyimpan tempat favorit, checkout, dan melihat status pesanan di riwayat.</p>
 
                         @if($isRegister && $errors->any())
                             <div class="wn-auth-alert" role="alert">
@@ -124,7 +135,7 @@
                             @unless($googleEnabled)
                                 <p class="wn-auth-password-hint">Google belum tersedia karena konfigurasi OAuth belum lengkap.</p>
                             @else
-                                <p class="wn-auth-password-hint wn-auth-social-note">Google membagikan nama, email, dan foto profil. Nomor telepon tetap kamu isi sendiri.</p>
+                                <p class="wn-auth-password-hint">Login Google hanya meminta akses dasar untuk nama, email, dan foto profil. Nomor telepon bisa diisi sendiri di Atur profil.</p>
                             @endunless
                         </div>
 
