@@ -17,9 +17,9 @@ it('renders customer login and registration in the mobile app shell', function (
     foreach (['login', 'register'] as $routeName) {
         $this->get(route($routeName))
             ->assertSuccessful()
-            ->assertSee('class="wn-auth-story"', false)
+            ->assertSee('class="wn-auth-page-brand"', false)
             ->assertSee('wn-auth-slider', false)
-            ->assertDontSee('wn-auth-page-brand', false);
+            ->assertDontSee('wn-auth-story', false);
     }
 });
 

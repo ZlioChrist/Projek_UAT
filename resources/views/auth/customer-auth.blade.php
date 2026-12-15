@@ -9,21 +9,10 @@
 
 @section('content')
 <main class="wn-auth-page{{ $isRegister ? ' is-register' : '' }}" data-auth-page data-mode="{{ $mode }}">
-    <aside class="wn-auth-story" aria-label="Cerita WadahNgopi">
-        <a href="{{ route('home') }}" class="wn-auth-brand">
-            <img src="{{ asset('wadahngopi.png') }}" alt="">
-            <span>WadahNgopi</span>
-        </a>
-        <div class="wn-auth-story-copy">
-            <p class="wn-auth-eyebrow">Temukan cerita di setiap cangkir</p>
-            <h1 class="wn-auth-story-title">Kopi enak,<br><span>lebih dekat.</span></h1>
-            <p class="wn-auth-story-text">Pesan kopi favorit, simpan tempat singgah, dan ikuti perjalanan pesananmu.</p>
-        </div>
-        <div class="wn-auth-story-foot">
-            <i class="ph ph-coffee" aria-hidden="true"></i>
-            <span>Tempat terbaik selalu dimulai dari secangkir kopi.</span>
-        </div>
-    </aside>
+    <a href="{{ route('home') }}" class="wn-auth-brand wn-auth-page-brand">
+        <img src="{{ asset('wadahngopi.png') }}" alt="">
+        <span>WadahNgopi</span>
+    </a>
 
     <section class="wn-auth-card-wrap" aria-label="Akses akun pelanggan">
         <div class="wn-auth-slider" data-auth-slider>
