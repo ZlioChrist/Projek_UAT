@@ -99,7 +99,7 @@ Panel *backend* eksklusif buat admin atau *owner* cafe.
 
 `wasmer.toml` menetapkan host aktif `https://wadahngopi.wasmer.app` dan callback Google OAuth `https://wadahngopi.wasmer.app/auth/google/callback`. Simpan `APP_KEY`, kredensial database, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan rahasia media sebagai environment variables/secrets Wasmer; jangan commit nilai rahasia.
 
-Untuk deployment dari GitHub, gunakan framework preset `php` pada **Settings > Build and Deployment** Wasmer dengan perintah Install dan Build bawaan (kosong), serta start command `phpix -S 0.0.0.0:8080 -t /app/public`. Jangan isi `composer install` sebagai Install command: Wasmer menjalankan perintah itu sebelum menyalin source, sehingga `composer.json` belum tersedia.
+Untuk deployment dari GitHub, gunakan framework preset `php` pada **Settings > Build and Deployment** Wasmer dengan perintah Install dan Build bawaan (kosong), serta start command `php -S 0.0.0.0:8080 -t public`. Jangan isi `composer install` sebagai Install command: Wasmer menjalankan perintah itu sebelum menyalin source, sehingga `composer.json` belum tersedia.
 
 Media berita dan isi artikel, katalog cafe, roastery, dan menu, foto profil, QR pembayaran, serta gambar demo publik menggunakan disk Cloudinary. Jika salinan avatar Google gagal diambil atau disimpan dari server, URL avatar Google yang aman dipakai sebagai fallback agar foto tidak rusak. Bukti pembayaran pelanggan tetap dikecualikan. Paket Cloudinary Free pada halaman resminya tercantum `$0`, tanpa kartu kredit, dengan batas 25 kredit bulanan. Kuotanya terbatas dan dapat berubah.
 
