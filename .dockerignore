@@ -6,6 +6,7 @@ public/downloads/*.apk
 tests/
 *.sql
 *.zip
+/database/wadahngopi_full_backup_with_images.zip
 *.docx
 *.pdf
 node_modules/
